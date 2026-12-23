@@ -144,11 +144,20 @@ var G = globalThis.G = globalThis.G || {};
   };
 
   /* ---------- food ---------- */
+  /* p, f, c: protein, fat and carbs from 1 to 5. fat: where the weight drifts to. up / down: how fast it builds up a thin cat or slims a round one.
+     High protein with few carbs lets cats lose fat but keep their muscles, rich food rebuilds thin ones, and too much of either tips them over. */
   G.FOODS = {
-    kibble: { n: 'Kibble', cost: 1, fat: .06, health: 0, d: 'Cheap and filling. Cats slowly put on weight.' },
-    premium: { n: 'Premium feast', cost: 3, fat: 0, health: 7, d: 'Balanced and tasty. Builds health and happiness.' },
-    light: { n: 'Light diet', cost: 2, fat: -.24, health: 2, d: 'For round cats who need to slim down.' },
+    kibble: { n: 'Kibble', lvl: 1, cost: 1, fat: .06, health: 0, p: 2, f: 2, c: 4, col: '#b06f41', dark: '#8a5230', d: 'Cheap and filling. Lazy cats get round on it.' },
+    premium: { n: 'Premium feast', lvl: 1, cost: 3, fat: 0, health: 7, p: 3, f: 3, c: 2, col: '#a65a4a', dark: '#83402f', d: 'Balanced and tasty. Keeps a good shape.' },
+    light: { n: 'Light recipe', lvl: 2, cost: 2, fat: -.24, health: 2, down: 1.3, p: 3, f: 1, c: 2, col: '#d9b36c', dark: '#b98f47', d: 'Low in fat, for round cats. Too long, and they get thin.' },
+    kitten: { n: 'Kitten growth food', lvl: 3, cost: 3, fat: .16, health: 5, grow: .12, p: 4, f: 4, c: 2, col: '#e3a985', dark: '#c98560', d: 'Small bites for growing cats. Helps little ones to catch up.' },
+    rich: { n: 'Recovery pâté', lvl: 4, cost: 4, fat: .36, health: 5, up: 1.8, p: 4, f: 5, c: 1, col: '#c96f5b', dark: '#a04d3c', d: 'Protein and fat for thin cats. Stop in time, or they get round.' },
+    lean: { n: 'Lean turkey', lvl: 7, cost: 4, fat: -.3, health: 6, down: 2.8, keep: .95, p: 5, f: 1, c: 1, col: '#e2b8a2', dark: '#c18f77', d: 'Burns fat fast and keeps the muscles. Never makes thin.' },
+    senior: { n: 'Golden years stew', lvl: 10, cost: 4, fat: -.04, health: 9, old: 1, p: 3, f: 2, c: 2, col: '#b98a55', dark: '#8f6535', d: 'Soft and easy to chew. Old cats feel years younger.' },
+    garden: { n: 'Chicken and herbs', lvl: 13, cost: 5, fat: 0, health: 9, love: 7, p: 4, f: 2, c: 1, col: '#dcb98b', dark: '#b98f5c', d: 'Cooked on Bero Lane. Every meal lifts the mood.' },
+    sea: { n: 'Catch of the day', lvl: 18, cost: 7, fat: .02, health: 10, shine: 1, p: 5, f: 3, c: 1, col: '#e58f73', dark: '#b9654c', d: 'Fresh from the boat. Coats shine, and buyers pay more.' },
   };
+
 
   /* ---------- illnesses ---------- */
   G.ILLS = {
@@ -300,10 +309,15 @@ var G = globalThis.G = globalThis.G || {};
 
   /* consumables */
   G.SUPPLIES = [
-    { id: 'treat', n: 'Salmon treats', cost: 6, qty: 5, lvl: 1, d: 'Pick the treat tool and drop them for your cats. Instant friendship, slight belly.' },
+    { id: 'treat', n: 'Salmon treats', short: 'The classic, slight belly', ic: 'fish', col: '#e8895a', love: 12, food: 7, fat: .035, cost: 6, qty: 5, lvl: 1, d: 'Pick the treat tool and drop them for your cats. Instant friendship, slight belly.' },
+    { id: 'chick', n: 'Chicken crunch', short: 'Pure protein, hardly any belly', ic: 'drum', col: '#d59a5b', cost: 10, qty: 5, at: 5, love: 12, food: 6, fat: .008, d: 'Freeze-dried chicken. All the love, hardly any belly.' },
+    { id: 'nip', n: 'Catnip biscuits', short: 'Cures boredom at once', ic: 'leaf', col: '#5fa054', cost: 14, qty: 5, at: 9, love: 7, food: 5, fat: .02, fun: 36, d: 'Five minutes of pure nonsense. Cures boredom at once.' },
+    { id: 'dent', n: 'Tooth sticks', short: 'Good for teeth and health', ic: 'stick', col: '#4c9fc0', cost: 16, qty: 5, at: 12, love: 8, food: 4, fat: .01, clean: 14, hp: 7, d: 'Crunchy sticks for clean teeth. Good for the health.' },
+    { id: 'tube', n: 'Creamy lick tube', short: 'The fastest way into a shy heart', ic: 'tube', col: '#c072a8', cost: 26, qty: 5, at: 16, love: 28, food: 8, fat: .05, bond: 3, d: 'The fastest way into a shy heart.' },
+    { id: 'gold', n: 'Golden tuna flakes', short: 'A feast: love, fun and joy', ic: 'star', col: '#e0a21f', cost: 60, qty: 3, at: 22, love: 34, food: 12, fat: .03, fun: 22, joy: 14, bond: 2, d: 'A tiny feast. Love, fun and joy in one bite.' },
     { id: 'drops', n: 'Tick drops', cost: 24, qty: 1, lvl: 2, d: 'A few drops on the neck keep ticks and fleas away from one cat for 14 days.' },
     { id: 'vitamin', n: 'Mother’s vitamins', cost: 90, qty: 1, lvl: 3, d: 'Give when pairing: a bigger, healthier litter.' },
-    { id: 'milk', n: 'Kitten formula', cost: 60, qty: 1, lvl: 4, d: 'Use on a kitten: grows up half a day sooner.' },
+    { id: 'milk', n: 'Kitten formula', cost: 25, qty: 1, lvl: 2, d: 'A warm bottle for one kitten: fills its tummy and helps small ones to catch up.' },
     { id: 'coatoil', n: 'Coat oil', cost: 120, qty: 1, lvl: 6, d: 'Use on a cat: permanently raises its show grade a little. Works three times.' },
     { id: 'dust', n: 'Star dust', cost: 1500, qty: 1, lvl: 9, d: 'Give when pairing: mythic coats are ten times more likely.' },
   ];
@@ -326,7 +340,8 @@ var G = globalThis.G = globalThis.G || {};
 
   /* unlocks are spread out: the first four levels stay quick, later ones have room to breathe */
   G.UPL = l => l <= 4 || l > 90 ? l : Math.round(4 + (l - 4) * 1.6);
-  for (const L of [G.BREEDS, G.ROOMS, G.ITEMS, G.SUPPLIES, G.SHOWS]) for (const x of L) x.lvl = G.UPL(x.lvl);
+  for (const L of [G.BREEDS, G.ROOMS, G.ITEMS, G.SUPPLIES, G.SHOWS]) for (const x of L) if (!x.at) x.lvl = G.UPL(x.lvl);
+  for (const x of G.SUPPLIES) if (x.at) x.lvl = x.at; G.TREATS = G.SUPPLIES.filter(x => x.ic);
   G.ROOM_UP_LVL = G.ROOM_UP_LVL.map(G.UPL);
   G.MAX_LITTERS = 6; G.REST = 2.2; G.RESTED = 4; // days between litters: the least, and until she is fully rested
 }

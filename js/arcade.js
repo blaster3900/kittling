@@ -1,14 +1,16 @@
 /* The arcade: one small engine that all side games share. Pictures are photographed from the 3D models, so every game looks like the house. */
 {
   const T = THREE, K = G.kit, W = G.world, UI = G.ui, S = () => G.S(), { clamp, rnd, pick } = G.util, ic = G.ic, PI = Math.PI, snd = k => G.emit('sound', k), $ = id => document.getElementById(id), esc = UI.h.esc, lerp = (a, b, t) => a + (b - a) * t;
-  const A = G.arcade = { L: [], I: {}, reg(o) { A.L.push(o); A.I[o.id] = o; } };
+  /* about one new game per level, so there is always the next one to look forward to. Who had a game before keeps it. */
+  const LV = { wool: 2, pairs: 3, run: 3, jars: 4, tower: 5, cups: 6, bath: 6, attic: 7, fish: 8, card: 8, band: 9, mice: 9, paths: 10, match: 11, herbs: 12, cafe: 13, toss: 14, chart: 15 };
+  const A = G.arcade = { L: [], I: {}, reg(o) { o.was = o.lvl; o.lvl = LV[o.id] || o.lvl; A.L.push(o); A.I[o.id] = o; } };
   const quiet = matchMedia('(prefers-reduced-motion:reduce)');
 
   /* ---------- progress: levels, stars, rewards ---------- */
   const dayNo = () => { const t = Date.now(); return Math.floor((t - new Date(t).getTimezoneOffset() * 6e4 - 4 * 36e5) / 864e5); };
   A.RANK = [[3, 'Regular'], [10, 'Skilled'], [22, 'Expert'], [40, 'Master'], [65, 'Legend']];
   const st = A.st = id => { const a = G.ar(); return a.g[id] || (a.g[id] = { n: 0, b: 0, s: 0, lv: 1, e: .3, r: 0 }); };
-  A.lock = g => { const s = S(); if (s.lvl < g.lvl) return `Level ${g.lvl}`; if (g.room && !s.rooms[g.room]) return `Needs ${{ yard: 'the garden', cafe: 'the café', spa: 'the spa', play: 'the play room' }[g.room]}`; if (g.cats && s.cats.filter(c => !c.away).length < g.cats) return `Needs ${g.cats} cats`; return ''; };
+  A.reach = g => S().lvl >= g.lvl || (S().gl0 || 0) >= g.was; A.lock = g => { const s = S(); if (!A.reach(g)) return `Level ${g.lvl}`; if (g.room && !s.rooms[g.room]) return `Needs ${{ yard: 'the garden', cafe: 'the café', spa: 'the spa', play: 'the play room' }[g.room]}`; if (g.cats && s.cats.filter(c => !c.away).length < g.cats) return `Needs ${g.cats} cats`; return ''; };
   A.open = () => A.L.filter(g => !A.lock(g));
   /* three games of the day: always one the player knows least, never the same three twice in a row */
   A.today = () => {
@@ -22,7 +24,7 @@
     const g = A.I[id], a = G.ar(), s = S(), q = st(id); A.today(); const best = !g.lv && r.score > q.b, L = s.lvl, full = a.n < FULL, k = (full ? 1 : .35) * [.35, .75, 1, 1.35][r.stars], coins = Math.max(3, Math.round((16 + 7 * L + L * L * .16) * k * (g.pay || 1))), out = { id, stars: r.stars, score: r.score, best, coins, parts: 0, full, note: [], rank0: q.r };
     q.n++; q.s += r.stars; a.n++; a.tot++; if (best) q.b = r.score; if (g.lv && r.stars > 0) { q.lv++; if (r.stars === 3) q.p3 = (q.p3 || 0) + 1; }
     q.e = clamp(q.e + (r.stars === 0 ? .3 : r.stars === 1 ? .14 : r.stars === 3 ? -.16 : 0));
-    G.earn(coins, 'Games'); G.addXp((3 + 3 * r.stars) * (full ? 1 : .4));
+    G.earn(coins, 'Games'); G.addXp(G.gameXp(r.stars, full), 'Games');
     if (a.feat.includes(id)) { const had = a.fd[id] || 0; if (r.stars >= 1 && had < 1) { out.parts++; out.note.push('Game of the day'); } if (r.stars >= 3 && had < 3) { out.parts++; out.note.push('Three stars today'); } a.fd[id] = Math.max(had, r.stars); if (!a.chest && a.feat.length > 2 && a.feat.every(f => a.fd[f] >= 1)) { a.chest = 1; out.parts++; s.bag.treat = (s.bag.treat || 0) + 5; out.note.push('All three games of today'); out.chest = 1; } }
     while (q.r < A.RANK.length && q.s >= A.RANK[q.r][0]) { q.r++; out.parts += 2; out.rank = A.RANK[q.r - 1][1]; }
     if (out.parts) G.addParts(out.parts, 'game'); const c = r.cat && G.cat(r.cat); if (c) { out.fun0 = c.n.fun; c.n.fun = Math.min(100, c.n.fun + 12 + 7 * r.stars); c.n.love = Math.min(100, c.n.love + 4); out.cat = c; }
@@ -151,16 +153,16 @@
   A.news = () => Math.min(3, A.open().filter(g => !G.ar().seen[g.id]).length);
   const s3 = n => `<span class="s3">${[1, 2, 3].map(i => `<i class="${i <= n ? 'on' : ''}">${ic('star', 's')}</i>`).join('')}</span>`;
   UI.P.play = () => {
-    const s = S(), a = G.ar(), f = A.today(), open = A.open(), t = UI.tab.play || 'games', Q = G.quests; let h = UI.h.head('Play', `<span class="row" style="gap:5px">${UI.part(a.parts)}</span>`); if (Q) h += UI.h.tabs('play', [['games', 'Games'], ['err', `Errands${Q.news() ? ` <em class="nw">${Q.news()}</em>` : ''}`]], t); if (t === 'err' && Q) return h + Q.panel();
+    const s = S(), a = G.ar(), f = A.today(), open = A.open(), t = UI.tab.play || 'games', Q = G.quests; let h = UI.h.head('Play', `<span class="row" style="gap:5px">${UI.part(a.parts)}</span>`); if (Q) h += UI.h.tabs('play', [['games', `Games${UI.h.nw(A.news())}`], ['err', `Errands${Q.news() ? ` <em class="nw">${Q.news()}</em>` : ''}`]], t); if (t === 'err' && Q) return h + Q.panel();
     if (!open.length) h += `<div class="box"><h3>Soon</h3><p class="mut">The neighbours are getting their games ready. The first one opens at level ${Math.min(...A.L.map(g => g.lvl))}.</p></div>`;
     if (f.length) { const n = f.filter(id => (a.fd[id] || 0) > 0).length; h += `<div class="box gday"><div class="row sb"><h3>Games of the day</h3><span class="sz mut">${a.chest ? 'All done, see you tomorrow' : `${n} of ${f.length}`}</span></div><div class="gdr">${f.map(id => { const g = A.I[id], k = a.fd[id] || 0; return `<button data-a="game:${id}" data-k="fd${id}"><span class="gi">${tile(id)}</span><b>${g.n}</b>${s3(k)}<small>${k >= 3 ? `${ic('check', 's')} 2 of 2` : `${ic('part', 's')} ${k >= 1 ? '1 more' : 'up to 2'}`}</small></button>`; }).join('')}</div>${f.length > 2 && !a.chest ? `<p class="sz mut" style="margin-top:7px">One star in all three: 1 extra part and 5 treats.</p>` : ''}</div>`; }
     const L = A.L.slice().sort((x, y) => (A.lock(x) ? 1 : 0) - (A.lock(y) ? 1 : 0) || x.lvl - y.lvl); let lk = 0;
-    h += '<div class="ggr">' + L.map(g => { const l = A.lock(g), q = a.g[g.id]; if (l && ++lk > 6) return ''; return `<button class="gm ${l ? 'lk' : ''}" data-k="g${g.id}" ${l ? 'aria-disabled="true"' : ''} data-a="game:${g.id}"><span class="gi" style="background:${g.tint || '#e9dff0'}">${tile(g.id)}${!l && !a.seen[g.id] ? '<em>New</em>' : ''}</span><b>${g.n}</b><small>${l ? `${ic('lock', 's')} ${l}` : q && q.n ? g.lv ? `Level ${q.lv}` : `Best ${G.money(q.b)}` : g.short}</small>${!l && q && q.r ? `<span class="rk r${q.r}">${ic('trophy', 's')} ${A.RANK[q.r - 1][1]}</span>` : ''}</button>`; }).join('') + '</div>'; if (lk > 6) h += `<p class="sz mut" style="text-align:center;margin-top:8px">And ${lk - 6} more later on.</p>`; return h;
+    h += '<div class="ggr">' + L.map(g => { const l = A.lock(g), q = a.g[g.id]; if (l && ++lk > 6) return ''; return `<button class="gm ${l ? 'lk' : ''}" data-k="g${g.id}" ${l ? 'aria-disabled="true"' : ''} data-a="game:${g.id}"><span class="gi" style="background:${g.tint || '#e9dff0'}">${tile(g.id)}${!l && !a.seen[g.id] ? '<em>New</em>' : ''}</span><b>${g.n}</b><small>${l ? `${ic('lock', 's')} ${l}` : q && q.n ? g.lv ? `Level ${q.lv}` : `Best ${G.money(q.b)}` : g.short}</small>${!l && q && q.r ? `<span class="rk9 r${q.r}">${ic('trophy', 's')} ${A.RANK[q.r - 1][1]}</span>` : ''}</button>`; }).join('') + '</div>'; if (lk > 6) h += `<p class="sz mut" style="text-align:center;margin-top:8px">And ${lk - 6} more later on.</p>`; return h;
   };
   /* a new game opens: one friendly banner, one dot on the button */
   let known = null; const check = () => { const o = A.open().map(g => g.id); if (known === null || !UI.live) { known = o; return; } for (const id of o) if (!known.includes(id)) { const g = A.I[id], n = G.NB.find(n => n.id === g.who); UI.banner({ i: 'pad', k: 'gold', t: `New game: ${g.n}`, s: `${n.n} is waiting for you. Tap to play.`, d: 8, go: () => { UI.close(); UI.shut(); A.play(id); } }); } known = o; };
   /* games that open with a level are shown in the level window, so they need no extra banner */
-  A.levelup = lvl => { const l = A.L.filter(g => g.lvl === lvl && !A.lock(g)).slice(0, 2); if (known) for (const g of l) if (!known.includes(g.id)) known.push(g.id); return l; };
+  A.levelup = lvl => { const l = A.L.filter(g => g.lvl === lvl && (S().gl0 || 0) < g.was && !A.lock(g)).slice(0, 2); if (known) for (const g of l) if (!known.includes(g.id)) known.push(g.id); return l; };
   UI.A.lvgame = id => { UI.shut(); UI.close(); setTimeout(() => A.play(id), 260); };
   A.check = check; G.on('levelup', () => setTimeout(check, 1800)); G.on('house', () => setTimeout(check, 1500)); G.on('newday', check);
 }

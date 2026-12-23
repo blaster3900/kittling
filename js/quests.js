@@ -60,7 +60,7 @@
   ];
   const nb = id => G.NB.find(n => n.id === id), q = () => G.ar().q, week = () => Math.floor((dayNo() + 3) / 7), gamesOf = k => { const [a, b] = k.split(':'); return ['game', 'win', 'st1', 'st2', 'st3', 'sc'].includes(a) ? b.split(',') : a === 'fk' ? ['fish'] : a === 'songs' ? ['band'] : []; };
   /* a step that needs a room which the same errand opens is fine */
-  const playable = e => { const s = S(), rooms = e.st.filter(x => x[0].startsWith('room:')).map(x => x[0].slice(5)); return e.st.every(x => gamesOf(x[0]).every(id => { const g = A.I[id]; if (!g) return false; return s.lvl >= g.lvl && (!g.room || s.rooms[g.room] || rooms.includes(g.room)); })); };
+  const playable = e => { const s = S(), rooms = e.st.filter(x => x[0].startsWith('room:')).map(x => x[0].slice(5)); return e.st.every(x => gamesOf(x[0]).every(id => { const g = A.I[id]; if (!g) return false; return A.reach(g) && (!g.room || s.rooms[g.room] || rooms.includes(g.room)); })); };
   /* some steps ask what is true right now, the others count what you do from now on */
   const own = f => [...S().items, ...S().store].some(i => f(G.I[i.id]));
   const now = k => { const [a, b, c] = k.split(':'), s = S(); switch (a) { case 'room': return s.rooms[b] ? 1 : 0; case 'like': return s.cats.some(x => G.matches(x, b)) ? 1 : 0; case 'cats': return s.cats.length >= +b ? 1 : 0; case 'line': return own(d => d.line === b && d.st >= (+c || 1)) ? 1 : 0; case 'upst': return own(d => d.st >= +b && d.line) ? 1 : 0; case 'fk': return Object.keys(G.ar().fish).length >= +b ? 1 : 0; case 'fr': return s.cats.some(x => G.fr(x) >= +b) ? 1 : 0; case 'songs': return Object.values((G.ar().g.band || {}).so || {}).filter(v => v > 0).length >= +b ? 1 : 0; case 'five': return Object.values(G.ar().g).filter(g => g.bs >= 3).length; } return null; };
@@ -72,7 +72,7 @@
   const coins = (e, k = 1) => { const l = S().lvl; return Math.round((60 + 18 * l + l * l * .5) * k * (1 + e.st.length * .15) / 5) * 5; };
   const chips = (e, c) => [['coin', `${G.money(c)} coins`], ['part', `${e.give.parts} parts`], ...e.give.paws ? [['paw', `${e.give.paws} paw prints`]] : [], ...e.give.treat ? [['fish', `${e.give.treat} treats`]] : [], ...e.give.herb ? [['leaf', `${e.give.herb} herbs`]] : [], ...e.give.item ? [['gift', G.I[e.give.item].n]] : []];
   const chipH = l => `<div class="gvs">${l.map(([i, t], k) => `<span style="animation-delay:${.2 + k * .12}s">${ic(i)}${esc(t)}</span>`).join('')}</div>`;
-  const give = (e, c) => { const s = S(), g = e.give; G.earn(c, 'Errands'); G.addXp(14 + s.lvl * 3); G.addParts(g.parts, 'errand'); if (g.paws) G.paws(g.paws); if (g.treat) s.bag.treat = (s.bag.treat || 0) + g.treat; if (g.herb && s.lf) s.lf.herb = (s.lf.herb || 0) + g.herb; if (g.item) G.stow(g.item); G.nbAdd && G.nbAdd(nb(e.who).n, 2 + e.lvl * .35); s.stats.errands = (s.stats.errands || 0) + 1; G.ev('errand', e.id); };
+  const give = (e, c) => { const s = S(), g = e.give; G.earn(c, 'Errands'); G.addXp(14 + s.lvl * 3, 'Errands'); G.addParts(g.parts, 'errand'); if (g.paws) G.paws(g.paws); if (g.treat) s.bag.treat = (s.bag.treat || 0) + g.treat; if (g.herb && s.lf) s.lf.herb = (s.lf.herb || 0) + g.herb; if (g.item) G.stow(g.item); G.nbAdd && G.nbAdd(nb(e.who).n, 2 + e.lvl * .35); s.stats.errands = (s.stats.errands || 0) + 1; G.ev('errand', e.id); };
 
   /* ---------- counting ---------- */
   const said = new Set(); let dirty = 0;

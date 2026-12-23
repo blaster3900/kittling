@@ -18,10 +18,10 @@
 
   /* ---------- one new thing at a time ---------- */
   const OPEN = [
-    ['mail', () => S().tut >= 3 || S().lvl >= 2], ['wish', () => S().tut >= 5 || S().lvl >= 3], ['trip', () => S().lvl >= 2 && S().stats.born > 0 || S().lvl >= 4], ['story', () => S().tut >= 6 || S().lvl >= 3], ['attic', () => F().paws >= 8 || F().tot.wish > 0], ['mom', () => S().lvl >= 3], ['nb', () => Object.values(F().nb).some(n => n.l > 0)], ['week', () => S().lvl >= 5], ['mast', () => S().lvl >= 6], ['league', () => S().lvl >= 7],
+    ['mail', () => S().tut >= 3 || S().lvl >= 2], ['wish', () => S().tut >= 5 || S().lvl >= 3], ['trip', () => S().lvl >= 2 && S().stats.born > 0 || S().lvl >= 4], ['story', () => S().tut >= 6 || S().lvl >= 3], ['attic', () => F().paws >= 8 || F().tot.wish > 0], ['mom', () => S().lvl >= 3], ['nb', () => Object.values(F().nb).some(n => n.l > 0)], ['week', () => S().lvl >= 7], ['mast', () => S().lvl >= 9], ['league', () => S().lvl >= 11],
   ];
   const is = G.isOpen = k => !!F().open[k];
-  let gapT = 0; const opening = dt => { gapT -= dt; if (gapT > 0) return; for (const [k, f] of OPEN) if (!is(k) && f()) { F().open[k] = 1; gapT = 45; if (k === 'mail') today(); if (k === 'wish') fillWishes(); if (k === 'story') tellStory(); if (k === 'week') newWeek(); G.emit('opened', k); return; } };
+  let gapT = 0; const opening = dt => { gapT -= dt; if (gapT > 0) return; for (const [k, f] of OPEN) if (!is(k) && f()) { F().open[k] = 1; gapT = 100; if (k === 'mail') today(); if (k === 'wish') fillWishes(); if (k === 'story') tellStory(); if (k === 'week') newWeek(); G.emit('opened', k); return; } };
 
   /* ---------- a new real day ---------- */
   const STAMP = [null, { paws: 6, coins: 1 }, { treat: 8, paws: 3 }, { paws: 9 }, { herb: 4, paws: 3 }, { vitamin: 1, paws: 5 }, { paws: 12, coins: 2 }, { big: 1 }];
@@ -71,7 +71,7 @@
   const CAP = { pet: 5, brush: 3, treat: 3, play: 3, train: 4 };
   const befriend = G.befriend = (c, n, k) => {
     if (!c || !S().cats.includes(c)) return; if (k) { const d = Math.floor(S().day); if (!c.fy || c.fy.d !== d) c.fy = { d }; const u = c.fy[k] || 0; n = Math.min(n, CAP[k] - u); if (n <= 0) return; c.fy[k] = u + n; }
-    const a = G.fr(c); c.fr = Math.min(999, (c.fr || 0) + n); const b = G.fr(c); if (b > a) { const f = F(); f.maxfr = Math.max(f.maxfr, b); if (b >= 3) G.paws(b === 10 ? 30 : b === 5 ? 8 : 2); G.log(c, `${G.FRN[b]}`); if (b === 10) { c.ever = 1; c.t9 = 0; f.fits.locket = 1; c.fit = { ...c.fit, neck: 'locket' }; G.emit('fit', c); } G.emit('friend', { c, lv: b }); }
+    const a = G.fr(c); c.fr = Math.min(999, (c.fr || 0) + n); const b = G.fr(c); if (b > a) { const f = F(); f.maxfr = Math.max(f.maxfr, b); if (b >= 3) G.paws(b === 10 ? 30 : b === 5 ? 8 : 2); G.log(c, `${G.FRN[b]}`); if (b === 10) { c.ever = 1; c.t9 = 0; f.fits.locket = G.fitN('locket') + 1; c.fit = { ...c.fit, neck: 'locket' }; G.emit('fit', c); } G.emit('friend', { c, lv: b }); }
   };
   G.bondQ = (m, d) => { const q = l => l >= 8 ? .02 : l >= 6 ? .012 : 0; return q(G.fr(m)) + (d.id && G.cat(d.id) ? q(G.fr(G.cat(d.id))) : 0); };
 
@@ -84,7 +84,7 @@
   const fillWishes = () => { const w = F().wish; w.l = w.l.filter(x => !x.ok && G.cat(x.c)); let k = 0; while (w.l.length < 3 && k++ < 20) { const x = mk(); if (x) w.l.push(x); } w.n = 0; G.emit('wishes'); };
   G.wishText = w => { const W = G.WISH.find(x => x.k === w.k), c = G.cat(w.c), d = G.cat(w.o), r = t => t.replace(/\{c\}/g, c ? c.name : '').replace(/\{d\}/g, d ? d.name : ''); return { t: r(W.t), h: r(W.h) }; };
   const did = L.did = (k, c, n = 1) => {
-    if (!c || !S().lf) return; const f = F(); for (const w of f.wish.l) if (!w.ok && w.k === k && w.c === c.id) { w.p = Math.min(w.n, w.p + n); if (w.p >= w.n) { w.ok = 1; f.wish.n++; f.tot.wish++; if (f.td) f.td.wish++; const p = 4 + (f.wish.l.every(x => x.ok) ? 6 : 0); G.paws(p); befriend(c, 14); week('wish', 6); G.addXp(12 + S().lvl * 2); c.happy = Math.min(100, c.happy + 20); G.emit('wishok', { w, c, p, all: f.wish.l.every(x => x.ok) }); } }
+    if (!c || !S().lf) return; const f = F(); for (const w of f.wish.l) if (!w.ok && w.k === k && w.c === c.id) { w.p = Math.min(w.n, w.p + n); if (w.p >= w.n) { w.ok = 1; f.wish.n++; f.tot.wish++; if (f.td) f.td.wish++; const p = 4 + (f.wish.l.every(x => x.ok) ? 6 : 0); G.paws(p); befriend(c, 14); week('wish', 6); G.addXp(12 + S().lvl * 2, 'Wishes', c); c.happy = Math.min(100, c.happy + 20); G.emit('wishok', { w, c, p, all: f.wish.l.every(x => x.ok) }); } }
   };
   G.swapWish = id => { const w = F().wish, i = w.l.findIndex(x => x.id === id); if (i < 0 || w.l[i].ok) return; const o = w.l.splice(i, 1)[0]; let x, k = 0; do x = mk(); while (k++ < 10 && x && x.k === o.k && x.c === o.c); if (x) w.l.splice(i, 0, x); G.emit('wishes'); };
 
@@ -110,8 +110,8 @@
   /* unpacking the little rucksack: this is where the finds are counted */
   G.unpackTrip = t => {
     const f = F(), d = G.DE[t.d], r = t.res; if (!r) return null; f.trips = f.trips.filter(x => x !== t); for (const c of S().cats) if (c.pack === t.id) c.pack = 0; f.tn++; f.tot.trip++; if (f.td) f.td.trip++; const o = { t, d, card: d.cards[r.card], ci: r.card, m: r.m, seed: r.seed, souv: [], coins: r.coins, paws: r.paws, set: [] }, ck = d.id + r.card;
-    o.fresh = !f.cards[ck]; f.cards[ck] = { n: ((f.cards[ck] || {}).n || 0) + 1, m: r.m, s: r.seed, d: dayNo(r.at || t.back) }; if (!o.fresh) o.paws += 1; else G.addXp(20 + S().lvl * 3);
-    for (const k of r.souv) { const sk = d.id + k, nw = !f.souv[sk]; f.souv[sk] = (f.souv[sk] || 0) + 1; o.souv.push({ k: d.souv[k][0], n: d.souv[k][1], nw, rare: k === 4 }); if (!nw) o.paws += 1; else if (k === 4) { G.addXp(60); } }
+    o.fresh = !f.cards[ck]; f.cards[ck] = { n: ((f.cards[ck] || {}).n || 0) + 1, m: r.m, s: r.seed, d: dayNo(r.at || t.back) }; if (!o.fresh) o.paws += 1; else G.addXp(20 + S().lvl * 3, 'Finds');
+    for (const k of r.souv) { const sk = d.id + k, nw = !f.souv[sk]; f.souv[sk] = (f.souv[sk] || 0) + 1; o.souv.push({ k: d.souv[k][0], n: d.souv[k][1], nw, rare: k === 4 }); if (!nw) o.paws += 1; else if (k === 4) { G.addXp(60, 'Finds'); } }
     if (o.fresh && d.cards.every((c, i) => f.cards[d.id + i])) { o.set.push(`All postcards from ${d.f}: 20 paw prints`); o.paws += 20; } if (!f.set) f.set = {}; if (!f.set[d.id] && d.souv.every((c, i) => f.souv[d.id + i])) { f.set[d.id] = 1; o.set.push(`All souvenirs from ${d.f}: 30 paw prints`); o.paws += 30; }
     if (Object.keys(f.cards).length >= 45 && !f.fits.halo) { f.fits.halo = 1; o.set.push('All 45 postcards: the Ring of stars'); } G.earn(r.coins, 'Adventures'); G.paws(o.paws); if (r.herb) { f.herb++; o.herb = 1; } week('trip', 6 + Math.min(6, d.time / 3600)); if (d.id === 'moon' && !f.moon) { f.moon = 1; o.moon = 1; } G.ev('tripdone'); G.emit('unpacked', o); return o;
   };
@@ -126,8 +126,11 @@
 
   /* ---------- the attic ---------- */
   G.atticErr = x => x.gift && !x.cost ? x.gift : x.sea && !F().sea[x.sea] ? `Arrives with ${G.THEMES.find(t => t.id === x.sea).n}` : (x.ch || 0) > F().st.ch ? `Grandma’s letter ${x.ch}` : '';
-  G.buyAttic = id => { const f = F(), x = G.FIT[id] || G.I[id], p = x.cost || x.paws; if (G.atticErr(x)) return false; if (f.paws < p) { G.toast(`You need ${p} paw prints. Wishes and adventures bring them.`, 'bad'); G.emit('sound', 'no'); return false; } if (G.FIT[id] && f.fits[id]) return false; G.paws(-p); if (G.FIT[id]) f.fits[id] = 1; else f.have[id] = (f.have[id] || 0) + 1; G.emit('sound', 'gift'); return true; };
-  G.wear = (c, id) => { const x = G.FIT[id]; c.fit = { ...c.fit }; if (c.fit[x.s] === id) delete c.fit[x.s]; else { c.fit[x.s] = id; did('fit', c); befriend(c, 1, 'play'); } G.emit('fit', c); };
+  G.buyAttic = id => { const f = F(), x = G.FIT[id] || G.I[id], p = G.FIT[id] ? G.fitCost(id) : x.paws; if (G.atticErr(x) || G.FIT[id] && !x.cost) return false; if (f.paws < p) { G.toast(`You need ${p} paw prints. Wishes and adventures bring them.`, 'bad'); G.emit('sound', 'no'); return false; } G.paws(-p); if (G.FIT[id]) f.fits[id] = G.fitN(id) + 1; else f.have[id] = (f.have[id] || 0) + 1; G.emit('sound', 'gift'); return true; };
+  /* every piece exists as often as it was bought, and one piece sits on one cat */
+  G.fitN = id => +F().fits[id] || 0; G.fitOn = id => { const s = G.FIT[id].s; return S().cats.filter(c => c.fit && c.fit[s] === id); }; G.fitFree = id => Math.max(0, G.fitN(id) - G.fitOn(id).length); G.fitCost = id => { const p = G.FIT[id].cost || 0; return G.fitN(id) ? Math.ceil(p * .6) : p; };
+  G.undress = (c, id) => { const s = G.FIT[id].s; if (!c.fit || c.fit[s] !== id) return; c.fit = { ...c.fit }; delete c.fit[s]; G.emit('fit', c); };
+  G.wear = (c, id, from) => { const x = G.FIT[id], on = c.fit && c.fit[x.s] === id; if (!on && G.fitFree(id) < 1) { if (!from) return false; G.undress(from, id); } c.fit = { ...c.fit }; if (on) delete c.fit[x.s]; else { c.fit[x.s] = id; did('fit', c); befriend(c, 1, 'play'); } G.emit('fit', c); return true; };
 
   /* colours for clothes: bought once per piece, then free to swap */
   G.DYECOST = 10; G.hasDye = (id, k) => !k || !!(F().dyes || {})[id + k]; G.dye = (c, id, k) => { const f = F(); if (!G.hasDye(id, k)) { if (f.paws < G.DYECOST) { G.toast(`A new colour costs ${G.DYECOST} paw prints.`, 'bad'); G.emit('sound', 'no'); return false; } G.paws(-G.DYECOST); f.dyes = { ...f.dyes, [id + k]: 1 }; } if (c) { c.fit = { ...c.fit, dye: { ...(c.fit || {}).dye, [id]: k } }; if (!k) delete c.fit.dye[id]; G.emit('fit', c); } G.emit('sound', 'gift'); return true; };
@@ -147,7 +150,7 @@
 
   /* ---------- breed mastery ---------- */
   const MS = [5, 18, 45, 100, 200]; G.MS = MS; G.mast = b => { const p = F().mast[b] || 0; let l = 0; while (l < 5 && p >= MS[l]) l++; return l; };
-  G.starsAll = () => G.BREEDS.reduce((s, b) => s + G.mast(b.id), 0); const master = (b, n) => { if (!b || b === 'mix' || !G.B[b]) return; const f = F(), a = G.mast(b); f.mast[b] = Math.round(((f.mast[b] || 0) + n) * 10) / 10; const l = G.mast(b); if (l > a) { G.paws(1 + l); G.addXp(25 * l); if (is('mast')) G.emit('master', { b, l }); } };
+  G.starsAll = () => G.BREEDS.reduce((s, b) => s + G.mast(b.id), 0); const master = (b, n) => { if (!b || b === 'mix' || !G.B[b]) return; const f = F(), a = G.mast(b); f.mast[b] = Math.round(((f.mast[b] || 0) + n) * 10) / 10; const l = G.mast(b); if (l > a) { G.paws(1 + l); G.addXp(25 * l, 'Album'); if (is('mast')) G.emit('master', { b, l }); } };
   G.breedPlus = c => S() && S().lf ? (1 + (c.breed !== 'mix' ? .04 * G.mast(c.breed) : 0)) * (1 + .01 * F().stars) : 1;
 
   /* ---------- the week and the league ---------- */
@@ -168,9 +171,9 @@
   const val = k => { const s = S(), f = F(), t = s.stats; return { born: t.born, sold: t.sold, lvl: s.lvl, wish: f.tot.wish, trip: f.tot.trip, wgift: f.tot.wgift, orders: t.orders, cards: Object.keys(f.cards).length, friend: f.maxfr, mom: Object.keys(f.mom).length, wins: t.wins, dex: G.BREEDS.filter(b => s.dex[b.id]).length, nb3: Object.values(f.nb).filter(n => n.l >= 3).length, stars: G.starsAll(), gen: f.maxgen, souv: Object.keys(f.souv).length, mythic: t.mythic, city: s.showWins[1] }[k] || 0; };
   G.chapter = () => { const f = F(), c = G.STORY[f.st.ch]; if (!c) return null; const T = c.task.map(([t, k, n, a]) => { const v = Math.max(0, val(k) - (a || k === 'lvl' || !f.st.ch ? 0 : f.st.base[k] || 0)); return { t, n, p: Math.min(n, v), ok: v >= n }; }); return { ...c, i: f.st.ch, T, ok: T.every(x => x.ok) }; };
   const tellStory = () => { const f = F(), c = G.STORY[f.st.ch]; if (c && !f.mail.some(m => m.k === 'story')) mail({ k: 'story', ch: f.st.ch, t: c.l }); };
-  G.buildStory = () => { const f = F(), c = G.chapter(); if (!c || !c.ok || !G.pay(c.cost, 'Bero Lane')) return null; f.built[c.b] = 1; f.st.ch++; f.st.base = {}; for (const k of ['wish', 'trip', 'wgift', 'born', 'sold']) f.st.base[k] = val(k); f.st.on = 0; effects(); G.paws(c.paws); G.addXp(80 + c.i * 160); S().rep = Math.min(100, S().rep + 5); G.emit('built', c); G.emit('house', 'garden'); L.later = 2; return c; };
+  G.buildStory = () => { const f = F(), c = G.chapter(); if (!c || !c.ok || !G.pay(c.cost, 'Bero Lane')) return null; f.built[c.b] = 1; f.st.ch++; f.st.base = {}; for (const k of ['wish', 'trip', 'wgift', 'born', 'sold']) f.st.base[k] = val(k); f.st.on = 0; effects(); G.paws(c.paws); G.addXp(40 + G.xpNeed(S().lvl) * .25, 'Bero Lane'); S().rep = Math.min(100, S().rep + 5); G.emit('built', c); G.emit('house', 'garden'); L.later = 2; return c; };
   G.starCost = () => Math.round(400000 * Math.pow(1.15, F().stars) / 1000) * 1000;
-  G.buyStar = () => { if (!F().built.dome || !G.pay(G.starCost(), 'Bero Lane')) return false; F().stars++; G.addXp(300); G.emit('sound', 'rare'); G.emit('star'); return true; };
+  G.buyStar = () => { if (!F().built.dome || !G.pay(G.starCost(), 'Bero Lane')) return false; F().stars++; G.addXp(300, 'Bero Lane'); G.emit('sound', 'rare'); G.emit('star'); return true; };
 
   /* ---------- photo moments: which ones does this picture show? cats = [{c, a}] in view ---------- */
   G.moments = V => {
@@ -180,7 +183,7 @@
     on('hat', by(v => v.c.fit && v.c.fit.head)); { const h = G.hour(); on('night', h < 4.5 && by(v => !['sleep', 'doze'].includes(v.a.k))); } on('five', V.length > 4 && V.slice(0, 5).map(v => v.c)); on('ten', V.length > 9 && V.slice(0, 10).map(v => v.c)); { const t = V.find(v => v.c.mom && V.some(w => w.c.id === v.c.mom) && V.some(w => w.c.mom === v.c.id)); on('trio', t && [t.c]); } on('myth', by(v => G.look(v.c).fx && !v.c.moon)); on('odd', by(v => v.c.odd && G.look(v.c).eyeName === 'Odd-eyed')); on('moth', G.rt.moth && by(v => G.rt.moth.by === v.c.id)); on('wheel', by(v => v.a.k === 'run' && v.a.st === 'do')); on('garden', by(v => (H.roomAt(v.a.x, v.a.z) || {}).id === 'garden')); on('held', by(v => v.a.st === 'held')); on('silver', by(v => v.c.moon));
     return o;
   };
-  G.snapMoments = V => { const f = F(), got = G.moments(V), nw = got.filter(([k]) => !f.mom[k]); for (const v of V) did('photo', v.c); for (const [k, l] of nw) { f.mom[k] = { d: dayNo(), n: l.slice(0, 3).map(c => c.name) }; G.paws(3); week('photo', 5); G.addXp(15 + S().lvl); } if (nw.length) G.emit('moment', nw); return { all: got, nw }; };
+  G.snapMoments = V => { const f = F(), got = G.moments(V), nw = got.filter(([k]) => !f.mom[k]); for (const v of V) did('photo', v.c); for (const [k, l] of nw) { f.mom[k] = { d: dayNo(), n: l.slice(0, 3).map(c => c.name) }; G.paws(3); week('photo', 5); G.addXp(15 + S().lvl, 'Album'); } if (nw.length) G.emit('moment', nw); return { all: got, nw }; };
 
   /* ---------- what comes next: the teaser on the good night card ---------- */
   L.soon = near => { const f = F(), s = S(), o = [], now = G.clock(); if (near) { const at = d => now + Math.max(0, d) * G.DAY * 1000, w = []; for (const c of s.cats) { if (c.preg) w.push({ t: at(c.preg.due - s.day), i: 'baby', s: `${c.name} has her kittens` }); else if (c.resv && G.age(c) < G.SALE_AGE) w.push({ t: at((G.SALE_AGE - G.age(c)) * G.LIFE), i: 'tag', s: `${c.resv.who} picks up ${c.name}` }); } const k = s.cats.filter(c => !c.resv && G.age(c) < G.SALE_AGE).sort((a, b) => G.age(b) - G.age(a))[0]; if (k) w.push({ t: at((G.SALE_AGE - G.age(k)) * G.LIFE), i: 'cat', s: `${k.name} is old enough for a new home` }); o.push(...w.sort((a, b) => a.t - b.t).slice(0, 3)); } for (const t of f.trips) if (!t.back) o.push({ t: t.till, i: 'bagp', s: `${t.n.join(' and ')} ${t.n.length > 1 ? 'come' : 'comes'} home from ${G.DE[t.d].f}` }); const herbs = s.items.filter(i => i.id === 'herbs' && G.herbAt(i) < 1); if (herbs.length) o.push({ t: Math.min(...herbs.map(i => i.ts + G.HERBT)), i: 'leaf', s: 'The herbs are ready to pick' }); const d = new Date(now), n = new Date(d.getFullYear(), d.getMonth(), d.getDate() + (d.getHours() >= 4 ? 1 : 0), 4).getTime(); if (is('mail')) o.push({ t: n, i: 'stamp', s: f.stamps.n + 1 >= 7 ? 'The last stamp: a big present' : 'A new stamp and three new wishes' }); return o.sort((a, b) => a.t - b.t); };
