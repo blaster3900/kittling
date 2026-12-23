@@ -9,7 +9,7 @@
   const fresh = () => ({ v: 1, d: 0, days: 0, stamps: { n: 2, card: 1 }, mail: [], paws: 0, wish: { l: [], n: 0 }, trips: [], tn: 0, cards: {}, souv: {}, fits: {}, have: {}, herb: 0, st: { ch: 0, base: {}, on: 0 }, built: {}, nb: {}, wk: { w: 0, p: 0, g: [0, 0, 0], lg: 0, r: [], cap: {} }, mom: {}, mast: {}, sea: {}, homes: [], tot: { wish: 0, trip: 0, wgift: 0 }, open: {}, cap: 0, tips: 1, buyers: 0, stars: 0, maxfr: 0, maxgen: 0, td: null, nid: 1 });
   G.lf = F;
   /* called for every new or loaded game */
-  G.lifeInit = () => { const s = S(), f = fresh(); s.lf = s.lf ? { ...f, ...s.lf } : f; for (const k of ['tot', 'wk', 'st', 'stamps', 'wish']) s.lf[k] = { ...f[k], ...s.lf[k] }; for (const c of s.cats) if (c.fr == null) c.fr = Math.round((c.bond || 0) * 1.5); for (const c of s.cats) if (c.away && c.away.trip && !s.lf.trips.some(t => t.id === c.away.trip)) c.away = null; effects(); };
+  G.lifeInit = () => { G.arInit(); const s = S(), f = fresh(); s.lf = s.lf ? { ...f, ...s.lf } : f; for (const k of ['tot', 'wk', 'st', 'stamps', 'wish']) s.lf[k] = { ...f[k], ...s.lf[k] }; for (const c of s.cats) if (c.fr == null) c.fr = Math.round((c.bond || 0) * 1.5); for (const c of s.cats) if (c.away && c.away.trip && !s.lf.trips.some(t => t.id === c.away.trip)) c.away = null; effects(); };
   const effects = () => { const f = F(), b = f.built; f.cap = (b.beds ? 1 : 0) + (b.tree ? 1 : 0) + (b.cherry ? 1 : 0); f.buyers = (b.lamps ? 2 : 0) + (b.cherry ? 2 : 0); f.tips = b.band ? 1.5 : 1; };
   G.paws = (n, x, y) => { const f = F(); f.paws = Math.max(0, f.paws + n); G.emit('paws', { n }); };
   const mail = o => { const f = F(); f.mail.push({ id: f.nid++, d: dayNo(), ...o }); G.emit('mail', o); };
@@ -143,7 +143,7 @@
 
   /* ---------- neighbours ---------- */
   G.someone = () => G.rnd() < .55 ? pick(G.NB).n : pick(G.PEOPLE);
-  const nbAdd = (who, n) => { const x = G.NBN[who]; if (!x) return; const f = F(), o = f.nb[x.id] = f.nb[x.id] || { p: 0, l: 0 }; o.p += n; while (o.l < 5 && o.p >= G.NBLV[o.l]) { o.l++; mail({ k: 'nb', nb: x.id, l: o.l, t: x.say[o.l - 1], give: { paws: 3 + o.l * 3, cash: Math.round((30 + S().lvl * 12) * o.l), ...o.l === 3 ? { vitamin: 1, herb: 3 } : o.l === 5 ? { dust: 1 } : {} } }); } };
+  const nbAdd = G.nbAdd = (who, n) => { const x = G.NBN[who]; if (!x) return; const f = F(), o = f.nb[x.id] = f.nb[x.id] || { p: 0, l: 0 }; o.p += n; while (o.l < 5 && o.p >= G.NBLV[o.l]) { o.l++; mail({ k: 'nb', nb: x.id, l: o.l, t: x.say[o.l - 1], give: { paws: 3 + o.l * 3, cash: Math.round((30 + S().lvl * 12) * o.l), ...o.l === 3 ? { vitamin: 1, herb: 3 } : o.l === 5 ? { dust: 1 } : {} } }); } };
 
   /* ---------- breed mastery ---------- */
   const MS = [5, 18, 45, 100, 200]; G.MS = MS; G.mast = b => { const p = F().mast[b] || 0; let l = 0; while (l < 5 && p >= MS[l]) l++; return l; };

@@ -15,8 +15,8 @@
   const mesh = (g, m, x = 0, y = 0, z = 0, rx = 0, ry = 0, rz = 0) => { const o = new T.Mesh(g, m); o.position.set(x, y, z); o.rotation.set(rx, ry, rz); o.castShadow = o.receiveShadow = true; return o; };
   const box = (w, h, d, m, x, y, z, r = .04, ...e) => mesh(K.rb(w, h, d, r), m, x, y, z, ...e);
   const cyl = (r1, r2, h, m, x, y, z, s = 24, ...e) => mesh(new T.CylinderGeometry(r1, r2, h, s), m, x, y, z, ...e);
-  const sph = (r, m, x, y, z, sx = 1, sy = 1, sz = 1) => { const o = mesh(new T.SphereGeometry(r, 22, 16), m, x, y, z); o.scale.set(sx, sy, sz); return o; };
-  const tor = (R, r, m, x, y, z, rx = Math.PI / 2, ...e) => mesh(new T.TorusGeometry(R, r, 12, 36), m, x, y, z, rx, ...e);
+  const sph = (r, m, x, y, z, sx = 1, sy = 1, sz = 1) => { const q = r * Math.max(sx, sy, sz), o = mesh(q < .022 ? new T.SphereGeometry(r, 8, 6) : q < .05 ? new T.SphereGeometry(r, 12, 9) : q < .1 ? new T.SphereGeometry(r, 16, 12) : new T.SphereGeometry(r, 22, 16), m, x, y, z); o.scale.set(sx, sy, sz); return o; };
+  const tor = (R, r, m, x, y, z, rx = Math.PI / 2, ...e) => mesh(new T.TorusGeometry(R, r, r < .02 ? 6 : 12, R < .07 ? 18 : 36), m, x, y, z, rx, ...e);
   const lathe = (pts, m, x = 0, y = 0, z = 0, s = 32) => mesh(new T.LatheGeometry(pts.map(p => new T.Vector2(p[0], p[1])), s), m, x, y, z);
   const grp = (...a) => { const g = new T.Group(); a.length && g.add(...a.flat()); return g; };
   /* Join still parts that share a material into one mesh: far fewer draw calls. Named parts keep moving on their own. */
@@ -74,7 +74,7 @@
   };
   Object.assign(K, { B, trunk, plat, bowl, ropeM, clumps });
   function clumps() { const g = new T.Group(); g.name = 'clumps'; for (let i = 0; i < 6; i++) g.add(sph(.05, M('#8a7358', { roughness: 1 }), Math.cos(i * 2.3) * .22, .225, Math.sin(i * 2.3) * .22, 1, .6, 1)); return g; }
-  G.buildItem = id => { const g = B[id](); if (!G.I[id].move) K.merge(g); g.traverse(o => { if (o.isMesh) o.userData.it = 1; }); return g; };
+  G.buildItem = id => { const g = B[id](); if (!G.I[id].move) K.merge(g); g.traverse(o => { if (o !== g && o.name && !o.isMesh && o.children.length > 6) K.merge(o); }); const tiny = [], v9 = new THREE.Vector3(); g.updateMatrixWorld(true); g.traverse(o => { if (!o.isMesh) return; o.userData.it = 1; if (o.isInstancedMesh) return; const e = o.geometry; e.boundingSphere || e.computeBoundingSphere(); o.getWorldScale(v9); const r = e.boundingSphere.radius * Math.max(v9.x, v9.y, v9.z); if (r < .1) o.castShadow = false; if (r > 0 && r < .045) tiny.push(o); }); g.userData.tiny = tiny; return g; };
 
   /* the special pieces that come with a room */
   const FXB = id => {
