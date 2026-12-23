@@ -4,12 +4,12 @@ var G = globalThis.G = globalThis.G || {};
   /* ---------- time ---------- */
   G.DAY = 360;            // seconds of play per game day at 1x; the player can change it in the settings
   G.DAYS = { quick: 240, normal: 360, calm: 600 };
-  /* cats grow faster than the calendar: ages count in steps of half a game day. 4 steps are a 12-week kitten, 10 a grown cat, 75 a senior */
-  G.LIFE = 1.7; G.CALM = .2;  // grown cats age five times slower, so a favourite stays for weeks
+  /* ages count in steps a little shorter than a game day: at the normal pace a kitten is ready to move out after about 22 minutes, grown up after about 55. 4 steps are a 12-week kitten, 10 a grown cat, 75 a senior */
+  G.LIFE = 1.1; G.CALM = .2;  // grown cats age five times slower, so a favourite stays for weeks
   G.SALE_AGE = 4;         // before a kitten may leave its mother
   G.BREED_AGE = 10;       // before a cat may have kittens
   G.SENIOR_AGE = 75;
-  G.PREG_DAYS = .75;        // these two are calendar days
+  G.PREG_DAYS = 1.3;         // these two are calendar days
   G.SEASON_DAYS = 7;
   G.SOLID = 2.1; G.WEAN = 2.6; // first solid food at six weeks, no more milk after eight
   G.SEASONS = ['Spring', 'Summer', 'Autumn', 'Winter'];
@@ -158,6 +158,7 @@ var G = globalThis.G = globalThis.G || {};
     ears: { n: 'Itchy ears', cost: 40, d: 'Shaking its head all the time.', hp: 9 },
     paw: { n: 'Sprained paw', cost: 60, d: 'Landed badly after a heroic leap.', hp: 11 },
     joints: { n: 'Sore joints', cost: 80, d: 'Carrying too much weight is hard on small legs.', hp: 15 },
+    tick: { n: 'Tick', cost: 25, d: 'A tiny passenger from the tall grass. It has to be twisted out.', hp: 7 },
     bite: { n: 'Fight scratch', cost: 30, d: 'A sore scratch from a quarrel. Heals in a few days.', hp: 8 },
   };
 
@@ -165,6 +166,7 @@ var G = globalThis.G = globalThis.G || {};
   G.ROOM = 8;
   G.ROOMS = [
     { id: 'living', n: 'Living room', col: 1, row: 1, lvl: 1, price: 0, k: 1, caps: [4, 6, 8, 10, 12], d: 'Where every cattery begins.', perk: 'The heart of the house. Holds the most cats.' },
+    { id: 'yard', out: 1, n: 'Garden', col: 1, row: 2, lvl: 2, price: 220, k: .9, caps: [0, 0, 0, 0, 0], d: 'Grass, sun and a gate to the lane, right outside the front door.', perk: 'Cats that go outside stay happy and slim, and {}. Every level makes the garden bigger.', v: ['two mice live here', 'more mice move in', 'golden mice may turn up', 'a spring usually shuts the gate', 'moon mice come out at night'] },
     { id: 'nursery', n: 'Nursery', col: 0, row: 1, lvl: 3, price: 750, k: 1.1, caps: [2, 3, 4, 5, 6], d: 'Soft light, soft blankets, softer kittens.', perk: 'Kittens grow up {}% faster and are born stronger.', v: [15, 22, 30, 38, 50] },
     { id: 'play', n: 'Playroom', col: 2, row: 1, lvl: 5, price: 1600, k: 1.4, caps: [2, 3, 4, 5, 6], d: 'Room to zoom.', perk: 'Fun lasts {}% longer and training works better.', v: [15, 22, 30, 38, 50] },
     { id: 'cafe', n: 'Cat cafe', col: 1, row: 0, lvl: 7, price: 3200, k: 1.8, caps: [2, 3, 4, 5, 6], d: 'Guests pay for coffee and stay for the cats.', perk: 'Guests leave tips for your {} most charming cats.', v: [3, 4, 6, 8, 10] },
@@ -282,9 +284,24 @@ var G = globalThis.G = globalThis.G || {};
   G.I = Object.fromEntries(G.ITEMS.map(i => [i.id, i]));
   G.ITEM_CATS = [['care', 'Care'], ['rest', 'Beds'], ['kit', 'Kittens'], ['toy', 'Toys'], ['decor', 'Decor'], ['bag', 'Supplies']];
 
+  /* the special pieces: they come with their room as a present, wait in the storage and can stand anywhere */
+  const fx = (id, n, of, w, h, o) => ({ ...f(id, n, 'gift', 0, 1, w, h, o), of });
+  G.ITEMS.push(
+    fx('crib', 'Kitten cot', 'nursery', 4, 2, { use: 'sleep', pow: 2, spots: 2, com: 8, d: 'A white cot with a teddy. Came with the nursery.' }),
+    fx('playpit', 'Big ball pool', 'play', 5, 4, { use: 'climb', pow: 2, spots: 3, com: 8, d: 'Seventy balls and four soft walls. Came with the playroom.' }),
+    fx('counter', 'Cafe counter', 'cafe', 5, 2, { com: 8, d: 'Coffee, cake and the tip jar. Guests only leave tips while it stands somewhere.' }),
+    fx('tub', 'Bubble bath', 'spa', 5, 4, { com: 10, d: 'Warm water and far too much foam. Came with the spa.' }),
+    fx('moonpond', 'Moon pond', 'garden', 5, 4, { use: 'drink', pow: 8, com: 12, d: 'Still water with lilies. Cats like to drink from it.' }),
+    fx('birdbath', 'Bird bath', 'yard', 2, 2, { use: 'drink', pow: 6, com: 3, d: 'Stone, old, and very interesting to cats.' }),
+    fx('bench', 'Garden bench', 'yard', 4, 2, { use: 'sleep', pow: 1.3, spots: 2, com: 3, d: 'Room for two people or two cats.' }),
+  );
+  for (const i of G.ITEMS) G.I[i.id] = i;
+  G.GIFTS = { yard: ['birdbath', 'bench'], nursery: ['crib'], play: ['playpit'], cafe: ['counter'], spa: ['tub'], garden: ['moonpond'] };
+
   /* consumables */
   G.SUPPLIES = [
     { id: 'treat', n: 'Salmon treats', cost: 6, qty: 5, lvl: 1, d: 'Pick the treat tool and drop them for your cats. Instant friendship, slight belly.' },
+    { id: 'drops', n: 'Tick drops', cost: 24, qty: 1, lvl: 2, d: 'A few drops on the neck keep ticks and fleas away from one cat for 14 days.' },
     { id: 'vitamin', n: 'Mother’s vitamins', cost: 90, qty: 1, lvl: 3, d: 'Give when pairing: a bigger, healthier litter.' },
     { id: 'milk', n: 'Kitten formula', cost: 60, qty: 1, lvl: 4, d: 'Use on a kitten: grows up half a day sooner.' },
     { id: 'coatoil', n: 'Coat oil', cost: 120, qty: 1, lvl: 6, d: 'Use on a cat: permanently raises its show grade a little. Works three times.' },
@@ -311,5 +328,5 @@ var G = globalThis.G = globalThis.G || {};
   G.UPL = l => l <= 4 || l > 90 ? l : Math.round(4 + (l - 4) * 1.6);
   for (const L of [G.BREEDS, G.ROOMS, G.ITEMS, G.SUPPLIES, G.SHOWS]) for (const x of L) x.lvl = G.UPL(x.lvl);
   G.ROOM_UP_LVL = G.ROOM_UP_LVL.map(G.UPL);
-  G.MAX_LITTERS = 6; G.REST = 2; G.RESTED = 4; // days between litters: the least, and until she is fully rested
+  G.MAX_LITTERS = 6; G.REST = 2.2; G.RESTED = 4; // days between litters: the least, and until she is fully rested
 }
