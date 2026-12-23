@@ -2,15 +2,16 @@
 var G = globalThis.G = globalThis.G || {};
 {
   /* ---------- time ---------- */
-  G.DAY = 180;            // seconds of play per game day at 1x; the player can change it in the settings
-  G.DAYS = { quick: 120, normal: 180, calm: 300 };
+  G.DAY = 360;            // seconds of play per game day at 1x; the player can change it in the settings
+  G.DAYS = { quick: 240, normal: 360, calm: 600 };
   /* cats grow faster than the calendar: ages count in steps of half a game day. 4 steps are a 12-week kitten, 10 a grown cat, 75 a senior */
-  G.LIFE = 2; G.CALM = .2;  // grown cats age five times slower, so a favourite stays for weeks
+  G.LIFE = 1.7; G.CALM = .2;  // grown cats age five times slower, so a favourite stays for weeks
   G.SALE_AGE = 4;         // before a kitten may leave its mother
   G.BREED_AGE = 10;       // before a cat may have kittens
   G.SENIOR_AGE = 75;
-  G.PREG_DAYS = 1;        // these two are calendar days
+  G.PREG_DAYS = .75;        // these two are calendar days
   G.SEASON_DAYS = 7;
+  G.SOLID = 2.1; G.WEAN = 2.6; // first solid food at six weeks, no more milk after eight
   G.SEASONS = ['Spring', 'Summer', 'Autumn', 'Winter'];
 
   /* ---------- rank tiers ---------- */
@@ -144,8 +145,8 @@ var G = globalThis.G = globalThis.G || {};
 
   /* ---------- food ---------- */
   G.FOODS = {
-    kibble: { n: 'Kibble', cost: 1, fat: .1, health: 0, d: 'Cheap and filling. Cats slowly put on weight.' },
-    premium: { n: 'Premium feast', cost: 3, fat: .02, health: 7, d: 'Balanced and tasty. Builds health and happiness.' },
+    kibble: { n: 'Kibble', cost: 1, fat: .06, health: 0, d: 'Cheap and filling. Cats slowly put on weight.' },
+    premium: { n: 'Premium feast', cost: 3, fat: 0, health: 7, d: 'Balanced and tasty. Builds health and happiness.' },
     light: { n: 'Light diet', cost: 2, fat: -.24, health: 2, d: 'For round cats who need to slim down.' },
   };
 

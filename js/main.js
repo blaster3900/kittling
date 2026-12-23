@@ -6,7 +6,7 @@
   const show = on => { for (const i of ['hud', 'side', 'tools', 'dock']) $(i).hidden = !on; };
   G.boot = {
     load: t => { G.unpack(t); G.resetAgents(); W.fresh(); W.setFocus(0); applyQ(); G.boot.live(); }, fresh: () => { live = UI.live = false; show(false); G.newGame(); G.resetAgents(); W.fresh(); },
-    live: () => { const at = G.S().at || 0; live = UI.live = true; UI.q = []; $('modal').hidden = true; UI.busy = false; UI.stray = null; show(true); W.setTool('hand'); UI.speed = 1; UI.hud(); Object.assign(W.to, { x: .2, z: .1, d: innerWidth < 900 ? 15.5 : 16.5, az: .3, el: .8 }); const a = G.S().an; if (a) { a.ses = (a.ses || 0) + 1; if (a.l0 == null) a.l0 = G.S().lvl; } if (UI.wake) UI.wake(at ? G.clock() - at : 0); G.save(); },
+    live: () => { const at = G.S().at || 0; live = UI.live = true; UI.q = []; $('modal').hidden = true; UI.busy = false; UI.stray = null; show(true); W.setTool('hand'); UI.speed = 1; UI.hud(); Object.assign(W.to, { x: .2, z: .1, d: innerWidth < 900 ? 15.5 : 16.5, az: .3, el: .8 }); const a = G.S().an; if (a) { a.ses = (a.ses || 0) + 1; if (a.l0 == null) a.l0 = G.S().lvl; } if (UI.wake) UI.wake(at ? G.clock() - at : 0); if (UI.news) UI.news(); G.save(); },
   };
   const applyQ = () => { W.q = { auto: 1, high: 1, med: .7, low: .4 }[G.S().set.q] || 1; W.resize(); };
   /* what the player is busy with: feeds the stats page */
@@ -24,7 +24,7 @@
     W.init($('view')); UI.bind(); $('bootbar').style.width = '35%'; G.newGame(); let has = false; const c = local();
     if (c) try { G.unpack(c); has = G.S().started; } catch (e) { G.newGame(); } G.resetAgents(); W.fresh(); applyQ(); $('bootmsg').textContent = 'Brushing the cats'; $('bootbar').style.width = '80%'; const t0 = performance.now(); await W.warm(); G.warmMs = performance.now() - t0; $('bootbar').style.width = '100%'; requestAnimationFrame(loop); UI.start(has ? G.S() : null);
     if (!has) { const t1 = performance.now(); while (W.portraitsPending() && performance.now() - t1 < 4000) await new Promise(r => setTimeout(r, 60)); }
-    { const k = document.querySelector('#boot .kl'); if (k) { k.classList.remove('load'); k.classList.add('done'); } $('bootmsg').textContent = 'Made it!'; } setTimeout(() => { $('boot').style.opacity = 0; setTimeout(() => $('boot').remove(), 420); }, 1250); if (document.fonts && document.fonts.ready) document.fonts.ready.then(() => W.rebuildHouse());
+    { const k = document.querySelector('#boot .kl'); if (k) { k.classList.remove('load'); k.classList.add('done'); } $('bootmsg').textContent = 'Made it!'; } setTimeout(() => { $('boot').style.opacity = 0; setTimeout(() => { const b = $('boot'); if (b) b.remove(); }, 420); }, 1250); if (document.fonts && document.fonts.ready) document.fonts.ready.then(() => W.rebuildHouse());
   };
   start();
 }
