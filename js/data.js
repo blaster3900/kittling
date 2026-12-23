@@ -1,0 +1,314 @@
+/* Static game data: breeds, furniture, rooms, foods, illnesses, names. */
+var G = globalThis.G = globalThis.G || {};
+{
+  /* ---------- time ---------- */
+  G.DAY = 180;            // seconds of play per game day at 1x; the player can change it in the settings
+  G.DAYS = { quick: 120, normal: 180, calm: 300 };
+  /* cats grow faster than the calendar: ages count in steps of half a game day. 4 steps are a 12-week kitten, 10 a grown cat, 75 a senior */
+  G.LIFE = 2; G.CALM = .2;  // grown cats age five times slower, so a favourite stays for weeks
+  G.SALE_AGE = 4;         // before a kitten may leave its mother
+  G.BREED_AGE = 10;       // before a cat may have kittens
+  G.SENIOR_AGE = 75;
+  G.PREG_DAYS = 1;        // these two are calendar days
+  G.SEASON_DAYS = 7;
+  G.SEASONS = ['Spring', 'Summer', 'Autumn', 'Winter'];
+
+  /* ---------- rank tiers ---------- */
+  G.TIERS = {
+    D: { n: 'Common', c: '#8a94a6', i: 0 },
+    C: { n: 'Popular', c: '#3fa66b', i: 1 },
+    B: { n: 'Fancy', c: '#2f8fd8', i: 2 },
+    A: { n: 'Prized', c: '#9a5fe0', i: 3 },
+    S: { n: 'Elite', c: '#ee8a1d', i: 4 },
+    X: { n: 'Mythic', c: '#e8428f', i: 5 },
+  };
+
+  /* ---------- breeds ----------
+     g: allele weights per locus (anything omitted falls back to the street-cat mix)
+     p: means of the polygenic traits, 0..1
+        size cob(by) face(0 flat..1 long) ear earw(set wide) tail fluff eye(0 copper..1 blue) eyes(size) con(trast) warm wh(ite spread) leg
+  */
+  const wild = {
+    B: [['B', 7], ['b', 2], ['bl', .6]], O: [['o', 7], ['O', 3]], D: [['D', 6.5], ['d', 3.5]],
+    A: [['A', 6], ['a', 4]], T: [['Mc', 6], ['mc', 4], ['Sp', .8]], C: [['C', 9.6], ['cs', .3]],
+    S: [['s', 5.5], ['S', 4.5]], W: [['w', 9.7], ['W', .25]], I: [['i', 9], ['I', .8]],
+    L: [['Lh', 8.6], ['l', 1.4]], H: [['H', 1]], F: [['f', 1]], M: [['m', 1]], K: [['k', 1]],
+    R: [['R', 1]], U: [['u', 1]], X: [['x', 1]],
+  };
+  const only = (...a) => a.map(x => Array.isArray(x) ? x : [x, 1]);
+  const base = { size: .5, cob: .5, face: .5, ear: .5, earw: .5, tail: .55, fluff: .35, eye: .4, eyes: .5, con: .6, warm: .5, wh: .5, leg: .5 };
+  const br = (id, name, tier, price, lvl, litter, tags, desc, g, p, extra) =>
+    ({ id, name, tier, price, lvl, litter, tags, desc, g: Object.assign({}, wild, g), p: Object.assign({}, base, p), ...extra });
+
+  const L = [
+    br('dsh', 'Street Cat', 'D', 110, 1, [3, 6], ['curious', 'playful'], 'No pedigree, endless surprises. Every coat in the book can turn up in a litter.', {}, {}),
+    br('dlh', 'Street Longhair', 'D', 150, 1, [3, 5], ['cuddly', 'lazy'], 'A fluffy charmer of unknown ancestry.', { L: only('l') }, { fluff: .6, cob: .55, tail: .65 }),
+    br('ash', 'American Shorthair', 'C', 450, 1, [3, 5], ['calm', 'playful'], 'Sturdy, easy-going and famous for bold classic swirls.', { T: only('mc'), A: only('A'), S: only('s'), I: only(['I', 6], ['i', 4]), O: only(['o', 8], ['O', 2]), C: only('C'), W: only('w'), L: only('Lh') }, { cob: .62, con: .95, face: .42, eye: .3 }),
+    br('bsh', 'British Shorthair', 'A', 925, 5, [3, 5], ['calm', 'lazy'], 'A round teddy bear with copper eyes and the classic plush blue coat.', { D: only(['d', 9], ['D', 1]), A: only(['a', 9], ['A', 1]), O: only(['o', 9], ['O', 1]), S: only(['s', 9], ['S', 1]), C: only('C'), W: only('w'), L: only('Lh'), I: only('i') }, { size: .62, cob: .92, face: .22, ear: .28, earw: .78, tail: .42, fluff: .62, eye: .04, eyes: .72, leg: .38 }),
+    br('sia', 'Siamese', 'C', 350, 2, [4, 6], ['chatty', 'curious'], 'Sapphire eyes, velvet points and an opinion about everything.', { C: only('cs'), A: only('a'), O: only('o'), S: only('s'), W: only('w'), I: only('i'), L: only('Lh'), B: only(['B', 6], ['b', 4]) }, { size: .42, cob: .06, face: .92, ear: .86, earw: .72, tail: .85, fluff: .1, eye: .97, eyes: .42, leg: .78 }),
+    br('bur', 'Burmese', 'C', 525, 4, [3, 5], ['cuddly', 'playful'], 'A satin-brown lap cat built like a brick wrapped in silk.', { C: only('cb'), A: only('a'), O: only('o'), S: only('s'), W: only('w'), I: only('i'), L: only('Lh'), B: only(['B', 7], ['b', 3]) }, { cob: .68, face: .34, fluff: .08, eye: .2, eyes: .7, ear: .42 }),
+    br('aby', 'Abyssinian', 'B', 725, 5, [2, 4], ['curious', 'playful'], 'A ticked golden coat and the look of a tiny cougar.', { T: only('Ta'), A: only('A'), O: only('o'), S: only('s'), W: only('w'), C: only('C'), I: only('i'), L: only('Lh'), B: only(['B', 7], ['bl', 3]), D: only(['D', 8], ['d', 2]) }, { cob: .24, face: .7, ear: .84, earw: .5, warm: .98, fluff: .14, eye: .3, tail: .7, leg: .72, con: .4 }),
+    br('jbt', 'Japanese Bobtail', 'B', 625, 4, [3, 4], ['chatty', 'playful'], 'The lucky-cat statue in real life, pom-pom tail included.', { K: only('K'), S: only(['S', 8], ['s', 2]), O: only(['o', 5], ['O', 5]), D: only(['D', 8], ['d', 2]), W: only('w'), C: only('C'), L: only('Lh') }, { cob: .32, face: .64, ear: .66, wh: .72, leg: .62, fluff: .22 }),
+    br('rus', 'Russian Blue', 'C', 500, 4, [2, 4], ['shy', 'elegant'], 'Silver-tipped blue plush and vivid green eyes.', { D: only('d'), A: only('a'), O: only('o'), S: only('s'), W: only('w'), I: only('i'), C: only('C'), B: only('B'), L: only('Lh') }, { cob: .3, face: .62, ear: .7, earw: .7, eye: .64, eyes: .55, fluff: .5, warm: .1, tail: .66 }),
+    br('per', 'Persian', 'A', 1050, 7, [2, 4], ['lazy', 'elegant'], 'A living powder puff with a flat face and a royal attitude.', { L: only('l'), C: only('C'), S: only(['s', 7], ['S', 3]), W: only(['w', 8.5], ['W', 1.5]), O: only(['o', 6], ['O', 4]) }, { size: .52, cob: .98, face: .0, ear: .14, earw: .85, tail: .34, fluff: .98, eye: .06, eyes: .95, leg: .16 }),
+    br('rex', 'Devon Rex', 'A', 1200, 9, [3, 4], ['playful', 'cuddly'], 'A pixie with bat ears and soft crimped waves.', { R: only('r'), L: only('Lh') }, { size: .3, cob: .16, face: .4, ear: .99, earw: .98, eyes: .9, fluff: .1, tail: .7, leg: .7 }),
+    br('van', 'Turkish Van', 'B', 650, 6, [3, 5], ['curious', 'playful'], 'White as snow with a painted cap and tail. Adores water.', { S: only('S'), L: only('l'), O: only(['O', 6], ['o', 4]), C: only('C'), W: only('w') }, { wh: .97, fluff: .55, tail: .84, size: .62, eye: .5, face: .58 }, { est: 1 }),
+    br('nfc', 'Norwegian Forest Cat', 'B', 650, 6, [3, 5], ['curious', 'calm'], 'A viking companion with a waterproof cape and lynx-tipped ears.', { L: only('l'), A: only(['A', 8], ['a', 2]), C: only('C') }, { size: .84, cob: .54, face: .62, ear: .66, fluff: .9, tail: .94, eye: .5, leg: .6 }),
+    br('bir', 'Birman', 'C', 450, 3, [3, 5], ['cuddly', 'calm'], 'A sacred temple cat: blue eyes, golden mist and four white gloves.', { C: only('cs'), L: only('l'), S: only(['S', 1]), A: only(['a', 7], ['A', 3]), O: only('o'), W: only('w'), I: only('i') }, { wh: .02, fluff: .72, eye: .95, cob: .58, tail: .7, size: .6 }),
+    br('cur', 'American Curl', 'B', 700, 7, [3, 5], ['playful', 'cuddly'], 'Ears that curl back like petals.', { U: only(['U', 9], ['u', 1]), L: only(['l', 6], ['Lh', 4]) }, { fluff: .5, cob: .36, face: .56, ear: .62, tail: .75 }),
+    br('fol', 'Scottish Fold', 'A', 875, 8, [2, 4], ['cuddly', 'calm'], 'Folded ears turn it into a wide-eyed little owl.', { F: only('F', 'f'), D: only(['d', 6], ['D', 4]) }, { cob: .9, face: .12, ear: .24, earw: .9, eyes: .98, eye: .14, fluff: .6, tail: .5, leg: .36 }),
+    br('rag', 'Ragdoll', 'A', 950, 9, [3, 5], ['cuddly', 'lazy'], 'Goes limp in your arms, then steals your heart.', { C: only('cs'), L: only('l'), S: only(['s', 5], ['S', 5]), O: only(['o', 8], ['O', 2]), A: only(['a', 7], ['A', 3]), W: only('w'), D: only(['D', 5], ['d', 5]) }, { size: .9, cob: .6, fluff: .84, eye: .99, eyes: .7, tail: .9, wh: .45, face: .42 }),
+    br('mun', 'Munchkin', 'A', 1000, 10, [2, 4], ['playful', 'curious'], 'Short legs, zero brakes. Corners like a race car.', { M: only('M', 'm') }, { leg: .5, eyes: .8, fluff: .38, face: .36, size: .4 }),
+    br('mau', 'Egyptian Mau', 'B', 575, 5, [3, 5], ['shy', 'playful'], 'Naturally spotted, startlingly fast, straight off a temple wall.', { T: only('Sp'), A: only('A'), I: only(['I', 7], ['i', 3]), O: only('o'), S: only('s'), W: only('w'), C: only('C'), L: only('Lh'), B: only('B'), D: only('D') }, { con: 1, eye: .58, cob: .26, ear: .66, face: .6, leg: .7, fluff: .12 }),
+    br('mco', 'Maine Coon', 'A', 875, 9, [3, 6], ['calm', 'chatty'], 'The gentle giant. Mane, tufts and a tail like a feather boa.', { L: only('l'), A: only(['A', 8], ['a', 2]), C: only('C'), T: only(['Mc', 5], ['mc', 5]) }, { size: 1, cob: .5, face: .72, ear: .88, earw: .36, fluff: 1, tail: 1, eye: .38, leg: .58 }),
+    br('sph', 'Sphynx', 'A', 1250, 12, [2, 4], ['cuddly', 'greedy'], 'Bald, wrinkly, warm as toast. Needs sweaters and snacks.', { H: only('h'), L: only('Lh') }, { ear: 1, earw: .78, cob: .3, face: .56, eyes: .8, fluff: 0, tail: .6, leg: .66 }),
+    br('ben', 'Bengal', 'A', 1000, 11, [3, 5], ['playful', 'curious'], 'Leopard rosettes on a living-room athlete.', { T: only('Ro'), A: only('A'), O: only('o'), S: only('s'), W: only('w'), C: only(['C', 8], ['cs', 2]), I: only(['i', 9], ['I', 1]), L: only('Lh'), B: only('B'), D: only('D') }, { size: .66, con: 1, warm: .95, cob: .34, face: .64, ear: .42, fluff: .08, eye: .52, leg: .7 }),
+    br('sav', 'Savannah', 'S', 6500, 17, [2, 4], ['curious', 'elegant'], 'Long legs, huge ears, wild spots. The most coveted import there is.', { T: only('Sp'), A: only('A'), O: only('o'), S: only('s'), W: only('w'), C: only('C'), I: only('i'), L: only('Lh'), B: only('B'), D: only('D') }, { size: .98, cob: .02, face: .74, ear: 1, earw: .28, leg: 1, con: 1, warm: .8, tail: .4, fluff: .06, eye: .36 }),
+
+    br('kor', 'Korat', 'C', 325, 2, [3, 4], ['cuddly', 'shy'], 'A silver-blue good-luck cat from Thailand with a heart-shaped face.', { D: only('d'), A: only('a'), O: only('o'), S: only('s'), W: only('w'), I: only(['i', 8], ['I', 2]), C: only('C'), B: only('B'), L: only('Lh') }, { size: .4, cob: .42, face: .5, ear: .78, earw: .74, eye: .66, eyes: .95, fluff: .06, warm: .1 }),
+    br('lap', 'LaPerm', 'C', 400, 3, [3, 5], ['cuddly', 'curious'], 'A barn cat with a perm. Loose curls from ears to tail.', { R: only('Se'), L: only(['l', 7], ['Lh', 3]), C: only('C') }, { size: .44, cob: .34, face: .66, ear: .68, earw: .74, fluff: .62, tail: .76 }),
+    br('mnx', 'Manx', 'C', 525, 4, [2, 4], ['playful', 'calm'], 'No tail, a rounded rump and a bunny hop. Straight from the Isle of Man.', { K: only('N'), L: only('Lh') }, { cob: .88, face: .3, ear: .42, eyes: .66, fluff: .5, leg: .46, size: .52 }),
+    br('crx', 'Cornish Rex', 'B', 575, 5, [3, 5], ['playful', 'cuddly'], 'A greyhound in a cat suit, wrapped in tight velvet waves.', { R: only('r'), L: only('Lh') }, { size: .3, cob: .0, face: .86, ear: .94, earw: .5, eyes: .5, fluff: .0, tail: .84, leg: .92 }),
+    br('ang', 'Turkish Angora', 'B', 650, 6, [3, 5], ['elegant', 'playful'], 'Silk in motion. Usually white, sometimes with one blue eye and one gold.', { L: only('l'), W: only(['W', 7], ['w', 3]), C: only('C') }, { size: .42, cob: .12, face: .74, ear: .84, earw: .42, fluff: .5, tail: .92, eye: .6, leg: .7 }),
+    br('chx', 'Chartreux', 'B', 750, 7, [2, 4], ['calm', 'cuddly'], 'The smiling blue cat of France. Woolly coat, copper eyes, few words.', { D: only('d'), A: only('a'), O: only('o'), S: only('s'), W: only('w'), I: only('i'), C: only('C'), B: only('B'), L: only('Lh') }, { size: .68, cob: .82, face: .36, ear: .54, earw: .56, eye: .06, eyes: .6, fluff: .74, leg: .28 }),
+    br('sib', 'Siberian', 'B', 800, 8, [3, 6], ['calm', 'curious'], 'A powerful forest cat in a triple coat, built for deep snow.', { L: only('l'), A: only(['A', 8], ['a', 2]), C: only(['C', 8], ['cs', 2]) }, { size: .86, cob: .74, face: .4, ear: .46, earw: .72, fluff: 1, tail: .82, eye: .5, leg: .46 }),
+    br('sga', 'Singapura', 'A', 925, 8, [1, 3], ['curious', 'cuddly'], 'The smallest breed of all: big eyes, sepia ticking, two kilos of mischief.', { T: only('Ta'), A: only('A'), C: only('cb'), O: only('o'), S: only('s'), W: only('w'), I: only('i'), L: only('Lh'), B: only('B'), D: only('D') }, { size: .02, cob: .46, face: .4, ear: .9, earw: .6, eyes: 1, eye: .5, fluff: .04, warm: .7, con: .3 }),
+    br('slk', 'Selkirk Rex', 'A', 1000, 10, [3, 4], ['calm', 'cuddly'], 'A sheep that purrs. Thick, tousled curls on a teddy-bear body.', { R: only('Se'), L: only(['Lh', 5], ['l', 5]) }, { size: .64, cob: .92, face: .16, ear: .26, earw: .8, eyes: .78, fluff: .9, leg: .34, tail: .5 }),
+    br('pxb', 'Pixie-bob', 'A', 1000, 10, [2, 5], ['calm', 'chatty'], 'Looks like a small bobcat, walks on a lead like a dog.', { K: only('K'), T: only('Sp'), A: only('A'), O: only('o'), S: only('s'), W: only('w'), C: only('C'), I: only('i'), B: only('B'), D: only(['D', 9], ['d', 1]), L: only(['Lh', 6], ['l', 4]) }, { size: .88, cob: .6, face: .66, ear: .56, earw: .48, eyes: .3, eye: .3, con: .5, warm: .75, fluff: .55, leg: .66 }),
+    br('cha', 'Chausie', 'S', 2250, 13, [2, 4], ['playful', 'curious'], 'Jungle-cat blood. Tall, athletic and never, ever bored.', { T: only('Ta'), A: only('A'), O: only('o'), S: only('s'), W: only('w'), C: only('C'), I: only('i'), L: only('Lh'), B: only('B'), D: only('D') }, { size: .96, cob: .16, face: .76, ear: .92, earw: .3, leg: .94, con: .35, warm: .72, tail: .42, fluff: .08, eye: .34 }),
+    br('kmn', 'Khao Manee', 'S', 4500, 15, [2, 4], ['chatty', 'elegant'], 'The white diamond of the Thai kings. Often one eye gold, one eye blue.', { W: only('W'), C: only('C'), L: only('Lh'), S: only('s') }, { size: .46, cob: .28, face: .66, ear: .7, earw: .66, eyes: .74, eye: .3, fluff: .04, tail: .7 }),
+
+    /* discovered only by crossing the right parents */
+    br('exo', 'Exotic Shorthair', 'B', 825, 99, [2, 4], ['lazy', 'cuddly'], 'A Persian in pyjamas: same face, plush short coat.', { L: only('Lh'), C: only('C') }, { cob: .96, face: 0, ear: .16, earw: .86, eyes: .97, fluff: .8, eye: .06, leg: .2, tail: .36 }, { mix: ['per', 'ash'] }),
+    br('him', 'Himalayan', 'C', 500, 99, [2, 4], ['lazy', 'elegant'], 'Persian fluff dipped in Siamese colour points.', { C: only('cs'), L: only('l'), A: only('a'), S: only('s'), W: only('w'), O: only(['o', 8], ['O', 2]) }, { cob: .95, face: .02, ear: .16, earw: .84, eyes: .92, fluff: .98, eye: .98, leg: .2, tail: .4 }, { mix: ['per', 'sia'] }),
+    br('oci', 'Ocicat', 'B', 575, 99, [3, 5], ['playful', 'chatty'], 'An ocelot look from two perfectly tame parents.', { T: only('Sp'), A: only('A'), C: only('C'), S: only('s'), O: only('o'), W: only('w'), L: only('Lh') }, { con: 1, cob: .34, face: .7, ear: .64, eye: .34, warm: .7, fluff: .08, leg: .68 }, { mix: ['sia', 'aby'] }),
+    br('bml', 'Burmilla', 'C', 500, 99, [3, 4], ['cuddly', 'elegant'], 'Silver shimmer and natural eyeliner.', { I: only('I'), A: only('A'), T: only('Ta'), C: only('C'), S: only('s'), W: only('w'), O: only('o'), L: only('Lh') }, { con: .3, cob: .6, face: .34, eye: .66, eyes: .82, fluff: .5 }, { mix: ['bur', 'per'] }),
+    br('ton', 'Tonkinese', 'B', 750, 99, [3, 5], ['chatty', 'cuddly'], 'Mink coat, aqua eyes, twice the conversation.', { C: only('cb', 'cs'), A: only('a'), S: only('s'), O: only('o'), W: only('w'), L: only('Lh') }, { eye: .8, cob: .4, face: .6, fluff: .12, ear: .6 }, { mix: ['sia', 'bur'] }),
+    br('tgr', 'Toyger', 'A', 1375, 99, [2, 4], ['calm', 'playful'], 'A palm-sized tiger with blazing stripes.', { T: only('Mc'), A: only('A'), O: only('o'), S: only('s'), W: only('w'), C: only('C'), I: only('i'), L: only('Lh'), B: only('B'), D: only('D') }, { con: 1, warm: 1, cob: .52, size: .62, ear: .3, face: .56, fluff: .16, eye: .3 }, { mix: ['ben', 'ash'] }),
+    br('min', 'Minuet', 'B', 750, 99, [2, 4], ['cuddly', 'playful'], 'Persian glamour on tiny legs. Dangerously cute.', { M: only('M', 'm'), L: only('l') }, { cob: .92, face: .06, eyes: 1, ear: .22, earw: .82, fluff: .94, eye: .1, leg: .5, tail: .5 }, { mix: ['mun', 'per'] }),
+    br('klt', 'Scottish Kilt', 'A', 1100, 99, [2, 3], ['cuddly', 'calm'], 'Folded ears, short legs, big dreams.', { M: only('M', 'm'), F: only('F', 'f') }, { cob: .9, face: .1, eyes: 1, ear: .24, earw: .9, fluff: .6, eye: .16 }, { est: 1, mix: ['mun', 'fol'] }),
+    br('bam', 'Bambino', 'A', 1250, 99, [2, 3], ['playful', 'greedy'], 'Part Sphynx, part sausage, all personality.', { M: only('M', 'm'), H: only('h') }, { ear: 1, earw: .8, face: .5, eyes: .9, fluff: 0, cob: .4 }, { est: 1, mix: ['mun', 'sph'] }),
+    br('lyk', 'Lykoi', 'A', 1000, 99, [2, 3], ['curious', 'playful'], 'The werewolf cat. Scruffy, silver-black and surprisingly sweet.', { A: only('a'), I: only('I'), O: only('o'), S: only('s'), W: only('w'), C: only('C'), B: only('B'), D: only('D'), R: only('r') }, { ear: .86, face: .62, cob: .28, fluff: .45, eye: .18, eyes: .7 }, { mix: ['sph', 'dsh'] }),
+    br('chi', 'Cheetoh', 'S', 1500, 99, [2, 4], ['playful', 'elegant'], 'Bengal power with Ocicat polish. The crown of the spotted cats.', { T: only('Ro'), A: only('A'), O: only('o'), S: only('s'), W: only('w'), C: only('C'), L: only('Lh'), I: only(['I', 5], ['i', 5]) }, { size: .95, con: 1, warm: .9, cob: .3, ear: .6, face: .66, leg: .85, fluff: .06, eye: .5 }, { est: 1, mix: ['ben', 'oci'] }),
+    br('dwf', 'Dwelf', 'S', 2000, 99, [1, 3], ['cuddly', 'curious'], 'Bald, short-legged and curl-eared. Half cat, half elf.', { M: only('M', 'm'), H: only('h'), U: only('U') }, { ear: .95, eyes: 1, face: .44, fluff: 0, cob: .34 }, { est: 1, mix: ['bam', 'cur'] }),
+    br('hav', 'Havana Brown', 'C', 525, 99, [3, 5], ['curious', 'cuddly'], 'Warm mahogany from nose to tail with clear green eyes.', { B: only('b'), D: only('D'), A: only('a'), O: only('o'), S: only('s'), W: only('w'), I: only('i'), C: only('C'), L: only('Lh') }, { cob: .36, face: .74, ear: .8, earw: .56, eye: .68, eyes: .6, fluff: .06, tail: .66 }, { mix: ['sia', 'dsh'] }),
+    br('yrk', 'York Chocolate', 'C', 500, 99, [3, 5], ['cuddly', 'curious'], 'A silky chocolate longhair born on a goat farm. True story.', { B: only('b'), A: only('a'), O: only('o'), W: only('w'), I: only('i'), C: only('C'), L: only('l') }, { cob: .4, face: .62, ear: .6, eye: .5, fluff: .56, tail: .82, wh: .1 }, { est: 1, mix: ['sia', 'dlh'] }),
+    br('sno', 'Snowshoe', 'A', 1125, 99, [3, 4], ['chatty', 'calm'], 'Siamese points with four white boots and a white blaze.', { C: only('cs'), S: only('S', 's'), O: only('o'), W: only('w'), I: only('i'), L: only('Lh') }, { cob: .42, face: .62, ear: .6, earw: .66, eye: .98, eyes: .6, wh: .1, fluff: .14 }, { mix: ['sia', 'ash'] }),
+    br('ori', 'Oriental Shorthair', 'C', 525, 99, [4, 6], ['chatty', 'playful'], 'A Siamese in three hundred other colours, with ears like satellite dishes.', { C: only('C'), S: only('s'), W: only('w'), L: only('Lh'), B: only(['B', 5], ['b', 4], ['bl', 2]) }, { size: .42, cob: .0, face: 1, ear: 1, earw: .86, tail: .92, fluff: .0, eye: .7, eyes: .4, leg: .86 }, { mix: ['sia', 'rus'], alt: [['sia', 'bsh']] }),
+    br('bal', 'Balinese', 'B', 700, 99, [3, 5], ['chatty', 'elegant'], 'A Siamese in an evening gown. The tail is a feather boa.', { C: only('cs'), A: only('a'), O: only('o'), S: only('s'), W: only('w'), I: only('i'), L: only('l') }, { size: .42, cob: .08, face: .9, ear: .84, earw: .7, tail: .96, fluff: .3, eye: .98, leg: .76 }, { mix: ['sia', 'ang'] }),
+    br('som', 'Somali', 'B', 750, 99, [3, 4], ['curious', 'playful'], 'The fox cat: ticked gold, a ruff and a great bushy tail.', { T: only('Ta'), A: only('A'), O: only('o'), S: only('s'), W: only('w'), C: only('C'), I: only('i'), L: only('l'), B: only(['B', 6], ['bl', 4]) }, { cob: .26, face: .68, ear: .84, earw: .5, warm: 1, fluff: .62, eye: .4, tail: 1, leg: .7, con: .4 }, { est: 1, mix: ['aby', 'dlh'], alt: [['aby', 'ang']] }),
+    br('neb', 'Nebelung', 'C', 450, 99, [2, 4], ['shy', 'elegant'], 'Mist given fur. A Russian Blue in long silver silk.', { D: only('d'), A: only('a'), O: only('o'), S: only('s'), W: only('w'), I: only('i'), C: only('C'), B: only('B'), L: only('l') }, { cob: .28, face: .64, ear: .74, earw: .68, eye: .66, eyes: .55, fluff: .7, tail: .96, warm: .1 }, { mix: ['rus', 'dlh'], alt: [['rus', 'ang']] }),
+    br('bom', 'Bombay', 'B', 700, 99, [3, 5], ['cuddly', 'chatty'], 'A parlour panther: patent-leather black with new-penny eyes.', { B: only('B'), D: only('D'), A: only('a'), O: only('o'), S: only('s'), W: only('w'), I: only('i'), C: only('C'), L: only('Lh') }, { cob: .7, face: .32, ear: .44, eye: .02, eyes: .82, fluff: .0, tail: .5 }, { mix: ['bur', 'ash'] }),
+    br('mst', 'Australian Mist', 'B', 800, 99, [3, 4], ['cuddly', 'calm'], 'Spots seen through morning fog. Everybody gets along with it.', { T: only('Sp'), A: only('A'), C: only('cb'), O: only('o'), S: only('s'), W: only('w'), I: only('i'), L: only('Lh') }, { con: .3, cob: .54, face: .46, ear: .6, eye: .6, eyes: .7, fluff: .1, warm: .6 }, { est: 1, mix: ['aby', 'bur'] }),
+    br('rgm', 'RagaMuffin', 'B', 575, 99, [3, 5], ['cuddly', 'lazy'], 'A Ragdoll in every colour, with walnut eyes and rabbit-soft fur.', { L: only('l'), C: only('C') }, { size: .88, cob: .76, face: .28, ear: .4, earw: .72, fluff: .92, tail: .9, eyes: .9, eye: .5 }, { mix: ['rag', 'per'] }),
+    br('blh', 'British Longhair', 'A', 950, 99, [3, 4], ['calm', 'lazy'], 'All the roundness of the Shorthair with a flowing mane.', { L: only('l'), D: only(['d', 7], ['D', 3]), O: only(['o', 8], ['O', 2]), C: only('C'), W: only('w') }, { size: .62, cob: .94, face: .16, ear: .26, earw: .8, fluff: .86, eye: .04, eyes: .8, tail: .56, leg: .32 }, { est: 1, mix: ['bsh', 'per'] }),
+    br('fdx', 'Foldex', 'A', 1000, 99, [2, 3], ['lazy', 'cuddly'], 'An Exotic with folded ears. Basically a plush owl.', { F: only('F', 'f'), L: only('Lh'), C: only('C') }, { cob: .96, face: .02, ear: .2, earw: .9, eyes: 1, eye: .08, fluff: .78, leg: .24, tail: .4 }, { est: 1, mix: ['exo', 'fol'] }),
+    br('srg', 'Serengeti', 'A', 1100, 99, [3, 4], ['playful', 'chatty'], 'A pocket serval without a drop of serval in it.', { T: only('Sp'), A: only('A'), O: only('o'), S: only('s'), W: only('w'), C: only('C'), L: only('Lh'), B: only('B'), D: only('D') }, { size: .66, cob: .06, face: .8, ear: 1, earw: .34, leg: .98, con: 1, warm: .86, fluff: .02, eye: .4, tail: .5 }, { est: 1, mix: ['ben', 'ori'] }),
+    br('ptb', 'Peterbald', 'A', 1125, 99, [2, 4], ['chatty', 'cuddly'], 'Elegant, bare and warm as a hot-water bottle. From St Petersburg.', { H: only('h'), L: only('Lh') }, { size: .42, cob: .0, face: .98, ear: 1, earw: .88, eyes: .5, fluff: 0, tail: .9, leg: .84 }, { mix: ['sph', 'ori'] }),
+    br('elf', 'Elf Cat', 'S', 1600, 99, [2, 3], ['curious', 'playful'], 'Bald with ears that curl back. Santa has questions.', { H: only('h'), U: only('U'), L: only('Lh') }, { ear: 1, earw: .8, cob: .34, face: .54, eyes: .84, fluff: 0, leg: .62 }, { est: 1, mix: ['sph', 'cur'] }),
+    br('lev', 'Ukrainian Levkoy', 'S', 1600, 99, [2, 3], ['calm', 'cuddly'], 'Hairless, with ears folded forward. A tiny friendly dragon.', { H: only('h'), F: only('F', 'f'), L: only('Lh') }, { ear: .7, earw: .84, cob: .3, face: .72, eyes: .7, fluff: 0, size: .56, tail: .7 }, { est: 1, mix: ['sph', 'fol'] }),
+    br('kin', 'Kinkalow', 'A', 1200, 99, [2, 3], ['playful', 'cuddly'], 'Short legs below, curled ears above.', { M: only('M', 'm'), U: only('U') }, { size: .36, face: .46, ear: .58, eyes: .86, fluff: .4 }, { est: 1, mix: ['mun', 'cur'] }),
+    br('sko', 'Skookum', 'A', 900, 99, [2, 4], ['playful', 'curious'], 'A curly little rug that chases its own feet.', { M: only('M', 'm'), R: only('Se'), L: only('l') }, { size: .36, cob: .5, face: .5, ear: .6, eyes: .84, fluff: .74 }, { est: 1, mix: ['lap', 'mun'] }),
+    br('lam', 'Lambkin', 'A', 1300, 99, [2, 3], ['cuddly', 'calm'], 'Woolly as a lamb and about as tall.', { M: only('M', 'm'), R: only('Se') }, { size: .4, cob: .88, face: .16, ear: .26, earw: .8, eyes: .9, fluff: .95 }, { est: 1, mix: ['mun', 'slk'] }),
+    br('hil', 'Highlander', 'A', 1100, 99, [2, 4], ['playful', 'curious'], 'Bobbed tail, curled ears, shoulders like a boxer.', { K: only('K'), U: only('U') }, { size: .9, cob: .66, face: .5, ear: .6, earw: .7, eyes: .5, fluff: .4, leg: .6 }, { est: 1, mix: ['cur', 'pxb'], alt: [['cur', 'jbt']] }),
+    br('gen', 'Genetta', 'S', 3000, 99, [1, 3], ['curious', 'playful'], 'Wild spots, very short legs. Looks like a genet, thinks like a kitten.', { M: only('M', 'm'), T: only('Sp'), A: only('A'), O: only('o'), S: only('s'), W: only('w'), C: only('C'), I: only('i'), L: only('Lh'), B: only('B'), D: only('D') }, { size: .5, cob: .16, face: .7, ear: .7, con: 1, warm: .85, fluff: .06, tail: 1, eye: .4 }, { est: 1, mix: ['mun', 'sav'] }),
+  ];
+  G.BREEDS = L;
+  G.B = Object.fromEntries(L.map(b => [b.id, b]));
+  G.WILD = wild;
+  G.RECIPES = {};
+  for (const b of L) if (b.mix) for (const p of [b.mix, ...(b.alt || [])]) G.RECIPES[p.slice().sort().join('+')] = b.id;
+
+  /* mythic coats: rare dominant mutations */
+  G.MYTHIC = {
+    gx: { n: 'Stardust', d: 'A night sky drifts through its fur.', m: 4.2 },
+    sk: { n: 'Sakura', d: 'Petal-pink fur that smells faintly of spring.', m: 3.4 },
+    fr: { n: 'Frostfire', d: 'Ice-blue fur that glitters like new snow.', m: 3.6 },
+    em: { n: 'Ember', d: 'Coal-dark fur with glowing embers between the hairs.', m: 3.8 },
+    au: { n: 'Gilded', d: 'Every hair is tipped in gold.', m: 4.6 },
+    mo: { n: 'Moonlit', d: 'Silver, like a spoon. It glows a little when the house is quiet.', m: 5.4, one: 1 },
+  };
+
+  /* ---------- personality ---------- */
+  G.TRAITS = {
+    playful: { n: 'Playful', d: 'Burns energy fast, loves toys.', fun: 1.35, act: .2 },
+    lazy: { n: 'Lazy', d: 'Sleeps a lot and gains weight easily.', fun: .7, act: -.22 },
+    cuddly: { n: 'Cuddly', d: 'Needs more petting, gives more love.', love: 1.35 },
+    shy: { n: 'Shy', d: 'Takes a while to trust, content alone.', love: .7 },
+    greedy: { n: 'Greedy', d: 'Never met a bowl it did not finish.', food: 1.3, fat: .16 },
+    curious: { n: 'Curious', d: 'Finds gifts around the house more often.', gift: 1.8 },
+    elegant: { n: 'Elegant', d: 'Born for the show ring: bonus show points.', show: 6 },
+    chatty: { n: 'Chatty', d: 'Charms visitors: bonus cafe tips.', charm: 1.3 },
+    calm: { n: 'Calm', d: 'Even-tempered and rarely ill.', ill: .6 },
+  };
+
+  /* ---------- food ---------- */
+  G.FOODS = {
+    kibble: { n: 'Kibble', cost: 1, fat: .1, health: 0, d: 'Cheap and filling. Cats slowly put on weight.' },
+    premium: { n: 'Premium feast', cost: 3, fat: .02, health: 7, d: 'Balanced and tasty. Builds health and happiness.' },
+    light: { n: 'Light diet', cost: 2, fat: -.24, health: 2, d: 'For round cats who need to slim down.' },
+  };
+
+  /* ---------- illnesses ---------- */
+  G.ILLS = {
+    sniffles: { n: 'Sniffles', cost: 35, d: 'Sneezing and watery eyes.', hp: 14 },
+    fleas: { n: 'Fleas', cost: 30, d: 'Scratching all day. Can jump to other cats.', hp: 9 },
+    tummy: { n: 'Upset tummy', cost: 45, d: 'Off its food and feeling sorry for itself.', hp: 16 },
+    ears: { n: 'Itchy ears', cost: 40, d: 'Shaking its head all the time.', hp: 9 },
+    paw: { n: 'Sprained paw', cost: 60, d: 'Landed badly after a heroic leap.', hp: 11 },
+    joints: { n: 'Sore joints', cost: 80, d: 'Carrying too much weight is hard on small legs.', hp: 15 },
+    bite: { n: 'Fight scratch', cost: 30, d: 'A sore scratch from a quarrel. Heals in a few days.', hp: 8 },
+  };
+
+  /* ---------- rooms ---------- (col,row): row 1 is nearest the camera */
+  G.ROOM = 8;
+  G.ROOMS = [
+    { id: 'living', n: 'Living room', col: 1, row: 1, lvl: 1, price: 0, k: 1, caps: [4, 6, 8, 10, 12], d: 'Where every cattery begins.', perk: 'The heart of the house. Holds the most cats.' },
+    { id: 'nursery', n: 'Nursery', col: 0, row: 1, lvl: 3, price: 750, k: 1.1, caps: [2, 3, 4, 5, 6], d: 'Soft light, soft blankets, softer kittens.', perk: 'Kittens grow up {}% faster and are born stronger.', v: [15, 22, 30, 38, 50] },
+    { id: 'play', n: 'Playroom', col: 2, row: 1, lvl: 5, price: 1600, k: 1.4, caps: [2, 3, 4, 5, 6], d: 'Room to zoom.', perk: 'Fun lasts {}% longer and training works better.', v: [15, 22, 30, 38, 50] },
+    { id: 'cafe', n: 'Cat cafe', col: 1, row: 0, lvl: 7, price: 3200, k: 1.8, caps: [2, 3, 4, 5, 6], d: 'Guests pay for coffee and stay for the cats.', perk: 'Guests leave tips for your {} most charming cats.', v: [3, 4, 6, 8, 10] },
+    { id: 'spa', n: 'Spa and clinic', col: 0, row: 0, lvl: 9, price: 5500, k: 2.2, caps: [2, 3, 4, 5, 6], d: 'Bubbles, brushes and a calm vet on call.', perk: 'Illness {}% less likely, vet bills reduced to match.', v: [25, 32, 40, 50, 60] },
+    { id: 'garden', n: 'Moon garden', col: 2, row: 0, lvl: 12, price: 9500, k: 2.8, caps: [2, 3, 4, 5, 6], d: 'A walled garden where odd and wonderful things happen.', perk: 'Mythic kittens are {}x more likely.', v: [2, 2.5, 3, 4, 5] },
+  ];
+  G.R = Object.fromEntries(G.ROOMS.map(r => [r.id, r]));
+  G.ROOM_UP = [0, 240, 900, 3200, 11000];
+  G.ROOM_UP_LVL = [0, 2, 4, 7, 11];
+
+  /* wall and floor looks the player can buy per room */
+  G.WALLS = {
+    plaster: { n: 'Old plaster', c: ['#d9cbb8', '#c9b9a3'], cost: 0, pat: 'plaster' },
+    mint: { n: 'Mint paint', c: ['#a9d8c6', '#f6fbf8'], cost: 90, pat: 'plain' },
+    blush: { n: 'Blush stripes', c: ['#f7c6c4', '#fbdcd8'], cost: 160, pat: 'stripe' },
+    sky: { n: 'Sky clouds', c: ['#a8d3ee', '#ffffff'], cost: 220, pat: 'cloud' },
+    paws: { n: 'Paw prints', c: ['#f3d79c', '#e9bf73'], cost: 280, pat: 'paw' },
+    leaf: { n: 'Botanical', c: ['#2f6b5c', '#58a083'], cost: 420, pat: 'leaf' },
+    plum: { n: 'Plum damask', c: ['#5b3560', '#7c4d80'], cost: 650, pat: 'damask' },
+    night: { n: 'Starry night', c: ['#22305e', '#ffe7a0'], cost: 900, pat: 'star' },
+  };
+  G.FLOORS = {
+    worn: { n: 'Worn boards', c: ['#a98462', '#97745a'], cost: 0, pat: 'wood' },
+    oak: { n: 'Honey oak', c: ['#d09a5d', '#bf864a'], cost: 110, pat: 'wood' },
+    birch: { n: 'Pale birch', c: ['#e6cfae', '#d9be98'], cost: 180, pat: 'wood' },
+    check: { n: 'Checker tile', c: ['#f3efe7', '#7fb3b0'], cost: 240, pat: 'check' },
+    walnut: { n: 'Walnut parquet', c: ['#7d5135', '#68412a'], cost: 480, pat: 'herring' },
+    marble: { n: 'White marble', c: ['#f1f0ee', '#c9c6c8'], cost: 850, pat: 'marble' },
+  };
+
+  /* ---------- furniture ----------
+     w,d footprint in half-unit cells; use: what cats do there; pow: strength; com: comfort; cap: portions/uses */
+  const f = (id, n, cat, cost, lvl, w, d, o) => ({ id, n, cat, cost, lvl, com: 1, ...o, w, d, desc: o.d });
+  G.ITEMS = [
+    f('bowl', 'Tin bowl', 'care', 15, 1, 1, 1, { use: 'eat', cap: 8, com: 0, d: 'Holds 8 meals. Hold it to pour, or give it a quick click.' }),
+    f('bowl2', 'Double diner', 'care', 90, 2, 2, 1, { use: 'eat', cap: 18, com: 1, d: 'Raised twin bowls. Holds 18 meals.' }),
+    f('trough', 'Family trough', 'care', 230, 3, 4, 1, { use: 'eat', cap: 36, com: 2, d: 'Four cats, one long bowl, no arguments. Holds 36 meals.' }),
+    f('station', 'Dinner bar', 'care', 460, 5, 5, 2, { use: 'eat', cap: 64, com: 5, d: 'Three huge bowls on a wooden counter. Holds 64 meals.' }),
+    f('feeder', 'Auto feeder', 'care', 520, 5, 2, 2, { use: 'eat', cap: 45, auto: 1, com: 1, d: 'Refills itself every morning. Holds 45 meals.' }),
+    f('silo', 'Kibble silo', 'care', 1500, 9, 3, 2, { use: 'eat', cap: 150, auto: 1, com: 4, d: 'Feeds a whole cattery. Refills itself. Holds 150 meals.' }),
+    f('fountain', 'Water fountain', 'care', 240, 4, 2, 2, { use: 'drink', pow: 8, com: 3, d: 'Fresh running water keeps every cat healthier.' }),
+    f('fountain2', 'Flower fountain', 'care', 560, 6, 2, 2, { use: 'drink', pow: 10, com: 8, d: 'Three tiers of bubbling water with lilies on top.' }),
+    f('litter', 'Litter tray', 'care', 20, 1, 2, 2, { use: 'litter', cap: 7, com: 0, d: 'Rub over it to scoop, or give it a quick click. Full trays make everyone grumpy.' }),
+    f('litter2', 'Covered litter cave', 'care', 160, 3, 2, 2, { use: 'litter', cap: 16, com: 1, d: 'Roomy, private and less smelly.' }),
+    f('litter4', 'Litter garden', 'care', 430, 6, 4, 2, { use: 'litter', cap: 36, com: 4, d: 'Two trays behind a hedge. Two cats at once, nobody stares.' }),
+    f('litter3', 'Self-cleaning litter pod', 'care', 900, 8, 2, 2, { use: 'litter', cap: 99, auto: 1, com: 2, d: 'Scoops itself. Worth every coin.' }),
+    f('vac', 'Robot vacuum', 'care', 750, 6, 1, 1, { roam: 1, com: 1, d: 'Patrols the house and cleans up every mess.' }),
+
+    f('cushion', 'Floor cushion', 'rest', 25, 1, 2, 2, { use: 'sleep', pow: 1, spots: 1, com: 1, d: 'A simple place to nap.' }),
+    f('bed', 'Donut bed', 'rest', 80, 1, 2, 2, { use: 'sleep', pow: 1.3, spots: 1, com: 2, d: 'High sides, soft middle.' }),
+    f('nest', 'Kitten nest', 'rest', 120, 1, 3, 3, { use: 'sleep', pow: 1.4, spots: 3, nest: 1, com: 2, d: 'A cosy box for mothers and newborns. Kittens born here are healthier.' }),
+    f('sofa', 'Velvet sofa', 'rest', 420, 4, 5, 2, { use: 'sleep', pow: 1.5, spots: 3, com: 6, d: 'Officially for people. Cats disagree.' }),
+    f('heat', 'Heated window seat', 'rest', 360, 6, 4, 2, { use: 'sleep', pow: 1.8, spots: 2, com: 5, d: 'Warm belly, excellent view.' }),
+    f('canopy', 'Royal canopy bed', 'rest', 1900, 11, 4, 4, { use: 'sleep', pow: 2.4, spots: 3, com: 14, d: 'For cats who expect to be announced.' }),
+
+    f('basket', 'Wicker basket', 'rest', 60, 1, 2, 2, { use: 'sleep', pow: 1.2, spots: 1, com: 3, d: 'Smells of picnics.' }),
+    f('igloo', 'Felt cave', 'rest', 140, 2, 2, 2, { use: 'sleep', pow: 1.6, spots: 1, hide: 1, com: 3, d: 'Shy cats move in and never come out.' }),
+    f('arm', 'Grandpa’s armchair', 'rest', 200, 2, 2, 2, { use: 'sleep', pow: 1.5, spots: 1, com: 5, d: 'Already covered in fur. Now it is official.' }),
+    f('hammock', 'Garden hammock', 'rest', 190, 3, 3, 2, { use: 'sleep', pow: 1.7, spots: 1, com: 5, d: 'Sways a little with every breath.' }),
+    f('bean', 'Giant beanbag', 'rest', 230, 3, 3, 3, { use: 'sleep', pow: 1.5, spots: 3, com: 5, d: 'Three cats sink in. One gets out.' }),
+    f('cloud', 'Cloud bed', 'rest', 340, 3, 4, 4, { use: 'sleep', pow: 1.7, spots: 5, com: 7, d: 'A big, soft cloud. Room for five.' }),
+    f('bunk', 'Bunk bed', 'rest', 460, 4, 4, 2, { use: 'sleep', pow: 1.6, spots: 4, com: 7, d: 'Two up, two down. The top bunk is a status symbol.' }),
+    f('day', 'Sunny daybed', 'rest', 880, 7, 6, 3, { use: 'sleep', pow: 2, spots: 6, com: 12, d: 'Long enough for six cats and their opinions.' }),
+    f('royal', 'Grand palace bed', 'rest', 3200, 12, 5, 5, { use: 'sleep', pow: 2.6, spots: 9, com: 26, d: 'Nine cats. One bed. Zero space for you.' }),
+
+    f('pen', 'Kitten pen', 'kit', 160, 1, 5, 4, { use: 'pen', spots: 1, nest: 1, pen: 8, com: 3, d: 'Mother carries her kittens in. They stay until you or she lifts them out, or until they are big enough to jump.' }),
+    f('pen2', 'Playground pen', 'kit', 950, 6, 7, 5, { use: 'pen', spots: 1, nest: 1, pen: 18, com: 9, d: 'A huge pen with a slide, a play arch and room for eighteen kittens.' }),
+    f('rocker', 'Rocking sheep', 'kit', 110, 2, 2, 1, { use: 'watch', pow: 1.1, com: 4, d: 'Wobbles when a kitten walks past.' }),
+    f('blocks', 'Alphabet blocks', 'kit', 45, 1, 2, 1, { use: 'watch', pow: .8, com: 3, d: 'Spells CAT. Gets knocked over daily.' }),
+    f('mobile', 'Star mobile', 'kit', 170, 3, 1, 1, { use: 'watch', pow: 1.4, com: 6, light: 1, d: 'Slowly turning stars that glow at night.' }),
+
+    f('carton', 'Cardboard box', 'toy', 6, 1, 2, 2, { use: 'play', pow: 1.5, spots: 1, hide: 1, com: 1, d: 'Six coins. Better than anything else in this shop.' }),
+    f('teaser', 'Feather teaser', 'toy', 55, 2, 1, 1, { use: 'watch', pow: 2, com: 1, d: 'A feather on a spring. Never stops wobbling.' }),
+    f('track', 'Ball tower', 'toy', 75, 2, 2, 2, { use: 'watch', pow: 1.9, com: 2, d: 'Three rings, three balls, endless paws.' }),
+    f('flop', 'Flip-flop fish', 'toy', 60, 3, 1, 1, { use: 'play', pow: 1.5, move: 1, com: 1, d: 'Flaps when touched. Alarmingly lifelike.' }),
+    f('cube', 'Peekaboo cube', 'toy', 110, 3, 2, 2, { use: 'play', pow: 1.7, spots: 1, hide: 1, com: 2, d: 'In one side, out of the other.' }),
+    f('wave', 'Scratch wave', 'toy', 95, 3, 3, 1, { use: 'scratch', pow: 1.5, com: 3, d: 'A curved rope board for proper stretches.' }),
+    f('carrot', 'Giant carrot', 'toy', 130, 4, 1, 1, { use: 'scratch', pow: 1.7, com: 4, d: 'For scratching. Not for rabbits.' }),
+    f('keys', 'Piano mat', 'toy', 260, 4, 5, 2, { flat: 1, com: 6, d: 'Plays a note under every paw.' }),
+    f('pit', 'Ball pit', 'toy', 460, 5, 4, 4, { use: 'climb', pow: 2, spots: 3, com: 6, d: 'A hundred balls. Somewhere in there is a cat.' }),
+    f('bub', 'Bubble machine', 'toy', 380, 6, 1, 1, { com: 4, d: 'Click it to fill the room with catnip bubbles.' }),
+    f('bridge', 'Rope bridge', 'toy', 1100, 8, 7, 2, { use: 'climb', pow: 2.3, spots: 3, com: 10, d: 'Two towers and a wobbly walk between them.' }),
+    f('tree3', 'Grand oak', 'toy', 2400, 10, 5, 5, { use: 'climb', pow: 2.6, spots: 6, com: 22, d: 'A real-looking tree with six leafy lookouts.' }),
+    f('ball', 'Jingle ball', 'toy', 10, 1, 1, 1, { use: 'play', pow: 1, move: 1, com: 1, d: 'Rolls, jingles, disappears under things.' }),
+    f('mouse', 'Wind-up mouse', 'toy', 45, 2, 1, 1, { use: 'play', pow: 1.3, move: 1, com: 1, d: 'Scurries off when a cat gets close.' }),
+    f('post', 'Scratching post', 'toy', 40, 1, 1, 1, { use: 'scratch', pow: 1, com: 1, d: 'Save the sofa. Cats love a good scratch.' }),
+    f('tunnel', 'Crinkle tunnel', 'toy', 130, 3, 4, 2, { use: 'play', pow: 1.6, com: 2, d: 'Ambush headquarters.' }),
+    f('tree1', 'Cat tree', 'toy', 180, 2, 2, 2, { use: 'climb', pow: 1.4, spots: 2, com: 4, d: 'Two perches and a scratching trunk.' }),
+    f('tree2', 'Sky tower', 'toy', 620, 6, 3, 3, { use: 'climb', pow: 2, spots: 4, com: 8, d: 'Four platforms, a cave and bragging rights.' }),
+    f('wheel', 'Running wheel', 'toy', 950, 8, 4, 2, { use: 'run', pow: 2.4, com: 5, d: 'The best way to slim down a round cat.' }),
+    f('castle', 'Cardboard castle', 'toy', 340, 5, 4, 3, { use: 'climb', pow: 1.9, spots: 2, com: 6, d: 'Technically recycling.' }),
+
+    f('plant', 'Potted monstera', 'decor', 60, 1, 1, 1, { com: 4, d: 'Cat-safe replica. Still gets chewed.' }),
+    f('rug', 'Round rug', 'decor', 70, 1, 5, 5, { com: 5, flat: 1, d: 'Ties the room together.' }),
+    f('rug2', 'Persian carpet', 'decor', 480, 6, 6, 4, { com: 13, flat: 1, d: 'Named after someone we know.' }),
+    f('lamp', 'Standing lamp', 'decor', 95, 2, 1, 1, { com: 5, light: 1, d: 'A warm glow after sunset.' }),
+    f('shelf', 'Bookshelf', 'decor', 210, 3, 3, 1, { com: 8, d: 'Well-read cats fetch better prices. Probably.' }),
+    f('table', 'Coffee table', 'decor', 110, 2, 3, 2, { com: 5, d: 'Do not leave a glass near the edge.' }),
+    f('fish', 'Aquarium', 'decor', 680, 7, 3, 1, { use: 'watch', pow: 1.2, com: 12, d: 'Cat television. Always on.' }),
+    f('fire', 'Fireplace', 'decor', 1250, 9, 4, 1, { com: 20, light: 1, d: 'The warmest spot in the house.' }),
+    f('piano', 'Upright piano', 'decor', 1600, 10, 4, 2, { com: 22, d: 'Night concerts included.' }),
+    f('vase', 'Flower vase', 'decor', 35, 1, 1, 1, { com: 3, d: 'Fresh from the garden. Will be on the floor by noon.' }),
+    f('rug3', 'Daisy rug', 'decor', 120, 2, 4, 4, { com: 6, flat: 1, d: 'One giant daisy, no bees.' }),
+    f('gnome', 'Garden gnome', 'decor', 45, 3, 1, 1, { com: 3, d: 'Has seen things.' }),
+    f('mirror', 'Tall mirror', 'decor', 130, 3, 1, 1, { com: 5, d: 'Who is that very handsome cat?' }),
+    f('easel', 'Cat portrait', 'decor', 170, 4, 2, 1, { com: 7, d: 'Painted from memory. The artist was allergic.' }),
+    f('clock', 'Grandfather clock', 'decor', 280, 4, 1, 1, { com: 9, d: 'Shows the right time, day and night.' }),
+    f('gram', 'Gramophone', 'decor', 320, 5, 1, 1, { com: 9, d: 'Click it to change the record.' }),
+    f('tv', 'Bird television', 'decor', 540, 5, 3, 1, { use: 'watch', pow: 1.9, com: 9, light: 1, d: 'Only one channel: sparrows, live.' }),
+    f('fairy', 'Fairy light arch', 'decor', 390, 6, 4, 1, { com: 12, light: 1, d: 'Twenty warm lights that come on at dusk.' }),
+    f('bfly', 'Butterfly house', 'decor', 640, 7, 2, 2, { use: 'watch', pow: 1.6, com: 12, d: 'Five butterflies behind glass. Drives everyone wild.' }),
+    f('statue', 'Golden cat statue', 'decor', 6000, 14, 2, 2, { com: 50, d: 'Bow before entering.' }),
+  ];
+  G.ITEMS.push(f('herbs', 'Herb planter', 'care', 70, 3, 2, 1, { com: 4, d: 'Catnip, mint and cat grass. Ready to pick every two hours of real time, and it never wilts.' }));
+  G.I = Object.fromEntries(G.ITEMS.map(i => [i.id, i]));
+  G.ITEM_CATS = [['care', 'Care'], ['rest', 'Beds'], ['kit', 'Kittens'], ['toy', 'Toys'], ['decor', 'Decor'], ['bag', 'Supplies']];
+
+  /* consumables */
+  G.SUPPLIES = [
+    { id: 'treat', n: 'Salmon treats', cost: 6, qty: 5, lvl: 1, d: 'Pick the treat tool and drop them for your cats. Instant friendship, slight belly.' },
+    { id: 'vitamin', n: 'Mother’s vitamins', cost: 90, qty: 1, lvl: 3, d: 'Give when pairing: a bigger, healthier litter.' },
+    { id: 'milk', n: 'Kitten formula', cost: 60, qty: 1, lvl: 4, d: 'Use on a kitten: grows up half a day sooner.' },
+    { id: 'coatoil', n: 'Coat oil', cost: 120, qty: 1, lvl: 6, d: 'Use on a cat: permanently raises its show grade a little. Works three times.' },
+    { id: 'dust', n: 'Star dust', cost: 1500, qty: 1, lvl: 9, d: 'Give when pairing: mythic coats are ten times more likely.' },
+  ];
+  G.SUP = Object.fromEntries(G.SUPPLIES.map(s => [s.id, s]));
+
+  /* ---------- shows ---------- */
+  G.SHOWS = [
+    { n: 'Village fair', fee: 20, prize: 130, par: 40, lvl: 2, ribbon: 'Local' },
+    { n: 'City cat show', fee: 80, prize: 480, par: 56, lvl: 5, ribbon: 'City' },
+    { n: 'National championship', fee: 300, prize: 1500, par: 69, lvl: 9, ribbon: 'National' },
+    { n: 'World cat gala', fee: 1200, prize: 4800, par: 81, lvl: 14, ribbon: 'World' },
+  ];
+
+  /* ---------- names ---------- */
+  G.NAMES = {
+    f: 'Lulu Bella Cleo Nala Willow Hazel Olive Poppy Daisy Ruby Pearl Mochi Biscuit Maple Clementine Juniper Pippa Saffron Marigold Peaches Truffle Fig Plum Dahlia Ivy Coco Freya Zelda Opal Honey Sesame Tilly Waffles Noodle Matcha Suki Yuki Hana Miso Lotus Ember Aurora Blossom Bonbon Duchess Dolly Fern Ginger Jasmine Kiki Lily Minnie Nutmeg Pixie Queenie Rosie Sable Tansy Violet Winnie'.split(' '),
+    m: 'Milo Oliver Leo Simba Felix Oscar Jasper Tiger Gus Otis Archie Finn Loki Ziggy Pickle Toast Bagel Taco Mango Ravioli Pepper Basil Ollie Rusty Smokey Shadow Bandit Boots Ozzie Percy Winston Chester Hugo Bruno Moose Bear Panko Udon Tofu Soba Kenji Koji Romeo Dexter Figaro Hobbes Dusty Rocky Teddy Nacho Pretzel Pumpkin Rolo Sherlock Truman Walnut Yeti Zorro Cosmo Comet Atlas'.split(' '),
+  };
+  G.PEOPLE = 'Mrs. Alder,Tomas,The Okafor family,Priya,Mr. Lindqvist,Granny Joan,Baker Remy,Captain Isla,Dr. Moreau,Yusuf,The Tanaka twins,Aunt Bea,Sergeant Poole,Mina,Professor Quill,Lola,Farmer Dell,The Kowalski family,Nadia,Old Pete,Violinist Ana,Mayor Finch,Kofi,Miss Pemberton,Leo the postman,Zara,The Castillo family,Ingrid,Chef Paolo,Wren'.split(',');
+
+  /* unlocks are spread out: the first four levels stay quick, later ones have room to breathe */
+  G.UPL = l => l <= 4 || l > 90 ? l : Math.round(4 + (l - 4) * 1.6);
+  for (const L of [G.BREEDS, G.ROOMS, G.ITEMS, G.SUPPLIES, G.SHOWS]) for (const x of L) x.lvl = G.UPL(x.lvl);
+  G.ROOM_UP_LVL = G.ROOM_UP_LVL.map(G.UPL);
+  G.MAX_LITTERS = 6; G.REST = 2; G.RESTED = 4; // days between litters: the least, and until she is fully rested
+}
