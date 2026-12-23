@@ -1,4 +1,5 @@
-/* The game's own tunes, written for it, and the soft instruments that play them. Nothing here is a recording. */
+/* The little band: tunes written for the game. Piano, harp, flute, marimba, bells, electric piano and bass are recorded notes (snd/band.mp3);
+   until those have arrived, and for the thumb piano and the music box, the notes are worked out here. */
 {
   const N = { C: 0, D: 2, E: 4, F: 5, G: 7, A: 9, B: 11 }, Q = { maj7: [0, 4, 7, 11], maj9: [0, 4, 11, 14], m7: [0, 3, 7, 10], m9: [0, 3, 10, 14], 7: [0, 4, 7, 10], 9: [0, 4, 10, 14], 13: [0, 4, 10, 21], '7sus': [0, 5, 7, 10], '9sus': [0, 5, 10, 14], 6: [0, 4, 7, 9], 69: [0, 4, 9, 14], m6: [0, 3, 7, 9], '7b9': [0, 4, 10, 13], dim: [0, 3, 6, 9], add9: [0, 4, 7, 14], m: [0, 3, 7, 12], '': [0, 4, 7, 12] };
   const pc = s => (N[s[0]] + (s[1] === '#' ? 1 : s[1] === 'b' ? -1 : 0) + 12) % 12;
@@ -43,13 +44,20 @@
     bass: m => { const f = hz(m), x = new Float32Array(SR * 1.5); ring(x, f, 1, 1.9, 0); ring(x, f * 2, .34, 3, 0); ring(x, f * 3, .1, 5, 0); puff(x, .1, .015, .1); return soft(x, .008, .4); },
   };
   const GAIN = { piano: .4, gtr: .3, mar: .42, kal: .4, box: .3, glo: .2, ep: .34, bass: .27, flute: .13 };
+  /* recorded notes: which ones there are, and how loud each instrument plays */
+  const REAL = { piano: ['pno', .9], gtr: ['gtr', .36], flute: ['flt', .5], mar: ['mar', .6], glo: ['glo', .42], ep: ['ep', .9], bass: ['bass', .75] }; for (const v in REAL) REAL[v].push(Object.keys(G.SND.band).filter(k => k.replace(/\d/g, '') === REAL[v][0]).map(k => +k.replace(/\D/g, '')));
   G.music = ctx => {
     const bufs = new Map(), out = ctx.createGain(), lp = ctx.createBiquadFilter(), perc = ctx.createGain(), send = ctx.createGain(); lp.type = 'lowpass'; lp.frequency.value = 7600; lp.Q.value = .3; perc.connect(lp); lp.connect(out); lp.connect(send); send.gain.value = .3; out.gain.value = .5;
     const buf = (v, m) => { const st = v === 'gtr' || v === 'bass' ? 2 : 3, b = Math.round(m / st) * st, k = v + b; let e = bufs.get(k); if (!e) { const x = MAKE[v](b); e = ctx.createBuffer(1, x.length, SR); e.copyToChannel(x, 0); bufs.set(k, e); } return [e, Math.pow(2, (m - b) / 12)]; };
     const nz = ctx.createBuffer(1, SR * .5, SR); { const x = nz.getChannelData(0); for (let i = 0; i < x.length; i++) x[i] = Math.random() * 2 - 1; }
     const hit = (t, f, q, a, d, v, type = 'bandpass') => { const s = ctx.createBufferSource(), k = ctx.createBiquadFilter(), g = ctx.createGain(); s.buffer = nz; k.type = type; k.frequency.value = f; k.Q.value = q; g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(v, t + a); g.gain.exponentialRampToValueAtTime(.0004, t + a + d); s.connect(k).connect(g).connect(perc); s.start(t, Math.random() * .2); s.stop(t + a + d + .02); };
     const note = (v, m, t, d, g = 1, to = lp) => {
-      t = Math.max(t, ctx.currentTime); const o = ctx.createGain(); g *= GAIN[v];
+      t = Math.max(t, ctx.currentTime); const o = ctx.createGain(), P = G.audio.PACK.band, R = P && P.b && REAL[v];
+      if (R) {
+        const k = R[2].reduce((a, b) => Math.abs(b - m) < Math.abs(a - m) ? b : a), c = P.t[R[0] + k], r = Math.pow(2, (m - k) / 12), s = ctx.createBufferSource(), fl = v === 'flute', e = fl ? Math.max(.14, d * .97) : v === 'bass' ? d : v === 'piano' || v === 'ep' ? d + .5 : d + .9; g *= R[1]; s.buffer = P.b; s.playbackRate.value = r; s.connect(o).connect(to); s.start(t, P.o + c[0], c[1]);
+        if (fl) { o.gain.setValueAtTime(0, t); o.gain.linearRampToValueAtTime(g, t + .035); } else o.gain.setValueAtTime(g, t); if (e < c[1] / r) { o.gain.setValueAtTime(g, t + e); o.gain.setTargetAtTime(0, t + e, fl ? .035 : v === 'bass' ? .05 : .16); s.stop(t + e + .9); } return;
+      }
+      g *= GAIN[v];
       if (v === 'flute') { const f = hz(m), e = Math.max(.12, d * .96), a = ctx.createOscillator(), b = ctx.createOscillator(), bg = ctx.createGain(), l = ctx.createOscillator(), lg = ctx.createGain(); a.type = 'sine'; b.type = 'triangle'; bg.gain.value = .32; a.frequency.setValueAtTime(f * .985, t); a.frequency.linearRampToValueAtTime(f, t + .05); b.frequency.value = f; l.frequency.value = 5.1; lg.gain.setValueAtTime(0, t); lg.gain.linearRampToValueAtTime(e > .4 ? f * .0055 : 0, t + Math.min(e, .5)); l.connect(lg); lg.connect(a.frequency); lg.connect(b.frequency); o.gain.setValueAtTime(0, t); o.gain.linearRampToValueAtTime(g, t + .055); o.gain.setValueAtTime(g, t + Math.max(.06, e - .09)); o.gain.linearRampToValueAtTime(0, t + e + .06); a.connect(o); b.connect(bg).connect(o); o.connect(to); for (const q of [a, b, l]) { q.start(t); q.stop(t + e + .1); } return; }
       const [b, r] = buf(v, m), s = ctx.createBufferSource(); s.buffer = b; s.playbackRate.value = r; s.connect(o).connect(to); s.start(t); o.gain.setValueAtTime(g, t); const full = b.duration / r, e = v === 'piano' || v === 'ep' ? d + .5 : v === 'bass' ? d : d + .8; if (e < full) { o.gain.setValueAtTime(g, t + e); o.gain.setTargetAtTime(0, t + e, v === 'bass' ? .05 : .16); s.stop(t + e + .9); }
     };
@@ -77,5 +85,5 @@
     };
     return { out, lp, perc, send, note, score, SONGS };
   };
-  G.music.SONGS = SONGS; G.music.hz = hz;
+  G.music.SONGS = SONGS; G.music.hz = hz; G.music.REAL = REAL; G.music.MAKE = MAKE; G.music.GAIN = GAIN;
 }
