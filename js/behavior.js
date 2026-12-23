@@ -44,7 +44,7 @@
     const c = H.rect(R), B = H.box(id, r), [hw, hd] = H.ext(id, r), E = .012; if (x + B[0] < c.x0 + .07 || x + B[1] > c.x1 - .07 || z + B[2] < c.z0 + .07 || z + B[3] > c.z1 - .07) return R.out ? 'That sticks out of the garden.' : 'That sticks into the wall.';
     if (R.out && !I.flat) for (const q of H.holes()) if (Math.abs(q[0] - x) < hw + (Math.abs(q[2]) > .1 ? .34 : .2) && Math.abs(q[1] - z) < hd + (Math.abs(q[2]) > .1 ? .2 : .34)) return 'A mouse lives there. Leave the little door free.'; if (R.out && !I.flat) for (const q of H.blocks()) if (!q[5] && Math.abs(q[0] - x) < hw + q[2] && Math.abs(q[1] - z) < hd + q[3]) return `The ${q[4]} is there.`;
     if (solid(id) && inDoor(x - hw, x + hw, z - hd, z + hd, R)) return R.out ? 'Please keep the path free.' : 'Please keep the doorway free.'; if (loose(id)) return '';
-    for (const o of G.S().items) { if (o === skip || loose(o.id) || !!G.I[o.id].flat !== !!I.flat) continue; const [ow, od] = H.ext(o.id, o.r); if (Math.abs(o.x - x) < hw + ow - E && Math.abs(o.z - z) < hd + od - E) return `The ${G.I[o.id].n.toLowerCase()} is in the way.`; }
+    for (const o of G.S().items) { if (o === skip || loose(o.id) || !!G.I[o.id].flat !== !!I.flat) continue; const [ow, od] = H.ext(o.id, o.r); if (Math.abs(o.x - x) < hw + ow - E && Math.abs(o.z - z) < hd + od - E) return `The ${G.low(G.I[o.id].n)} is in the way.`; }
     return '';
   };
   H.canPlace = (id, x, z, r, skip) => !H.whyNot(id, x, z, r, skip);
@@ -166,7 +166,7 @@
   G.on('back', c => { const a = G.agent(c); a.x = H.DOOR.x; a.z = H.DOOR.z; a.y = 0; a.st = 'do'; a.k = 'idle'; a.t = 0; a.dur = .5; });
   G.on('away', c => { const a = A.get(c.id); if (a) { release(a); endRow(a.row); if (rt.held === c.id) rt.held = 0; a.k = 'idle'; a.st = 'do'; } });
   G.on('items', () => { H.rebuild(); for (const a of A.values()) if (a.it && !S().items.includes(a.it)) stop(a); else if (a.st === 'go') { a.path = H.path(a.x, a.z, a.tx, a.tz); a.pi = 1; if (!a.path) stop(a); } });
-  G.on('house', () => { const l = H.makeWay(); H.rebuild(); if (l.length) { G.emit('items'); G.toast(l.length > 1 ? `${l.length} things moved aside for the new doorway.` : `The ${G.I[l[0].id].n.toLowerCase()} moved aside for the new doorway.`, 'info'); } });
+  G.on('house', () => { const l = H.makeWay(); H.rebuild(); if (l.length) { G.emit('items'); G.toast(l.length > 1 ? `${l.length} things moved aside for the new doorway.` : `The ${G.low(G.I[l[0].id].n)} moved aside for the new doorway.`, 'info'); } });
   const busy = a => a.st === 'held' || a.st === 'fall' || a.st === 'date' || a.st === 'boxed' || a.row;
   function stop(a) { if (busy(a)) return; release(a); if (a.y > .02) { const p = H.near(a.x, a.z) || H.near(a.x, a.z, 48) || { x: 0, z: 0 }; a.x = p.x; a.z = p.z; } a.y = 0; a.fit = null; a.loose = 0; a.it = null; a.q = []; a.st = 'do'; a.k = 'idle'; a.t = 0; a.dur = .6; a.pose = 'stand'; }
   /* friends come when they are called */
@@ -590,7 +590,7 @@
 
   /* ---------- a date: they walk up to each other, touch noses, circle, she rolls over, and then a tent drops down on them ---------- */
   /* ---------- dates: two cats that can really get to each other, on a spot with room for both ---------- */
-  const aslp = a => !!a.asleep || a.st !== 'go' && (a.k === 'sleep' || a.k === 'land' && !!a.q && !!a.q[0] && a.q[0][0] === 'sleep'), inRoom = a => H.roomAt(a.x, a.z) || G.R.living, the = r => `the ${r.n.charAt(0).toLowerCase() + r.n.slice(1)}`;
+  const aslp = a => !!a.asleep || a.st !== 'go' && (a.k === 'sleep' || a.k === 'land' && !!a.q && !!a.q[0] && a.q[0][0] === 'sleep'), inRoom = a => H.roomAt(a.x, a.z) || G.R.living, the = r => `the ${G.low(r.n.charAt(0)) + r.n.slice(1)}`;
   G.isAsleep = c => { const a = A.get(c.id); return !!a && aslp(a); };
   /* the closed doors on the easiest way from one room to another; null when no way exists. The cat flap always lets cats in */
   H.between = (r0, r1) => { const D = H.doors(), B = { [r0.id]: { n: 0, w: 0, l: [] } }; for (let go = 1, k = 0; go && k < 12; k++) { go = 0; for (const d of D) for (const [u, v] of [[d.a, d.b], [d.b, d.a]]) { const p = B[u.id]; if (!p) continue; const s = d.shut && !(d.front && u.out) ? 1 : 0, n = p.n + s, w = p.w + 1, q = B[v.id]; if (!q || n < q.n || n === q.n && w < q.w) { B[v.id] = { n, w, l: s ? [...p.l, d] : p.l }; go = 1; } } } return B[r1.id] ? B[r1.id].l : null; };
@@ -660,7 +660,7 @@
   /* a planned pair starts as soon as both are awake and free; a date that was cut off by closing the game goes on */
   let pt = 0; const stepPlans = dt => {
     pt += dt; if (pt < 1) return; pt = 0; const s = S(), P = s.plan; for (const c of s.cats) if (c.court && c.court.dad && !c.away && !rt.dates.some(D => D.mom === c)) { const d = c.court.with ? G.cat(c.court.with) : null; if (c.court.met || !c.court.with) { G.conceive(c); continue; } if (!d) { c.court = null; continue; } if (!d.away && !G.meetErr(c, d)) { if (!d.court) d.court = { with: c.id, till: c.court.till }; G.emit('date', { mom: c, dad: d, stud: null, o: c.court.o ? { vitamin: c.court.o.v, dust: c.court.o.d } : {} }); rt.dates[rt.dates.length - 1].auto = 1; } }
-    if (!P) return; const f = G.cat(P.f), st = P.st ? s.studs.find(x => x.cat.id === P.st) : null, m = st ? st.cat : G.cat(P.m); if (!f || !m || s.day > P.t + 2) { s.plan = null; G.emit('plan'); return; } const e = st ? G.canBreed(f) || G.full() : G.pairErr(f, m); if (e) { if (!f.away && !m.away) { s.plan = null; G.toast(`The date of ${f.name} and ${m.name} is off: ${e.charAt(0).toLowerCase() + e.slice(1)}.`, 'info', f.id); G.emit('plan'); } return; } const w = G.meetErr(f, m, !!st); if (w) { if (w.k === 'door' && !P.told) { P.told = 1; G.emit('dateshut', { D: { mom: f, mc: m }, e: w.d, plan: 1 }); } /* the very first pair does not let a new player wait */ if (w.k === 'sleep' && s.tut < 9) for (const c of w.c) { const a = A.get(c.id); a.dur = Math.min(a.dur, a.t + .6); } return; }
+    if (!P) return; const f = G.cat(P.f), st = P.st ? s.studs.find(x => x.cat.id === P.st) : null, m = st ? st.cat : G.cat(P.m); if (!f || !m || s.day > P.t + 2) { s.plan = null; G.emit('plan'); return; } const e = st ? G.canBreed(f) || G.full() : G.pairErr(f, m); if (e) { if (!f.away && !m.away) { s.plan = null; G.toast(`The date of ${f.name} and ${m.name} is off: ${G.low(e.charAt(0)) + e.slice(1)}.`, 'info', f.id); G.emit('plan'); } return; } const w = G.meetErr(f, m, !!st); if (w) { if (w.k === 'door' && !P.told) { P.told = 1; G.emit('dateshut', { D: { mom: f, mc: m }, e: w.d, plan: 1 }); } /* the very first pair does not let a new player wait */ if (w.k === 'sleep' && s.tut < 9) for (const c of w.c) { const a = A.get(c.id); a.dur = Math.min(a.dur, a.t + .6); } return; }
     s.plan = null; if (G.pair(f, m, { ...(P.o || {}), stud: st })) G.emit('planned', { f, m, D: rt.dates[rt.dates.length - 1] }); G.emit('plan');
   };
 

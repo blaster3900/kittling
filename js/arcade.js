@@ -144,7 +144,7 @@
     };
     return { arc: C, down() { }, move() { }, up() { }, step, render: R => { if (g.three && C.G && C.G.render && !C.err) C.G.render(R); }, act, leave, draw };
   }
-  A.play = id => { const g = A.I[id], l = g && A.lock(g); if (!g) return; if (l) { G.toast(`${g.n}: ${l.toLowerCase()} first.`, 'info'); return; } if (G.rt.held) return; G.ar().seen[id] = 1; UI.shut(); W.play.stage(end => scene(id, end), out => { if (out) G.emit('gameback', out); if (A.back) { A.back = 0; UI.open('play'); } }, 'arc'); };
+  A.play = id => { const g = A.I[id], l = g && A.lock(g); if (!g) return; if (l) { G.toast(`${g.n}: ${G.low(l)} first.`, 'info'); return; } if (G.rt.held) return; G.ar().seen[id] = 1; UI.shut(); W.play.stage(end => scene(id, end), out => { if (out) G.emit('gameback', out); if (A.back) { A.back = 0; UI.open('play'); } }, 'arc'); };
 
   /* ---------- the panel ---------- */
   const icons = {}; const tile = id => { const k = 'game:' + id; if (!icons[k]) { icons[k] = ''; W.jobs.push(() => { const g = A.I[id]; try { const c = A.snap(g.tile(), 200, g.shot || {}); icons[k] = c.toDataURL('image/webp', .9); } catch (e) { console.error(e); } W.picDone(k, icons[k]); }); } return `<img data-p="${k}" ${icons[k] ? `src="${icons[k]}"` : 'class="wait"'} alt="">`; };

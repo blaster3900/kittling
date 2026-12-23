@@ -101,7 +101,7 @@
   G.related = (a, b) => (a.mom && (a.mom === b.mom || a.mom === b.id)) || (a.dad && (a.dad === b.dad || a.dad === b.id)) || b.mom === a.id || b.dad === a.id;
 
   /* ---------- genes -> look ---------- */
-  const EU = { // dark hair colour, tabby ground, tabby belly
+  /* i18n:off */ const EU = { // dark hair colour, tabby ground, tabby belly
     B1: ['#211d1f', '#a88c69', '#d3bd9b', 'Black'], B0: ['#6a7482', '#aeaaa6', '#d5d0c8', 'Blue'],
     b1: ['#4d2d20', '#b68c63', '#dcc09a', 'Chocolate'], b0: ['#a3909a', '#cdbfba', '#e6dcd6', 'Lilac'],
     bl1: ['#8c5030', '#c99a68', '#e8cda6', 'Cinnamon'], bl0: ['#bd9a80', '#dbc5ad', '#eee0cf', 'Fawn'],
@@ -111,7 +111,7 @@
   const toH = a => '#' + a.map(v => Math.round(clamp(v, 0, 255)).toString(16).padStart(2, '0')).join('');
   const mix = (a, b, t) => { const x = hex(a), y = hex(b); return toH(x.map((v, i) => v + (y[i] - v) * t)); };
   G.mixHex = mix;
-  const PAT = { Mc: [1, 'mackerel tabby'], mc: [2, 'classic tabby'], Sp: [3, 'spotted tabby'], Ro: [4, 'rosetted'], Ta: [5, 'ticked tabby'] };
+  const PAT = { Mc: [1, 'mackerel tabby'], mc: [2, 'classic tabby'], Sp: [3, 'spotted tabby'], Ro: [4, 'rosetted'], Ta: [5, 'ticked tabby'] }, MYN = { gx: 'Stardust', sk: 'Sakura', fr: 'Frostfire', em: 'Ember', au: 'Gilded', mo: 'Moonlit' }; /* i18n:on */
 
   G.look = c => {
     if (c._look) return c._look;
@@ -146,7 +146,7 @@
     const ec = t => { for (let i = 1; i < E.length; i++) if (t <= E[i][0]) return mix(E[i - 1][1], E[i][1], (t - E[i - 1][0]) / (E[i][0] - E[i - 1][0])); return E[6][1]; };
     L.eyeL = ec(e); L.eyeR = c.odd ? (e > .75 ? ec(.24) : ec(1)) : L.eyeL;
     if (L.fx === 'em') L.eyeL = L.eyeR = '#ff8a2a'; if (L.fx === 'gx') L.eyeL = L.eyeR = '#b18cff'; if (L.fx === 'au') L.eyeL = L.eyeR = '#ffd84a'; if (L.fx === 'mo') L.eyeL = L.eyeR = '#9fd8ff';
-    L.eyeName = c.odd ? 'Odd-eyed' : e < .1 ? 'Copper' : e < .27 ? 'Amber' : e < .44 ? 'Gold' : e < .6 ? 'Hazel' : e < .75 ? 'Green' : e < .9 ? 'Aqua' : 'Blue';
+    /* i18n:off */ L.eye = c.odd ? 'Odd-eyed' : e < .1 ? 'Copper' : e < .27 ? 'Amber' : e < .44 ? 'Gold' : e < .6 ? 'Hazel' : e < .75 ? 'Green' : e < .9 ? 'Aqua' : 'Blue'; /* i18n:on */ L.eyeName = { Copper: 'Copper', Amber: 'Amber', Gold: 'Gold', Hazel: 'Hazel', Green: 'Green', Aqua: 'Aqua', Blue: 'Blue' }[L.eye] || 'Odd-eyed';
     if (L.fx) L.eyeName = { em: 'Molten', gx: 'Violet', au: 'Golden', mo: 'Moon blue', sk: L.eyeName, fr: L.eyeName }[L.fx];
     L.nose = L.white > .3 || red || L.fx === 'sk' ? '#e8959a' : agouti && !L.fx ? '#c9766c' : !dil ? '#7d6f7a' : point === 2 && !red ? mix(eu[0], '#8a5a5a', .4) : '#3a2a2c';
     /* build */
@@ -155,7 +155,7 @@
     for (const k of ['size', 'cob', 'face', 'ear', 'earw', 'tail', 'eyes', 'leg', 'fluff']) L[k] = p[k];
     L.stripe = p.stripe ?? .5; L.seed = c.seed; L.red_ = red; L.scruff = c.breed === 'lyk' ? 1 : 0;
     /* colour name and rarity */
-    let col = red ? rd[3] : eu[3], rare = { Black: 1, Blue: 1.07, Chocolate: 1.22, Lilac: 1.38, Cinnamon: 1.45, Fawn: 1.6, Red: 1.08, Cream: 1.16 }[col], nm;
+    /* i18n:off */ let col = red ? rd[3] : eu[3], rare = { Black: 1, Blue: 1.07, Chocolate: 1.22, Lilac: 1.38, Cinnamon: 1.45, Fawn: 1.6, Red: 1.08, Cream: 1.16 }[col], nm;
     if (allWhite) { nm = 'Solid white'; rare = 1.18; }
     else {
       const ptn = { Black: 'Seal', Red: 'Flame' }[col] || col, bmn = { Black: 'Sable' }[col] || col;
@@ -167,21 +167,23 @@
       if ((pattern === 4 && !['ben', 'chi'].includes(c.breed)) || (pattern === 3 && c.breed === 'mix')) rare *= 1.15;
     }
     if (c.odd) rare *= 1.35;
-    if (L.fx) { nm = G.MYTHIC[L.fx].n + (s1 ? ' and white' : ''); rare = G.MYTHIC[L.fx].m; }
-    nm = nm.trim().replace(/\s+/g, ' '); L.name = nm[0].toUpperCase() + nm.slice(1); L.rare = rare;
+    if (L.fx) { nm = MYN[L.fx] + (s1 ? ' and white' : ''); rare = G.MYTHIC[L.fx].m; }
+    nm = nm.trim().replace(/\s+/g, ' '); L.key = nm[0].toUpperCase() + nm.slice(1); L.rare = rare; /* i18n:on */ L.name = G.coatText(L.key);
     Object.defineProperty(c, '_look', { value: L, enumerable: false, configurable: true });
     return L;
   };
 
   /* ---------- names, tier, grade ---------- */
-  G.breedName = c => {
-    if (c.breed !== 'mix') return G.B[c.breed].name;
+  const bn = id => G.BEN ? G.BEN[id] : G.B[id].name; // the English name: saved games keep it
+  G.breedName = c => G.breedText(G.breedKey(c));
+  G.breedKey = c => {
+    /* i18n:off */ if (c.breed !== 'mix') return bn(c.breed);
     const e = Object.entries(c.comp).filter(x => x[1] > .12).sort((a, b) => b[1] - a[1]).map(x => x[0]);
     const nd = e.filter(k => k !== 'dsh' && k !== 'dlh');
     if (nd.length === 0) return 'Street Cat mix';
-    if (nd.length === 1) return G.B[nd[0]].name + ' mix';
-    if (nd.length === 2) return G.B[nd[0]].name + ' × ' + G.B[nd[1]].name;
-    return 'Designer mix';
+    if (nd.length === 1) return bn(nd[0]) + ' mix';
+    if (nd.length === 2) return bn(nd[0]) + ' × ' + bn(nd[1]);
+    return 'Designer mix'; /* i18n:on */
   };
   G.basePrice = c => {
     if (c.breed !== 'mix') return G.B[c.breed].price;
@@ -212,7 +214,7 @@
     for (let i = 0; i < n; i++) {
       const k = G.kitten(mom, dad, 0), l = G.look(k), b = G.breedName(k);
       br[b] = (br[b] || 0) + 1 / n; co[l.name] = (co[l.name] || 0) + 1 / n;
-      for (const [t, on] of [['Long coat', l.long], ['Blue eyes', l.eyeName === 'Blue'], ['Colour points', l.point === 2], ['Folded ears', l.fold], ['Short legs', l.munch], ['Hairless', l.bald], ['Curled ears', l.curl], ['Wavy coat', l.curly], ['Bobtail', l.bob], ['No tail', l.notail], ['White markings', l.white > 0 && l.white < 2], ['Odd eyes', k.odd], ['Mythic coat', !!l.fx]]) if (on) tr[t] = (tr[t] || 0) + 1 / n;
+      for (const [t, on] of [['Long coat', l.long], ['Blue eyes', l.eye === 'Blue'], ['Colour points', l.point === 2], ['Folded ears', l.fold], ['Short legs', l.munch], ['Hairless', l.bald], ['Curled ears', l.curl], ['Wavy coat', l.curly], ['Bobtail', l.bob], ['No tail', l.notail], ['White markings', l.white > 0 && l.white < 2], ['Odd eyes', k.odd], ['Mythic coat', !!l.fx]]) if (on) tr[t] = (tr[t] || 0) + 1 / n;
       val += G.basePrice(k) * l.rare * G.qualityMul(k.q) / n;
     }
     nextId = save;

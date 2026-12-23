@@ -22,7 +22,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Nunito:wght@500;700;800&display=swap">
-<link rel="stylesheet" href="css/style.css?v=20261224b">
+<link rel="stylesheet" href="css/style.css?v=20261224c">
 </head>
 <body>
 <canvas id="view" aria-label="Your cat house in 3D"></canvas>
@@ -36,64 +36,17 @@
 <div id="toasts" role="status" aria-live="polite"></div>
 <div id="modal" hidden></div>
 <div id="boot"><div><div id="bootart"><h1>Kittling</h1></div><div class="bar"><i id="bootbar" style="width:12%"></i></div><p id="bootmsg">Somebody small is on the way up</p></div></div>
-<script src="js/brand.js?v=20261224b"></script>
-<script src="js/screen.js?v=20261224b"></script>
-<script src="lib/three.min.js?v=20261224b"></script>
-<script src="js/data.js?v=20261224b"></script>
-<script src="js/lifedata.js?v=20261224b"></script>
-<script src="js/genetics.js?v=20261224b"></script>
-<script src="js/sim.js?v=20261224b"></script>
-<script src="js/lines.js?v=20261224b"></script>
-<script src="js/life.js?v=20261224b"></script>
-<script src="js/visit.js?v=20261224b"></script>
-<script src="js/daily.js?v=20261224b"></script>
-<script src="js/friends.js?v=20261224b"></script>
-<script src="js/brain.js?v=20261224b"></script>
-<script src="js/behavior.js?v=20261224b"></script>
-<script src="js/yard.js?v=20261224b"></script>
-<script src="js/catmesh.js?v=20261224b"></script>
-<script src="js/catrender.js?v=20261224b"></script>
-<script src="js/catrig.js?v=20261224b"></script>
-<script src="js/furniture.js?v=20261224b"></script>
-<script src="js/furniture2.js?v=20261224b"></script>
-<script src="js/furniture3.js?v=20261224b"></script>
-<script src="js/furniture4.js?v=20261224b"></script>
-<script src="js/furniture5.js?v=20261224b"></script>
-<script src="js/furniture6.js?v=20261224b"></script>
-<script src="js/outfit.js?v=20261224b"></script>
-<script src="js/scenery.js?v=20261224b"></script>
-<script src="js/world.js?v=20261224b"></script>
-<script src="js/play.js?v=20261224b"></script>
-<script src="js/cards.js?v=20261224b"></script>
-<script src="js/mice.js?v=20261224b"></script>
-<script src="js/town.js?v=20261224b"></script>
-<script src="js/step.js?v=20261224b"></script>
-<script src="js/icons.js?v=20261224b"></script>
-<script src="js/icons2.js?v=20261224b"></script>
-<script src="js/icons3.js?v=20261224b"></script>
-<script src="js/music.js?v=20261224b"></script>
-<script src="js/audio.js?v=20261224b"></script>
-<script src="js/clinic.js?v=20261224b"></script>
-<script src="js/physio.js?v=20261224b"></script>
-<script src="js/ui.js?v=20261224b"></script>
-<script src="js/lifeui.js?v=20261224b"></script>
-<script src="js/share.js?v=20261224b"></script>
-<script src="js/stepui.js?v=20261224b"></script>
-<script src="js/dailyui.js?v=20261224b"></script>
-<script src="js/friendsui.js?v=20261224b"></script>
-<script src="js/dateui.js?v=20261224b"></script>
-<script src="js/safe.js?v=20261224b"></script>
-<script src="js/seek.js?v=20261224b"></script>
-<script src="js/homeui.js?v=20261224b"></script>
-<script src="js/lineui.js?v=20261224b"></script>
-<script src="js/diet.js?v=20261224b"></script>
-<script src="js/lanejob.js?v=20261224b"></script>
-<script src="js/xp.js?v=20261224b"></script>
-<script src="js/arcade.js?v=20261224b"></script>
-<script src="js/games1.js?v=20261224b"></script>
-<script src="js/games2.js?v=20261224b"></script>
-<script src="js/games3.js?v=20261224b"></script>
-<script src="js/quests.js?v=20261224b"></script>
-<script src="js/main.js?v=20261224b"></script>
+<script>
+/* German has its own copy of every script in de/js. The player's choice counts; the first time the device decides, but a game that is already running keeps its language */
+(() => {
+  const V = '?v=20261224c', K = 'kittling-lang', q = new URLSearchParams(location.search), get = k => { try { return localStorage.getItem(k); } catch (e) { return null; } };
+  let l = q.get('lang'); if (l === 'de' || l === 'en') { let ok = 0; try { localStorage.setItem(K, l); ok = get(K) === l; } catch (e) { } if (ok) { q.delete('lang'); try { history.replaceState(null, '', location.pathname + (String(q) ? '?' + q : '') + location.hash); } catch (e) { } } }
+  else { l = get(K); if (l !== 'de' && l !== 'en') l = !get('purrfect-pedigree-1') && /^de\b/i.test((navigator.languages || [])[0] || navigator.language || '') ? 'de' : 'en'; }
+  if (l === 'de') { document.documentElement.lang = 'de'; document.getElementById('view').setAttribute('aria-label', 'Dein Katzenhaus in 3D'); document.getElementById('bootmsg').textContent = 'Jemand Kleines ist auf dem Weg nach oben'; }
+  /* a script that did not arrive (weak signal): load the page again, a few times, then ask */
+  let bad = 0; const miss = () => { if (bad++) return; let n = 9; try { n = +sessionStorage.getItem('kittling-try') || 0; sessionStorage.setItem('kittling-try', n + 1); } catch (e) { } if (n < 3) return setTimeout(() => location.reload(), 500 + n * 1200); document.getElementById('bootmsg').textContent = l === 'de' ? 'Ein Teil des Spiels kam nicht an. Tippe, um es noch einmal zu versuchen.' : 'A part of the game did not arrive. Tap to try again.'; document.getElementById('boot').onclick = () => { try { sessionStorage.removeItem('kittling-try'); } catch (e) { } location.reload(); }; };
+  for (const n of 'brand screen lib/three.min data lifedata genetics sim lines life visit daily friends brain behavior yard catmesh catrender catrig furniture furniture2 furniture3 furniture4 furniture5 furniture6 outfit scenery world play cards mice town step icons icons2 icons3 music audio clinic physio ui lifeui share stepui dailyui friendsui dateui safe seek homeui lineui diet lanejob xp arcade games1 games2 games3 quests lang main'.split(' ')) { const s = document.createElement('script'); s.src = (n[0] === 'l' && n[3] === '/' ? n : (l === 'de' ? 'de/js/' : 'js/') + n) + '.js' + V; s.async = false; s.onerror = miss; s.onload = () => { if (n === 'main' && !bad) try { sessionStorage.removeItem('kittling-try'); } catch (e) { } }; document.body.append(s); }
+})();
+</script>
 </body>
 </html>

@@ -1,5 +1,7 @@
 /* Static game data: breeds, furniture, rooms, foods, illnesses, names. */
 var G = globalThis.G = globalThis.G || {};
+/* language: English is written in the scripts themselves; the German copy in de/js replaces these helpers */
+G.lang = 'en'; G.loc = 'en-US'; G.low = s => s.toLowerCase(); G.tx = s => s; G.dec = (v, n = 1) => v.toFixed(n); G.coatText = k => k; G.breedText = k => k;
 {
   /* ---------- time ---------- */
   G.DAY = 360;            // seconds of play per game day at 1x; the player can change it in the settings

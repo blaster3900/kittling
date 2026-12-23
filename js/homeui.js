@@ -1,6 +1,6 @@
 /* Storage, mice, gates and missing cats: everything the player reads and taps about them. */
 {
-  const UI = G.ui, W = G.world, Y = W.play, A = UI.A, P = UI.P, H = G.house, rt = G.rt, S = () => G.S(), { $, pic, ipic, esc, say, bar, head, small, queue } = UI.h, ic = G.ic, snd = k => G.emit('sound', k), pl = (n, w, m) => `${n} ${n === 1 ? w : m || w + 's'}`, toast = G.toast, low = s => s[0].toLowerCase() + s.slice(1);
+  const UI = G.ui, W = G.world, Y = W.play, A = UI.A, P = UI.P, H = G.house, rt = G.rt, S = () => G.S(), { $, pic, ipic, esc, say, bar, head, small, queue } = UI.h, ic = G.ic, snd = k => G.emit('sound', k), pl = (n, w, m) => `${n} ${n === 1 ? w : m || w + 's'}`, toast = G.toast, low = s => G.low(s[0]) + s.slice(1);
   const near = (x, z, d = 7) => W.goto(x, z, small() ? d + 1.5 : d);
 
   /* ---------- storage ---------- */

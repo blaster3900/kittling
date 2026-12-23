@@ -99,7 +99,7 @@
   /* ---------- upgrading ---------- */
   G.upErr = it => { const n = next(it.id), s = S(); if (!n) return 'Fully upgraded'; if (s.lvl < n.lvl) return `Level ${n.lvl}`; if (s.coins < n.cost) return `${G.money(n.cost)} coins needed`; if (G.ar().parts < n.parts) return `${n.parts} parts needed`; return ''; };
   G.upItem = it => {
-    const e = G.upErr(it), n = next(it.id); if (e) { G.toast(e === 'Fully upgraded' ? 'This one is already perfect.' : `Not yet: ${e.toLowerCase()}.`, 'bad'); G.emit('sound', 'no'); return false; }
+    const e = G.upErr(it), n = next(it.id); if (e) { G.toast(!n ? 'This one is already perfect.' : `Not yet: ${G.low(e)}.`, 'bad'); G.emit('sound', 'no'); return false; }
     if (!G.pay(n.cost, 'Furniture')) return false; if (n.parts) G.addParts(-n.parts, 'up'); const old = it.id; it.id = n.id; if (n.use === 'eat') it.st = n.cap; else if (n.use === 'litter') it.st = 0; it.new9 = 1; const a = G.ar(); a.up++; S().stats.ups = (S().stats.ups || 0) + 1;
     G.addXp(8 + Math.sqrt(n.cost) * .7, 'Home', it); G.ev('up', n.id); G.ev('upst' + n.st, n.id); G.emit('upgraded', { it, old, n }); G.emit('items'); return true;
   };
