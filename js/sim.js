@@ -280,19 +280,22 @@
   /* ---------- breeding ---------- */
   G.canBreed = c => {
     const a = G.age(c); if (c.away) return G.awayText(c); if (a < G.BREED_AGE) return `Too young (${G.until(c, G.BREED_AGE)} to go)`; if (a > G.SENIOR_AGE && !c.ever) return 'Enjoying retirement';
-    if (c.neut) return 'Neutered'; if (c.preg) return 'Already expecting'; if (c.court) return 'On a date'; if (c.sex === 'f' && c.litters >= G.MAX_LITTERS) return `Had her ${G.MAX_LITTERS} litters`; if (c.cool > S.day) return `Resting (${G.span(c.cool - S.day)})`; if (c.ill) return 'Not feeling well'; if (c.hp < 45) return 'Too weak'; if (c.happy < 35) return 'Too unhappy'; if (c.w > 1.5) return 'Too heavy'; return '';
+    if (c.neut) return 'Neutered'; if (c.preg) return 'Already expecting'; if (c.court) return G.dateText(c); if (c.sex === 'f' && c.litters >= G.MAX_LITTERS) return `Had her ${G.MAX_LITTERS} litters`; if (c.cool > S.day) return `Resting (${G.span(c.cool - S.day)})`; if (c.ill) return 'Not feeling well'; if (c.hp < 45) return 'Too weak'; if (c.happy < 35) return 'Too unhappy'; if (c.w > 1.5) return 'Too heavy'; return '';
   };
+  /* on the way to each other is not a date yet */
+  G.dateText = c => { const k = c.court; if (!k) return ''; if (k.met) return 'On a date'; const o = k.with ? G.cat(k.with) : k.dad; return o ? `On the way to ${o.name}` : 'On a date'; };
   G.pregK = c => c.preg ? clamp((S.day - c.preg.d) / Math.max(.05, c.preg.due - c.preg.d)) : 0;
   G.full = () => G.used() > G.cap() ? 'The house is too full for more kittens' : '';
   G.rested = c => !c.litters || S.day >= (c.rest || 0);
   G.pairErr = (a, b) => G.canBreed(a) || G.canBreed(b) || G.full() || (G.related(a, b) ? 'Too closely related' : '');
-  const snap = c => ({ id: c.id, name: c.name, g: c.g, p: c.p, q: c.q, breed: c.breed, comp: c.comp, traits: c.traits, gen: c.gen, odd: c.odd, sex: c.sex, happy: c.happy });
+  const snap = G.snapOf = c => ({ id: c.id, name: c.name, g: c.g, p: c.p, q: c.q, breed: c.breed, comp: c.comp, traits: c.traits, gen: c.gen, odd: c.odd, sex: c.sex, happy: c.happy });
   G.pair = (mom, dad, o = {}) => {
     const stud = o.stud, e = stud ? G.canBreed(mom) || G.full() : G.pairErr(mom, dad); if (e) { toast(e, 'bad'); return false; }
+    const w = G.meetErr && G.meetErr(mom, dad, !!stud); if (w) { toast(w.t, 'info', w.c[0].id); return false; }
     if (stud && !G.pay(stud.fee, 'Stud fees')) return false;
     for (const k of ['vitamin', 'dust']) if (o[k]) { if (!(S.bag[k] > 0)) o[k] = false; else S.bag[k]--; }
     mom.court = { with: stud ? 0 : dad.id, dad: snap(dad), o: { v: !!o.vitamin, d: !!o.dust, r: G.rested(mom) ? 1 : 0 }, till: S.day + .5 }; if (!stud) dad.court = { with: mom.id, till: S.day + .5 };
-    ev('pair'); G.emit('date', { mom, dad: stud ? null : dad, stud: stud ? dad : null }); return true;
+    ev('pair'); G.emit('date', { mom, dad: stud ? null : dad, stud: stud ? dad : null, fee: stud ? stud.fee : 0, o: { vitamin: !!o.vitamin, dust: !!o.dust } }); return true;
   };
   G.conceive = (mom, sure) => {
     const k = mom.court; if (!k) return; mom.court = null; const d = G.cat(k.with); if (d) { d.court = null; d.cool = S.day + .4; }
@@ -542,7 +545,7 @@
       if (c.ill && G.ILLS[c.ill.id] && c.ill.id !== 'joints' && S.day - c.ill.d > (c.ill.id === 'tick' ? 2.5 : 3.5) && G.rnd() < dt * .8) { c.ill = null; c.well = S.day; toast(`${c.name} recovered without help, slowly.`, 'info', c.id); }
       if (c.ill && c.ill.id === 'bite' && S.day - c.ill.d > 1.5) c.ill = null;
       if (c.ill && c.ill.id === 'fleas' && G.rnd() < dt * .14 && G.patients() < G.maxIll()) { const o = pick(S.cats); if (!o.ill && !o.away && G.age(o) > 2 && S.day - (o.well ?? -9) > 6) { S.illAt = S.day; o.ill = { id: 'fleas', d: S.day }; toast(`${o.name} caught fleas from ${c.name}.`, 'bad', o.id); } }
-      if (c.court && c.court.dad && c.court.till <= S.day) G.conceive(c);
+      if (c.court && c.court.dad && c.court.till <= S.day) { if (c.court.met || !G.callOff) G.conceive(c); else if (G.rt.dates.some(d => d.mom === c)) c.court.till = S.day + .1; else G.callOff(c); }
       if (c.preg && c.preg.due <= S.day && !(G.handsOn && G.handsOn(c))) birth(c);
       if (c.sale && !c.away && S.vis >= 1) { const o = S.offers.filter(o => o.cat === c.id).length; if (o < 3 && G.rnd() < G.interest(c, c.sale.price) * dt * 2.3) { S.vis--; visitor(c); } }
     }

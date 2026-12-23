@@ -43,7 +43,9 @@
     const p = st(), o = p.box.find(x => x.i === i); if (!o) return null; if (o.t === 'g') { if (G.used() >= G.cap()) return { err: 'full' }; const c = real(o.c, o.c.age); c.from = o.n; p.got[i] = L.dayNo(); p.box = p.box.filter(x => x !== o); fr(o.n).i++; fr(o.n).d = L.dayNo(); p.owe.push({ i, n: o.n, t: 'y', c: c.name }); p.owe = p.owe.slice(-6); G.addCat(c, `A present from ${o.n}`); G.paws(5); G.emit('pal'); return { c, o }; }
     const c = real(o.c, Math.max(G.BREED_AGE + 1, Math.min(30, o.c.age))); p.got[i] = L.dayNo(); p.box = p.box.filter(x => x !== o); fr(o.n).i++; fr(o.n).d = L.dayNo(); S().studs.unshift({ cat: c, fee: 0, from: o.n, i }); G.emit('pal'); G.emit('market'); return { c, o, s: 1 };
   };
-  G.on('date', ({ mom, stud }) => { const p = F() && F().pal; if (p) delete p.wait[mom.id]; const e = stud && S().studs.find(x => x.cat.id === stud.id && x.from); if (!e) return; S().studs = S().studs.filter(x => x !== e); st().wait[mom.id] = { i: e.i, n: e.from, c: stud.name }; });
+  G.on('date', ({ mom, stud }) => { const p = F() && F().pal; if (p) delete p.wait[mom.id]; const e = stud && S().studs.find(x => x.cat.id === stud.id && x.from); if (!e) return; S().studs = S().studs.filter(x => x !== e); st().wait[mom.id] = { i: e.i, n: e.from, c: stud.name }; lent = e; });
+  /* it never came to the date: he can come again */
+  let lent = null; G.on('dateoff', D => { const e = lent; if (!D.stud || !e || e.cat.id !== D.mc.id) return; lent = null; const p = F() && F().pal; if (p) delete p.wait[D.mom.id]; if (!S().studs.includes(e)) S().studs.unshift(e); });
   /* a tom from a friend comes once, so his date always works out */
   const c0 = G.conceive; G.conceive = (mom, sure) => { const p = F() && F().pal; return c0(mom, sure || !!(p && p.wait[mom.id])); };
   G.on('birth', ({ mom, kits }) => { const p = F() && F().pal, w = p && p.wait[mom.id]; if (!w) return; delete p.wait[mom.id]; p.owe.push({ i: w.i, n: w.n, t: 'k', c: w.c, x: (kits || []).map(k => k.name) }); p.owe = p.owe.slice(-6); fr(w.n).k += (kits || []).length; G.emit('palkits', w); });

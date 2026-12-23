@@ -110,7 +110,7 @@
   /* ---------- the kittens wait for you ---------- */
   G.WAIT = .33; // hours away before an expecting cat may wait
   G.litterWake = ms => {
-    if (ms < G.WAIT * HR) return []; const s = S(), out = []; for (const c of s.cats) if (c.court && c.sex === 'f' && !c.away) G.conceive(c, 1); const l = s.cats.filter(c => c.preg && !c.away).sort((a, b) => a.preg.due - b.preg.due).slice(0, 3), u = 1 / G.DAY; // one real second in days
+    if (ms < G.WAIT * HR) return []; const s = S(), out = []; { const p = s.plan, f = p && G.cat(p.f), m = p && G.cat(p.m); if (p && !p.st) { s.plan = null; if (f && m && !G.pairErr(f, m) && !((G.meetErr(f, m) || {}).k === 'door')) { f.court = { with: m.id, dad: G.snapOf(m), o: { v: 0, d: 0, r: G.rested(f) ? 1 : 0 }, till: s.day + .5 }; m.court = { with: f.id, till: s.day + .5 }; } } } for (const c of s.cats) if (c.court && c.sex === 'f' && !c.away) G.conceive(c, 1); const l = s.cats.filter(c => c.preg && !c.away).sort((a, b) => a.preg.due - b.preg.due).slice(0, 3), u = 1 / G.DAY; // one real second in days
     l.forEach((c, i) => { const due = s.day + (24 + i * 70) * u; if (c.preg.due > due) { c.preg.due = due; c.preg.d = Math.min(c.preg.d, due - G.PREG_DAYS * .6); out.push(c); } }); return out;
   };
   const w0 = L.wake; L.wake = ms => {
