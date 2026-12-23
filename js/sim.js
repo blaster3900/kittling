@@ -82,7 +82,7 @@
     const looks = new Set();
     for (let i = 0; i < 3; i++) {
       let c, t = 0; do { c = G.founder(i === 2 ? 'dlh' : 'dsh', pick(['f', 'm']), S.day, 12 + i); t++; } while (t < 80 && (looks.has(G.look(c).name.split(' ')[0]) || G.look(c).fx || c.q > .75));
-      looks.add(G.look(c).name.split(' ')[0]); c.w = 1; c.q = .45 + i * .04; G.starters.push(c);
+      looks.add(G.look(c).name.split(' ')[0]); c.w = 1; c.q = .45 + i * .04; if (G.starters.some(o => o.name === c.name)) c.name = pick(G.NAMES[c.sex].filter(n => !G.starters.some(o => o.name === n))); G.starters.push(c);
     }
     refreshMarket(true); S.orders = []; for (let i = 0; i < 2; i++) newOrder(true);
     G.fillGoals();
@@ -391,7 +391,7 @@
     ['hybrids', 1, 'Mad scientist'], ['hybrids', 5, 'Breed inventor'], ['hybrids', 12, 'Head of the lab'], ['hybrids', 33, 'Completed the lab'], ['peace', 5, 'Peacekeeper'], ['mythic', 1, 'Touched by stars'], ['mythic', 5, 'Myth collector'], ['wins', 1, 'Blue ribbon'], ['wins', 10, 'Show royalty'],
     ['orders', 5, 'People pleaser'], ['orders', 30, 'Matchmaker'], ['healed', 5, 'Kind hands'], ['trained', 20, 'Circus school'], ['gifts', 15, 'Gift collector'], ['items', 20, 'Interior designer'], ['items', 60, 'Furniture hoarder'], ['vets', 1, 'First aid'], ['vets', 12, 'Honorary vet'], ['penned', 10, 'Day care'],
     ['trips', 3, 'Weekend traveller'], ['trips', 25, 'Paws on the road'], ['trips', 100, 'World wanderers'], ['wishes', 10, 'Good listener'], ['wishes', 60, 'Wish granter'], ['wishes', 200, 'Reads minds'], ['post', 15, 'A drawer of postcards'], ['post', 45, 'The whole wall'],
-    ['moms', 10, 'Snapshot'], ['moms', 30, 'The full album'], ['frmax', 5, 'Good company'], ['frmax', 10, 'Forever friend'], ['mstar', 10, 'Breed expert'], ['mstar', 60, 'Walking encyclopedia'], ['lane', 4, 'Half a lane'], ['lane', 8, 'Cherry Lane shines'],
+    ['moms', 10, 'Snapshot'], ['moms', 30, 'The full album'], ['frmax', 5, 'Good company'], ['frmax', 10, 'Forever friend'], ['mstar', 10, 'Breed expert'], ['mstar', 60, 'Walking encyclopedia'], ['lane', 4, 'Half a lane'], ['lane', 8, 'Bero Lane shines'],
   ].map(([k, n, t], i) => ({ id: k + n, k, n, t, r: Math.round(30 + 22 * Math.pow(i % 7 + 1, 1.2) + Math.pow(n, .55) * 4) }));
   const HAVE = { buy: () => ['f', 'm'].every(x => S.cats.some(c => c.sex === x && G.age(c) >= G.BREED_AGE - 3)), pair: () => S.stats.born > 0 || S.cats.some(c => c.preg || c.court), item: t => S.items.some(i => i.id === t.v), vettrip: () => S.stats.vets > 0, birth: () => S.stats.born > 0, upgrade: () => S.rooms.living.lvl > 1, order: () => S.stats.orders > 0, show: () => S.stats.shows > 0, carry: () => S.stats.carried > 0 };
   function tutNext(t) { S.tut++; S.tc = 0; G.earn(t.r, 'Goals'); G.addXp(16); G.emit('tut', t); const n = G.TUT[S.tut]; if (n && HAVE[n.e] && HAVE[n.e](n)) tutNext(n); }

@@ -24,7 +24,7 @@
     W.init($('view')); UI.bind(); $('bootbar').style.width = '35%'; G.newGame(); let has = false; const c = local();
     if (c) try { G.unpack(c); has = G.S().started; } catch (e) { G.newGame(); } G.resetAgents(); W.fresh(); applyQ(); $('bootmsg').textContent = 'Brushing the cats'; $('bootbar').style.width = '80%'; const t0 = performance.now(); await W.warm(); G.warmMs = performance.now() - t0; $('bootbar').style.width = '100%'; requestAnimationFrame(loop); UI.start(has ? G.S() : null);
     if (!has) { const t1 = performance.now(); while (W.portraitsPending() && performance.now() - t1 < 4000) await new Promise(r => setTimeout(r, 60)); }
-    setTimeout(() => { $('boot').style.opacity = 0; setTimeout(() => $('boot').remove(), 520); }, 350); if (document.fonts && document.fonts.ready) document.fonts.ready.then(() => W.rebuildHouse());
+    { const k = document.querySelector('#boot .kl'); if (k) { k.classList.remove('load'); k.classList.add('done'); } $('bootmsg').textContent = 'Made it!'; } setTimeout(() => { $('boot').style.opacity = 0; setTimeout(() => $('boot').remove(), 420); }, 1250); if (document.fonts && document.fonts.ready) document.fonts.ready.then(() => W.rebuildHouse());
   };
   start();
 }
