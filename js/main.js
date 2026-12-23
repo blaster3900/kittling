@@ -6,7 +6,7 @@
   const show = on => { for (const i of ['hud', 'side', 'tools', 'dock']) $(i).hidden = !on; };
   G.boot = {
     load: t => { G.unpack(t); G.resetAgents(); W.fresh(); W.setFocus(0); applyQ(); G.boot.live(); }, fresh: () => { live = UI.live = false; show(false); G.newGame(); G.resetAgents(); W.fresh(); },
-    live: () => { const at = G.S().at || 0; live = UI.live = true; UI.q = []; $('modal').hidden = true; UI.busy = false; UI.stray = null; show(true); W.setTool('hand'); UI.speed = 1; UI.hud(); Object.assign(W.to, { x: .2, z: .1, d: innerWidth < 900 ? 15.5 : 16.5, az: .3, el: .8 }); const a = G.S().an; if (a) { a.ses = (a.ses || 0) + 1; if (a.l0 == null) a.l0 = G.S().lvl; } if (UI.wake) UI.wake(at ? G.clock() - at : 0); if (UI.news) UI.news(); G.save(); },
+    live: () => { const at = G.S().at || 0; live = UI.live = true; UI.q = []; $('modal').hidden = true; UI.busy = false; UI.stray = null; show(true); W.setTool('hand'); UI.speed = 1; UI.hud(); Object.assign(W.to, { x: .2, z: .1, d: innerWidth < 900 ? 15.5 : 16.5, az: .3, el: .8 }); const a = G.S().an; if (a) { a.ses = (a.ses || 0) + 1; if (a.l0 == null) a.l0 = G.S().lvl; } if (UI.news) UI.news(); if (UI.wake) UI.wake(at ? G.clock() - at : 0); G.save(); },
   };
   const applyQ = () => { W.q = { auto: 1, high: 1, med: .7, low: .4 }[G.S().set.q] || 1; W.resize(); };
   /* what the player is busy with: feeds the stats page */
