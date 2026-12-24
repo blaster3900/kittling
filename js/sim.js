@@ -82,7 +82,7 @@
   G.track = (k, dt) => { if (!S.an) S.an = fresh(); const a = S.an; a.play += dt; a.now.t = (a.now.t || 0) + dt; a.t[k] = (a.t[k] || 0) + dt; };
   G.newGame = () => {
     S = {
-      v: 1, lang: G.lang, t2: 1, t3: 1, t5: 1, t6: 1, t7: 1, t8: 1, t9: 1, t10: 1, t11: 1, t12: 1, tp9: {}, day: 1.02, store: [], mice: {}, coins: 320, xp: 0, lvl: 1, rep: 20, name: '', cats: [], rooms: { living: { lvl: 1, wall: 'plaster', floor: 'worn' } }, items: [], bag: { treat: 6 },
+      v: 1, lang: G.lang, t2: 1, t3: 1, t5: 1, t6: 1, t7: 1, t8: 1, t9: 1, t10: 1, t11: 1, t12: 1, t13: 1, tp9: {}, day: 1.02, store: [], mice: {}, coins: 320, xp: 0, lvl: 1, rep: 20, name: '', cats: [], rooms: { living: { lvl: 1, wall: 'plaster', floor: 'worn' } }, items: [], bag: { treat: 6 },
       mk: { idx: {}, hist: {}, trends: [], news: [] }, listings: [], studs: [], orders: [], offers: [], dex: {}, coats: {}, mess: [], gifts: [], tips: 0, showNext: 1, showWins: [0, 0, 0, 0],
       food: 'kibble', ledger: [], births: [], tut: 0, goals: [], ach: {}, stats: { earned: 0, sold: 0, born: 0, petted: 0, played: 0, brushed: 0, scooped: 0, filled: 0, bought: 0, orders: 0, shows: 0, wins: 0, healed: 0, trained: 0, hybrids: 0, mythic: 0, gifts: 0, best: 0, treats: 0, items: 0 },
       ped: {}, rel: {}, doors: {}, uid: 1, nid: 1, set: { snd: true, mus: true, q: 'auto', pace: 'normal' }, started: false, seenDay: 1, an: fresh(),
@@ -161,6 +161,8 @@
   /* ---------- the market ---------- */
   const open = () => G.BREEDS.filter(b => b.lvl <= S.lvl);
   G.openBreeds = open;
+  /* no headline twice in a row */
+  const anew = (k, l) => { const u = S.mk.nk || (S.mk.nk = {}), was = u[k] || (u[k] = []); let i = Math.floor(G.rnd() * l.length); for (let n = 0; n < 9 && was.includes(i); n++) i = Math.floor(G.rnd() * l.length); was.unshift(i); was.length = Math.min(was.length, Math.floor(l.length * .6)); return l[i]; };
   function stepMarket(silent) {
     const m = S.mk;
     m.trends = m.trends.filter(t => t.till > S.day);
@@ -173,16 +175,18 @@
     if (m.trends.length < 3 && G.rnd() < .5) {
       const up = G.rnd() < .68, till = S.day + ri(2, 5);
       if (G.rnd() < .6) {
-        const b = pick([...open(), ...G.BREEDS.filter(b => S.dex[b.id])]); const mul = up ? rnd(1.35, 1.85) : rnd(.55, .75);
+        const lb = m.nb || (m.nb = []), bl = [...open(), ...G.BREEDS.filter(b => S.dex[b.id])], b = pick(bl.filter(b => !lb.includes(b.id) && !m.trends.some(t => t.breed === b.id)).concat(bl.length < 4 ? bl : [])) || pick(bl); lb.unshift(b.id); lb.length = Math.min(lb.length, 3); const mul = up ? rnd(1.35, 1.85) : rnd(.55, .75);
         m.trends.push({ breed: b.id, m: mul, till });
-        news(up ? pick([`A pop star was photographed with a ${b.name}. Everyone wants one.`, `${b.name} wins best in show on live TV. Prices are climbing.`, `A ${b.name} saved a child from a snake. Demand soars.`]) : pick([`Too many ${b.name} litters this week. Prices sag.`, `Fashion moves on from the ${b.name}. Buyers pay less.`]), up);
+        news(up ? anew('u', [`A pop star was photographed with a ${b.name}. Everyone wants one.`, `${b.name} wins best in show on live TV. Prices are climbing.`, `A ${b.name} saved a child from a snake. Demand soars.`, `A ${b.name} walked into the weather report and sat down on Friday. Everyone wants one.`, `A film of a ${b.name} stealing a whole sausage has ten million views. Buyers pay more.`, `The mayor was seen carrying a ${b.name} into the town hall. Now the whole town wants one.`, `A ${b.name} found its way home across three counties. Hearts melt, prices climb.`, `A famous painter now only paints the ${b.name}. Collectors want the real thing.`]) : anew('d', [`Too many ${b.name} litters this week. Prices sag.`, `Fashion moves on from the ${b.name}. Buyers pay less.`, `A ${b.name} sat in the wedding cake of a film star. Buyers hesitate.`, `Every second window has a ${b.name} in it this week. Prices slip.`, `A magazine calls the ${b.name} “so last summer”. Buyers pay less.`]), up);
       } else {
         const t = pick(Object.keys(G.TAGS).slice(0, S.lvl > 7 ? 12 : 8)); const mul = up ? rnd(1.2, 1.5) : rnd(.7, .85);
         m.trends.push({ tag: t, m: mul, till });
-        news(up ? pick([`${G.TAGS[t][1]} are trending online. Buyers pay extra.`, `A new cartoon hero makes ${G.low(G.TAGS[t][1])} a must-have.`]) : `${G.TAGS[t][1]} are out of style this week.`, up);
+        news(up ? anew('t', [`${G.TAGS[t][1]} are trending online. Buyers pay extra.`, `A new cartoon hero makes ${G.low(G.TAGS[t][1])} a must-have.`, `A calendar full of ${G.low(G.TAGS[t][1])} sold out in an hour. Buyers pay extra.`]) : anew('o', [`${G.TAGS[t][1]} are out of style this week.`, `Nobody asks for ${G.low(G.TAGS[t][1])} at the moment. Buyers pay less.`]), up);
       }
     }
   }
+  /* the scales report at most twice a day, and several cats at once */
+  let wq = [], wd = -9; const weighed = c => { if (!wq.includes(c)) wq.push(c); }, scales = () => { if (!wq.length) return; if (S.day < wd) wd = -9; if (S.day - wd < .5) return; wq = wq.filter(c => c.off && S.cats.includes(c)); const o = wq.length && wq[0].off, l = wq.filter(c => c.off === o); if (!l.length) return; wq = wq.filter(c => c.off !== o); wd = S.day; const [c] = l, n = l.length - 1; if (o < 0) toast(n ? `${c.name} and ${n} more are getting thin. Rich food in an own bowl would help.` : `${c.name} is getting thin. Rich food in an own bowl would help.`, 'info', c.id); else toast(n ? `${c.name} and ${n} more are getting chubby. Light food in an own bowl would help.` : `${c.name} is getting chubby. Light food in an own bowl would help.`, 'info', c.id); };
   const news = (t, up) => { S.mk.news.unshift({ d: Math.floor(S.day), t, up }); S.mk.news.length = Math.min(S.mk.news.length, 12); G.emit('news', { t, up }); };
   const NOTE = ['Vet-checked and ready to go.', 'Purrs on contact.', 'Moving abroad, needs a kind home.', 'From a small family litter.', 'A bit nervous, very sweet.', 'Papers included.', 'Eats like a horse.', 'Retired from the show ring.', 'Gets along with everyone.'];
   /* the finer the breed, the rarer it is on the market; breeds you have never met come by a little sooner */
@@ -218,13 +222,13 @@
   };
 
   /* selling */
-  G.canSell = c => c.away ? G.awayText(c) + ' right now.' : c.resv ? `Promised to ${c.resv.who}.` : ((G.agents && G.agents.get(c.id)) || {}).st === 'boxed' ? 'Still in the travel box.' : c.fav ? 'Marked as a keeper. Remove the heart first.' : G.age(c) < G.SALE_AGE ? `Too young. Ready to leave its mother in ${G.until(c, G.SALE_AGE)}.` : c.preg ? 'Expecting kittens. Wait until they are born.' : S.cats.some(k => k.mom === c.id && G.age(k) < 2.5) ? 'Still nursing tiny kittens.' : c.from ? `A present from ${c.from}. Presents stay with you.` : S.cats.length < 2 ? 'This is your only cat!' : !S.stats.born && !c.mom && S.cats.filter(k => !k.mom && k.sex === c.sex).length < 2 ? 'You need this one for your first kittens.' : '';
+  G.canSell = c => c.away ? G.awayText(c) + ' right now.' : c.resv ? `Promised to ${c.resv.who}.` : ((G.agents && G.agents.get(c.id)) || {}).st === 'boxed' ? G.agents.get(c.id).k === 'tub' ? 'Still in the bath.' : 'Still in the travel box.' : c.fav ? 'Marked as a keeper. Remove the heart first.' : G.age(c) < G.SALE_AGE ? `Too young. Ready to leave its mother in ${G.until(c, G.SALE_AGE)}.` : c.preg ? 'Expecting kittens. Wait until they are born.' : S.cats.some(k => k.mom === c.id && G.age(k) < 2.5) ? 'Still nursing tiny kittens.' : c.from ? `A present from ${c.from}. Presents stay with you.` : S.cats.length < 2 ? 'This is your only cat!' : !S.stats.born && !c.mom && S.cats.filter(k => !k.mom && k.sex === c.sex).length < 2 ? 'You need this one for your first kittens.' : '';
   /* from eight weeks on a kitten can be promised: a deposit now, the rest when it moves out */
   G.canRes = c => { const a = G.age(c); return a >= G.WEAN && a < G.SALE_AGE && !c.away && !c.fav && !c.resv && ((G.agents && G.agents.get(c.id)) || {}).st !== 'boxed'; };
   G.saleErr = c => G.canRes(c) ? '' : c.resv ? `Promised to ${c.resv.who}.` : G.canSell(c);
   G.DEP = .4; const reserve = (c, amt, who) => { const dep = Math.round(amt * G.DEP); c.resv = { who, amt: Math.round(amt), dep }; c.sale = null; S.offers = S.offers.filter(o => o.cat !== c.id); G.earn(dep, 'Deposits'); G.addXp(5, 'Market', c); G.log(c, `Promised to ${who}`); toast(`${who} reserves ${c.name} and leaves ${money(dep)} as a deposit. The other ${money(c.resv.amt - dep)} come at pick-up.`, 'good', c.id); G.emit('sale'); G.emit('sound', 'coin'); G.emit('reserved', c); ev('reserve'); };
   G.unReserve = c => { const r = c.resv; if (!r || !G.pay(r.dep, 'Deposits')) return false; c.resv = null; S.rep = Math.max(0, S.rep - 2); toast(`${r.who} gets the deposit back. ${c.name} stays.`, 'info', c.id); G.emit('sale'); return true; };
-  const pickUp = c => { const a = (G.agents && G.agents.get(c.id)) || {}, r = c.resv; if (c.fav || c.ill || c.away || S.cats.length < 2 || a.st === 'held' || a.st === 'boxed' || a.by || a.row) return; c.resv = null; sell(c, r.amt, r.who, 'pickup', r.dep); toast(`${r.who} picks up ${c.name} and pays the other ${money(r.amt - r.dep)}.`, 'good'); };
+  const pickUp = c => { const a = (G.agents && G.agents.get(c.id)) || {}, r = c.resv; if (c.fav || c.ill || c.away || S.cats.length < 2 || a.st === 'held' || a.st === 'boxed' || a.bth || a.by || a.row) return; c.resv = null; sell(c, r.amt, r.who, 'pickup', r.dep); toast(`${r.who} picks up ${c.name} and pays the other ${money(r.amt - r.dep)}.`, 'good'); };
   G.list = (c, price) => { const e = G.saleErr(c); if (e) { toast(e, 'bad'); return false; } c.sale = { price: Math.round(price), d: S.day }; ev('list'); toast(`${c.name} is listed for ${money(price)}. Buyers will come by.`, 'info', c.id); G.emit('sale'); return true; };
   G.unlist = c => { c.sale = null; S.offers = S.offers.filter(o => o.cat !== c.id); G.emit('sale'); };
   /* only so many people come by in one day */
@@ -383,7 +387,7 @@
     else return false; S.bag[id]--; G.emit('sound', 'gift'); return true;
   };
   G.buySup = s => { if (!G.pay(s.cost, 'Supplies')) return false; S.bag[s.id] = (S.bag[s.id] || 0) + s.qty; G.emit('sound', 'coin'); ev('supply'); return true; };
-  G.pet = (c, k = 1) => { const m = c.traits.includes('cuddly') ? 1.3 : 1; const was = c.n.love; c.n.love = Math.min(100, c.n.love + 7 * k * m); c.bond = Math.min(100, (c.bond || 0) + .5 * k); S.stats.petted += k; if (was < 100) { S.pacc = (S.pacc || 0) + k; if (S.pacc >= 4) { S.pacc = 0; G.gain('pet', 'Care', c); } } ev('pet', k); };
+  G.pet = (c, k = 1) => { const m = c.traits.includes('cuddly') ? 1.3 : 1; const was = c.n.love; c.n.love = Math.min(100, c.n.love + 7 * k * m); c.bond = Math.min(100, (c.bond || 0) + .5 * k); S.stats.petted += k; if (was < 100) { S.pacc = (S.pacc || 0) + k; if (S.pacc >= 4) { S.pacc = 0; G.gain('pet', 'Care', c); } } /* the moment the heart is full */ if (was < 99.5 && c.n.love >= 99.5) { c.n.love = 100; if (S.day - (c.lf ?? -9) > .3) { c.lf = +S.day.toFixed(2); c.happy = Math.min(100, c.happy + 4); G.emit('lovefull', c); } } ev('pet', k); };
   G.brush = (c, k = 1) => { const w0 = c.n.clean; c.n.clean = Math.min(100, c.n.clean + 8 * k); S.bacc = (S.bacc || 0) + c.n.clean - w0; if (S.bacc >= 16) { S.bacc = 0; G.gain('brush', 'Care', c); } c.n.love = Math.min(100, c.n.love + 2 * k); S.stats.brushed += k; ev('brush', k); };
   G.trainOk = c => G.age(c) < 3 ? 'Too tiny to train' : c.n.energy < 18 ? 'Too tired. Let it nap first.' : c.train >= 100 ? 'Knows every trick' : c.ill ? 'Not feeling well' : '';
   G.trainDone = (c, hits) => { const g = hits * (3.2 + (S.rooms.play ? G.roomV('play') / 25 : 0)) * (c.traits.includes('curious') ? 1.2 : 1); c.train = Math.min(100, c.train + g); c.n.energy = Math.max(0, c.n.energy - 16); c.n.fun = Math.min(100, c.n.fun + hits * 5); c.n.love = Math.min(100, c.n.love + 4); S.stats.trained++; G.addXp(hits * 2, 'Shows', c); ev('train'); return g; };
@@ -451,6 +455,7 @@
     l => ({ t: `Sell a cat with 4 stars or more`, e: 'sell4', n: 1, r: 70 + l * 28 }), l => ({ t: 'Place 2 pieces of furniture', e: 'item', n: 2, r: 50 + l * 14 }), l => ({ t: 'Take a cat to the vet yourself', e: 'vettrip', n: 1, r: 60 + l * 18 }), l => ({ t: 'Break up a quarrel', e: 'peace', n: 1, r: 40 + l * 12 }), l => ({ t: 'Let mother fill the kitten pen (3 kittens)', e: 'penned', n: 3, r: 50 + l * 16 }), l => ({ t: 'Take a cat to Splash Paws', e: 'physio', n: 1, r: 60 + l * 18 }), l => ({ t: `Catch ${2 + Math.floor(l / 8)} mice`, e: 'mouse', n: 2 + Math.floor(l / 8), r: 60 + l * 18, y: 1 }), l => ({ t: 'Promise a kitten before it moves out', e: 'reserve', n: 1, r: 50 + l * 16 }),
     l => ({ t: 'Play 3 side games', e: 'game', n: 3, r: 45 + l * 14, p: 1 }), l => ({ t: 'Collect 6 stars in side games', e: 'gstar', n: 6, r: 55 + l * 17, p: 1 }), l => ({ t: 'Finish an errand for a neighbour', e: 'errand', n: 1, r: 60 + l * 18, p: 1 }),
     l => ({ t: `Mop ${1 + Math.floor(l / 8)} dirty room${l > 7 ? 's' : ''} clean`, e: 'mop', n: 1 + Math.floor(l / 8), r: 40 + l * 12, m: 2 }), l => ({ t: 'Reward cats at the scratching post 3 times', e: 'praise', n: 3, r: 45 + l * 13, m: 3 }), l => ({ t: 'Mend something scratched', e: 'mend', n: 1, r: 45 + l * 13, m: 4 }),
+    l => ({ t: 'Brush a coat until it is silky', e: 'silky', n: 1, r: 40 + l * 12, m: 2 }), l => ({ t: 'Give a cat a bath', e: 'bath', n: 1, r: 55 + l * 15, m: 3 }),
   ];
   G.fillGoals = () => { let k = 0; while (S.goals.length < 3 && k++ < 60) { const g = pick(GOALS)(S.lvl); if (g.e === 'show3' && S.lvl < 2 || g.m > S.lvl || g.e === 'mend' && !S.items.some(i => i.wr > 10) || g.y && !S.rooms.yard || g.p && !(G.isPlay && G.isPlay())) continue; if (!S.goals.some(x => x.e === g.e)) S.goals.push({ ...g, c: 0, id: S.nid++ }); } };
   G.claim = g => { if (g.c < g.n) return; S.goals = S.goals.filter(x => x !== g); G.earn(g.r, 'Goals'); G.addXp(G.goalXp(), 'Goals'); G.fillGoals(); G.emit('sound', 'gift'); G.emit('goals'); };
@@ -461,7 +466,7 @@
     ['orders', 5, 'People pleaser'], ['orders', 30, 'Matchmaker'], ['healed', 5, 'Kind hands'], ['trained', 20, 'Circus school'], ['gifts', 15, 'Gift collector'], ['items', 20, 'Interior designer'], ['items', 60, 'Furniture hoarder'], ['vets', 1, 'First aid'], ['vets', 12, 'Honorary vet'], ['penned', 10, 'Day care'],
     ['trips', 3, 'Weekend traveller'], ['trips', 25, 'Paws on the road'], ['trips', 100, 'World wanderers'], ['wishes', 10, 'Good listener'], ['wishes', 60, 'Wish granter'], ['wishes', 200, 'Reads minds'], ['post', 15, 'A drawer of postcards'], ['post', 45, 'The whole wall'],
     ['moms', 10, 'Snapshot'], ['moms', 30, 'The full album'], ['frmax', 5, 'Good company'], ['frmax', 10, 'Forever friend'], ['mstar', 10, 'Breed expert'], ['mstar', 60, 'Walking encyclopedia'], ['lane', 4, 'Half a lane'], ['lane', 8, 'Bero Lane shines'], ['physio', 1, 'First splash'], ['physio', 15, 'Personal trainer'], ['mice', 1, 'Tiny guest'], ['mice', 30, 'Under the glass'], ['mkinds', 7, 'All seven mice'], ['found', 1, 'Found you'], ['found', 12, 'Best nose in the lane'], ['closed', 10, 'Mind the gate'],
-    ['floors', 5, 'Squeaky clean'], ['floors', 60, 'You can eat off this floor'], ['wiped', 10, 'Towel service'], ['praised', 10, 'Claw teacher'], ['clawed', 5, 'The sofa is safe'], ['mended', 8, 'Needle and thread'], ['felt', 5, 'Joan’s best supplier'],
+    ['floors', 5, 'Squeaky clean'], ['floors', 60, 'You can eat off this floor'], ['wiped', 10, 'Towel service'], ['silky', 10, 'Silk and shine'], ['lumps', 20, 'Knot by knot'], ['baths', 5, 'Bubbles everywhere'], ['baths', 40, 'Bath attendant'], ['kitbath', 5, 'Water babies'], ['brave', 3, 'No longer afraid'], ['towel', 10, 'Towel thrower'], ['praised', 10, 'Claw teacher'], ['clawed', 5, 'The sofa is safe'], ['mended', 8, 'Needle and thread'], ['felt', 5, 'Joan’s best supplier'],
   ].map(([k, n, t], i) => ({ id: k + n, k, n, t, r: Math.round(30 + 22 * Math.pow(i % 7 + 1, 1.2) + Math.pow(n, .55) * 4) }));
   const HAVE = { buy: () => ['f', 'm'].every(x => S.cats.some(c => c.sex === x && G.age(c) >= G.BREED_AGE - 3)), pair: () => S.stats.born > 0 || S.cats.some(c => c.preg || c.court), item: t => S.items.some(i => i.id === t.v), vettrip: () => S.stats.vets > 0, physio: () => S.stats.physio > 0, birth: () => S.stats.born > 0, upgrade: () => S.rooms.living.lvl > 1, order: () => S.stats.orders > 0, show: () => S.stats.shows > 0, carry: () => S.stats.carried > 0, room: () => !!S.rooms.yard, mouse: () => S.stats.mice > 0, store: () => S.stats.stored > 0 };
   function tutNext(t) { S.tut++; S.tc = 0; G.earn(t.r, 'Goals'); G.addXp(16, 'Goals'); G.emit('tut', t); const n = G.TUT[S.tut]; if (n && HAVE[n.e] && HAVE[n.e](n)) tutNext(n); }
@@ -531,10 +536,10 @@
       } else if (c.pen && pens.has(c.pen)) { n.food = Math.min(100, n.food + 90 * dt); n.energy = Math.max(20, n.energy - 40 * dt); n.fun = Math.max(35, n.fun - 30 * dt); n.clean = Math.max(42, n.clean - 14 * dt); c.bl = 0; }
       else {
         n.food = Math.max(0, n.food - 78 * m('food') * dt * (c.preg || c.milk > S.day ? 1.25 : 1)); n.fun = Math.max(0, n.fun - 44 * m('fun') * funK * dt); n.energy = Math.max(0, n.energy - 50 * dt);
-        n.clean = Math.max(0, n.clean - (G.look(c).long ? 34 : 24) * mop * dt - (stink > 8 ? 10 * dt : 0) + spa * 6 * dt); c.bl = Math.min(130, (c.bl ?? rnd(60)) + 72 * dt);
+        n.clean = Math.max(0, n.clean - (G.look(c).long ? 34 : 24) * mop * (G.fur.fresh(c) ? .5 : 1) * dt - (stink > 8 ? 10 * dt : 0) + spa * 6 * dt); c.bl = Math.min(130, (c.bl ?? rnd(60)) + 72 * dt);
       }
       n.love = Math.max(0, n.love - 24 * m('love') * dt);
-      const ill = c.ill ? 18 : 0, mood = n.food * .26 + n.energy * .16 + n.fun * .22 + n.clean * .14 + n.love * .22, tgt = clamp(mood * .86 + com * .2 + 4 - stink - over * 5 - ill, 0, 100);
+      const ill = c.ill ? 18 : 0, mood = n.food * .26 + n.energy * .16 + n.fun * .22 + n.clean * .14 + n.love * .22, tgt = clamp(mood * .86 + com * .2 + 4 - stink - over * 5 - ill - G.fur.itch(c), 0, 100);
       c.happy += (tgt - c.happy) * Math.min(1, dt * 11);
       /* weight drifts toward what the diet and activity call for */
       const F = G.FOODS[c.fd] || G.FOODS[S.food]; c.act = c.act ?? .3; c.act = clamp(c.act - dt * (.35 + c.act * 1.4), 0, 1); c.tone = Math.max(0, (c.tone || 0) - dt * .1);
@@ -544,8 +549,8 @@
       else { const d = (wt - c.w) * Math.min(1, dt * (a < 10 ? .25 : wt < c.w && c.w > 1.14 ? .07 + c.tone * .2 : .26) * (wt > c.w ? c.w < .95 && F.up || 1 : c.w > 1.05 && F.down || 1)); if (d > 0 && a < G.BREED_AGE) { c.wp = Math.min(.15, (c.wp || 0) + d); const g = c.wp * Math.min(1, eats * 1.3); c.w += g; c.wp -= g; } else c.w += d; }
       /* growing up well is worth something: walking, eating alone, big enough to move out, grown */
       if (a < 40) { const m = a < 1.5 ? 0 : a < G.WEAN ? 1 : a < G.SALE_AGE ? 2 : a < G.BREED_AGE ? 3 : 4; if (c.ms === undefined) c.ms = m; else if (m > c.ms) { c.ms++; if (c.mom) { G.addXp(G.xk(G.XP.grow[c.ms - 1] * (G.sizeOf(c) > .93 ? 1 : .5)), 'Kittens', c); G.emit('grew', { c, i: c.ms }); } } }
-      c.f0 = n.food; if (a < G.BREED_AGE) { const q = Math.floor(S.day * 4); if (c.wq !== q) { c.wq = q; c.wl = [...(c.wl || []), Math.round(G.kg(c) * 1000)].slice(-13); } } else if (c.wl) { delete c.wl; delete c.wq; delete c.wp; delete c.ga; } if (a > 6) { if (c.w > 1.17 && !(c.off > 0)) { c.off = 1; toast(`${c.name} is getting chubby. Light food in an own bowl would help.`, 'info', c.id); } else if (c.w < .86 && !(c.off < 0)) { c.off = -1; if (a >= G.BREED_AGE) toast(`${c.name} is getting thin. Rich food in an own bowl would help.`, 'info', c.id); } else if (c.off && c.w > .93 && c.w < 1.11) { delete c.off; if (a >= G.BREED_AGE) G.emit('ideal', c); } } c.tr = Math.max(0, (c.tr || 0) - dt * .13);
-      let hpT = 62 + n.food * .15 + n.clean * .1 + c.happy * .15 + (F.old && G.stage(c) === 'senior' ? 14 : F.health) + water * 8 + spa * 2 - Math.max(0, c.w - 1.25) * 60 - Math.max(0, .82 - c.w) * 80; if (c.ill) hpT -= 25 + G.ILLS[c.ill.id].hp;
+      c.f0 = n.food; if (a < G.BREED_AGE) { const q = Math.floor(S.day * 4); if (c.wq !== q) { c.wq = q; c.wl = [...(c.wl || []), Math.round(G.kg(c) * 1000)].slice(-13); } } else if (c.wl) { delete c.wl; delete c.wq; delete c.wp; delete c.ga; } if (a > 6) { if (c.w > 1.17 && !(c.off > 0)) { c.off = 1; weighed(c); } else if (c.w < .86 && !(c.off < 0)) { c.off = -1; if (a >= G.BREED_AGE) weighed(c); } else if (c.off && c.w > .93 && c.w < 1.11) { delete c.off; if (a >= G.BREED_AGE) G.emit('ideal', c); } } c.tr = Math.max(0, (c.tr || 0) - dt * .13);
+      let hpT = 62 + n.food * .15 + n.clean * .1 + c.happy * .15 + (F.old && G.stage(c) === 'senior' ? 14 : F.health) + water * 8 + spa * 2 - Math.max(0, c.w - 1.25) * 60 - Math.max(0, .82 - c.w) * 80; hpT -= G.fur.sore(c); if (c.ill) hpT -= 25 + G.ILLS[c.ill.id].hp;
       c.shine = clamp((c.shine || 0) + dt * (F.shine && c.fed > 45 ? .5 : -.35), 0, 1);
       c.hp = clamp(c.hp + (clamp(hpT, 15, 100) - c.hp) * Math.min(1, dt * 1.1), 5, 100);
       if (c.ill && G.ILLS[c.ill.id] && c.ill.id !== 'joints' && S.day - c.ill.d > (c.ill.id === 'tick' ? 2.5 : 3.5) && G.rnd() < dt * .8) { c.ill = null; c.well = S.day; toast(`${c.name} recovered without help, slowly.`, 'info', c.id); }
@@ -557,7 +562,7 @@
     }
     for (const o of S.offers.slice()) if (o.till < S.day) G.decline(o);
     if (S.rooms.cafe && S.items.some(i => i.id === 'counter')) { const top = S.cats.map(G.charm).sort((a, b) => b - a).slice(0, G.roomV('cafe')).reduce((a, b) => a + b, 0); S.tips = Math.min(S.tips + top * 2.5 * (1 + S.rooms.cafe.lvl * .1) * (S.lf && S.lf.tips || 1) * dt, top * 6); }
-    if (Math.floor(S.day) !== d0) newDay();
+    scales(); if (Math.floor(S.day) !== d0) newDay();
   };
 
   /* ---------- save / load ---------- */
@@ -577,7 +582,7 @@
       const at = { cafe: ['counter', -2.7, -3.05], spa: ['tub', -2.7, -2.92], garden: ['moonpond', 2.55, -2.8], play: ['playpit', 2.7, -2.95], nursery: ['crib', -2.95, -3.25] }; for (const k in at) if (o.rooms[k]) { const [id, x, z] = at[k], R = G.R[k]; o.items.push({ id, uid: o.uid++, x: (R.col - 1) * G.ROOM + x, z: (R.row - 1) * G.ROOM + z, r: 0, st: 0 }); }
       o.t6 = 1; if (o.started) o.news = 2;
     } if (!o.t7) { o.t7 = 1; if (o.started) o.news = o.news === 2 ? 4 : 3; } if (!o.t8) UPG8(o);
-    if (!o.t9) { const w = Math.round(41 * Math.pow(o.lvl, 1.55) * (1 + Math.pow(Math.max(0, o.lvl - 5) / 7, 1.25))); o.xp = Math.floor(clamp((o.xp || 0) / w, 0, .97) * G.xpNeed(o.lvl)); o.t9 = 1; o.gl0 = o.lvl; if (o.started) { if (o.news) o.nw5 = 5; else o.news = 5; } } if (!o.t10) { o.t10 = 1; if (o.started) { if (o.nw5) o.nw5 = 7; else if (o.news === 5) o.news = 7; else if (o.news) o.nw5 = 6; else o.news = 6; } } if (!o.t11) { o.t11 = 1; if (o.started) { if (o.news) o.nw8 = 8; else o.news = 8; } } if (!o.t12) { o.t12 = 1; o.tp9 = {}; if (o.started) { if (o.news) o.nw9 = 9; else o.news = 9; } } /* levels go faster now: same level, same share of the bar */
+    if (!o.t9) { const w = Math.round(41 * Math.pow(o.lvl, 1.55) * (1 + Math.pow(Math.max(0, o.lvl - 5) / 7, 1.25))); o.xp = Math.floor(clamp((o.xp || 0) / w, 0, .97) * G.xpNeed(o.lvl)); o.t9 = 1; o.gl0 = o.lvl; if (o.started) { if (o.news) o.nw5 = 5; else o.news = 5; } } if (!o.t10) { o.t10 = 1; if (o.started) { if (o.nw5) o.nw5 = 7; else if (o.news === 5) o.news = 7; else if (o.news) o.nw5 = 6; else o.news = 6; } } if (!o.t11) { o.t11 = 1; if (o.started) { if (o.news) o.nw8 = 8; else o.news = 8; } } if (!o.t12) { o.t12 = 1; o.tp9 = {}; if (o.started) { if (o.news) o.nw9 = 9; else o.news = 9; } } if (!o.t13) { o.t13 = 1; if (o.started) { if (o.news) o.nw10 = 10; else o.news = 10; } } /* levels go faster now: same level, same share of the bar */
     S.store = S.store || []; S.mice = S.mice || {};
     S.an = S.an && S.an.days ? S.an : fresh(); if (!S.an.lv) S.an.lv = {}; S.set.pace = G.DAYS[S.set.pace] ? S.set.pace : 'normal'; G.DAY = G.DAYS[S.set.pace]; S.rel = S.rel || {}; S.doors = S.doors || {}; S.ped = S.ped || {}; S.births = S.births || []; G.tidy(); G.setNextId(o.nx || 1e5); for (const c of S.cats) if (c.court && !c.court.dad && !S.cats.some(m => m.court && m.court.with === c.id)) c.court = null; for (const b of G.BREEDS) { S.mk.idx[b.id] = S.mk.idx[b.id] || 1; S.mk.hist[b.id] = S.mk.hist[b.id] || [1]; } if (!S.coat && G.coatSee) G.coats.hush(() => S.cats.forEach(G.coatSee)); return S; };
 }

@@ -13,7 +13,7 @@
   const doing = () => W.play.scene || W.play.trip() ? 'vet' : W.jobbing && W.jobbing() ? 'care' : G.rt.held ? 'carry' : W.build ? 'build' : W.petT > 0 ? 'pet' : (W.tool === 'laser' || W.tool === 'feather') && G.rt.toy && G.rt.toy.on ? 'toy' : UI.p ? 'panel' : 'watch';
   let petHold = 0, petting = false; // while a cat is being stroked the card on a phone ducks out of the way
   G.frame = dt => { // one step of everything; also used by tests
-    if (live && !UI.busy && UI.speed) { let d = dt * UI.speed; W.simSpeed = UI.speed; while (d > 1e-6) { const h = Math.min(d, .1); G.simTick(h / G.DAY); G.stepAgents(h); d -= h; } } else W.simSpeed = 1; if (live && !document.hidden && (UI.speed || W.play.scene) && (!UI.busy || W.play.scene)) G.track(doing(), dt);
+    if (live && !UI.busy && UI.speed) { const sp = UI.speed > 1 && (W.tub.on() || W.comb.on() && W.comb.M.press) ? 1 : UI.speed; let d = dt * sp; W.simSpeed = sp; /* hands on a cat: normal time */ while (d > 1e-6) { const h = Math.min(d, .1); G.simTick(h / G.DAY); G.stepAgents(h); d -= h; } } else W.simSpeed = 1; if (live && !document.hidden && (UI.speed || W.play.scene) && (!UI.busy || W.play.scene)) G.track(doing(), dt);
     W.update(dt); { petHold = W.petT > 0 ? 1.1 : Math.max(0, petHold - dt); const on = petHold > 0 && UI.p === 'cat'; if (on !== petting) { petting = on; document.body.classList.toggle('petting', on); } } UI.trainTick(dt); if (live && !UI.busy && !W.play.scene) G.life.tick(dt, W.focus); if (UI.lifeStep) UI.lifeStep(dt); G.audio.tick(); UI.hint(); uiT += dt; if (live && (uiT > .5 || UI.dirty)) { uiT = 0; UI.dirty = false; UI.hud(); if (!UI.busy) UI.render(); }
     saveT += dt; if (saveT > 12) { saveT = 0; G.save(); }
   };

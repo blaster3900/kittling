@@ -10,7 +10,8 @@
   /* ---------- the bar at the bottom while mopping or mending ---------- */
   let el = null, key = '', done = null; const ringP = v => Math.round(clamp(v) * 100);
   const make = () => { el = $('mopui'); if (el) return el; el = document.createElement('div'); el.id = 'mopui'; el.hidden = true; document.body.append(el); return el; };
-  const set = (k, h) => { if (k !== key) { key = k; el.innerHTML = h; } };
+  /* the round turn button and the hints stand on top of the bar, however many lines it has; it only grows while the same tool is in use */
+  let mh = 0, mk = ''; const set = (k, h) => { if (k !== key) { key = k; el.innerHTML = h; const t = k.slice(0, 2), n = el.offsetHeight; if (t[0] !== mk) { mk = t[0]; mh = 0; } if (n > mh) { mh = n; document.body.style.setProperty('--mh', n + 'px'); } } };
   const ring = `<span class="rg9"><b></b></span>`, wool = () => { const w = D.of().wool || 0; return `<span class="wl9" title="Fur basket">${ic('fur9')}<i><u style="width:${clamp(100 * w / D.WOOL, 0, 100).toFixed(0)}%"></u></i></span>`; };
   const upRing = v => { const r = el.querySelector('.rg9'); if (!r) return; const p = ringP(v); if (r.dataset.p !== '' + p) { r.dataset.p = p; r.style.setProperty('--p', p * 3.6 + 'deg'); r.firstChild.textContent = p; } };
   function mopBar() {
@@ -21,6 +22,7 @@
   const HOW = { c: ['Sew it up: rub over the torn spots', 'Needle and thread'], w: ['Sand it smooth: rub over the grooves', 'Sanding block'], p: ['Paste it over: rub up and down', 'Fresh wallpaper'] };
   function mendBar() { const m = W.mend.M, o = m.o, n = o.wall ? `Wall, ${low(roomN(o.wall.split('|')[0]))}` : G.I[o.id].n, tap = m.phase === 'tap', L = m.b ? m.b.R.filter(r => !r.ok).length : 0; set(['f', n, tap ? m.taps : L, m.end > 0].join('|'), `${m.end ? `<span class="rg9 ok">${ic('check')}</span>` : ring}<span class="gr"><b>${n}</b><small>${m.end ? 'As good as new' : tap ? `Knock it back into place: ${3 - m.taps} to go` : L > 1 && L < 4 ? `Only ${L} left` : L === 1 ? 'One last spot' : HOW[m.k][0]}</small></span><button class="b g sm" data-a="mendend">${m.end ? 'Done' : 'Stop'}</button>`); if (!m.end) upRing(tap ? m.taps / 3 * .4 : 1 - W.mend.left()); }
   const show = on => { make(); el.hidden = !on; body.toggle('mopping', !!on); if (!on) { key = ''; done = null; } };
+  UI.bar9 = { show, set, up: upRing, ring, wool, on: () => !!el && !el.hidden };
   G.on('mopon', () => { UI.pop(); if (UI.p) UI.close(); UI.fan = UI.clk = UI.goal = 0; done = null; key = ''; UI.coach(); show(1); mopBar(); }); G.on('mopoff', () => { show(0); UI.hud(); });
   G.on('mendon', () => { UI.coach(); UI.pop(); if (UI.p) UI.close(); key = ''; show(1); mendBar(); }); G.on('mendoff', () => { show(0); UI.hud(); });
   A.mopend = () => W.setTool('hand'); A.mendend = () => W.setTool('hand');
@@ -57,8 +59,9 @@
   /* a brown bubble over cats that carry the garden in */
   G.on('mudin', ({ c, a }) => { if (!a.cue && a.mud > .2 && !W.mop.on()) a.cue = 'mud'; });
 
-  /* other tips wait until the mop is back in its bucket */
-  { const o = UI.coach; let w = null; UI.coach = q => { if (q && el && !el.hidden && !q.job) { w = q; return; } if (!q) w = null; o(q); }; const go = () => { if (w && !UI.hasCoach()) { const q = w; w = null; setTimeout(() => o(q), 500); } }; G.on('mopoff', go); G.on('mendoff', go); }
+  /* other tips wait until the mop is back in its bucket or the open tool bar is closed; a card that has just come up takes no taps, the finger meant something else */
+  { const o = UI.coach; let w = null, at = 0, key = null; UI.coach = q => { if (q && !q.job && (el && !el.hidden || UI.fan)) { w = q; return; } if (!q) w = null; if (q && q.k !== key && !UI.hasCoach()) at = performance.now(); key = q ? q.k : null; o(q); }; const h = UI.hud; UI.hud = () => { h(); if (w && !UI.fan && (!el || el.hidden)) go(); };
+    addEventListener('click', e => { if (performance.now() - at < 480 && e.isTrusted && e.target.closest && e.target.closest('#coach')) { e.stopPropagation(); e.preventDefault(); } }, true); const go = () => { if (w && !UI.hasCoach()) { const q = w; w = null; setTimeout(() => { if (!UI.hasCoach()) UI.coach(q); }, 500); } }; G.on('mopoff', go); G.on('mendoff', go); G.on('comboff', go); G.on('bathoff', go); }
 
   /* ---------- lessons ---------- */
   G.on('praised', ({ c, a, q, d, n }) => { UI.pf(a.x, 1.35, a.z, `${ic('claw9', 's')} ${q > 1 ? 'Perfect moment!' : 'Good cat!'} <b>+${Math.round(d)}</b>`, 'ok'); if (n && !S().tp9.watch) { S().tp9.watch = 1; setTimeout(() => toast('Cats that watch learn a little too.', 'info'), 2700); } if (UI.coachKey() === 'praise9') UI.coach(); });
@@ -73,9 +76,11 @@
   A.goclaw = id => { const a = G.agents.get(+id); if (a) W.goto(a.x, a.z, small() ? 7 : 6); };
   G.on('broke', i => { const n = low(G.I[i.id].n); if (!tip('broke', { i: 'hammer', life: 16, t: `Crack! The ${n} is broken. Tap it to knock it together and mend it.`, b: [['Show me', `gofix:${i.uid}`, 't']] })) toast(`The ${n} broke.`, 'bad'); });
   A.gofix = u => { const i = find(u); if (!i) return; UI.close(); const q = i.wall ? C.wallAt(i) : i; if (W.tool !== 'hand') W.setTool('hand'); W.goto(q.x, q.z, small() ? 7 : 6); setTimeout(() => S().items.includes(i) && UI.pop(i), 650); };
-  let tt = 0, bub = 0; const step = dt => {
-    const s = S(); if (!s || !s.started) return; if (!s.tp9) s.tp9 = {}; if (el && !el.hidden) { if (W.mop.on()) mopBar(); else if (W.mend.on()) mendBar(); else show(0); }
-    for (const a of G.agents.values()) if (a.cue === 'mud' && (!(a.mud > .09) || H.out(a.x, a.z))) a.cue = null; if ((tt += dt) < 1.5) return; tt = 0; if (W.mop.on() || W.mend.on()) return;
+  /* news and visitors wait until both hands are free again */
+  let tq = 0; UI.hands = () => { const b = W.tub.M, m = W.comb.M; return b.on && (b.ph !== 'done' || b.t < 3) || W.comb.on() && m.idle < 2.5 || W.mop.on() && !!W.mop.M.press; };
+  let tt = 0, bub = 0; const step = dt => { if (UI.q.length && !UI.busy && !UI.hands()) { if ((tq += dt) > .8) { tq = 0; UI.q.shift()(); } } else tq = 0;
+    const s = S(); if (!s || !s.started) return; if (!s.tp9) s.tp9 = {}; if (el && !el.hidden) { if (W.mop.on()) mopBar(); else if (W.mend.on()) mendBar(); else if (!(UI.own9 && UI.own9())) show(0); }
+    for (const a of G.agents.values()) if (a.cue === 'mud' && (!(a.mud > .09) || H.out(a.x, a.z))) a.cue = null; if ((tt += dt) < 1.5) return; tt = 0; if (W.mop.on() || W.mend.on() || W.tool !== 'hand') return;
     if (!s.tp9.mud || !s.tp9.fur) { const t = D.tally(); for (const id in t) { if (!s.tp9.mud && t[id].p > 2.2 && tip('mud', { i: 'mop', t: 'Muddy paw prints from the garden! Take the mop and wipe them away.', b: [['Take the mop', 'mopup:' + id, 't']] })) return; if (!s.tp9.fur && s.lvl > 1 && t[id].f > 3.2 && tip('fur', { i: 'fur9', t: 'Cats lose fur, and the more of them share a room, the faster it piles up. The mop gathers it.', b: [['Take the mop', 'mopup:' + id, 't']] })) return; } }
     if (!s.tp9.wipe && (s.stats.floors || 0) > 1) { for (const [id, a] of G.agents) if (a.cue === 'mud' && a.mud > .3) { const c = G.cat(id); if (c && tip('wipe', { i: 'paw', life: 10, t: `Tap the brown bubble to wipe ${c.name}’s paws at the door. A door mat helps too.` })) return; } }
     if (!s.tp9.brush && s.lvl > 2 && (s.stats.floors || 0) > 2) { const f = {}; for (const q of D.of().f) if (q[5]) f[q[5]] = (f[q[5]] || 0) + 1; const u = Object.keys(f).find(u => f[u] > 3), i = u && s.items.find(i => i.uid === +u); if (i && tip('brush', { i: 'fur9', t: `The ${low(G.I[i.id].n)} is full of fur. Take the mop, then drag over the ${low(G.I[i.id].n)}: the lint roller picks it up.`, b: [['Show me', 'mopup:' + ((H.roomAt(i.x, i.z) || {}).id || 'living'), 't']] })) return; }
