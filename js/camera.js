@@ -66,6 +66,7 @@
 
   /* ---------- walls: full height behind the rooms, a low edge wherever you look in ---------- */
   V.walls = (walls, dt) => {
+    V.wl = walls;
     const c = W.cam, P = W.C.position, fx = -Math.sin(c.az), fz = -Math.cos(c.az), st = calm.matches ? 1 : dt * 6.5;
     for (const w of walls) {
       let v = (P.x - w.x) * w.nx + (P.z - w.z) * w.nz > .3; if (v && (c.x - w.x) * w.nx + (c.z - w.z) * w.nz < -.3 && fx * w.nx + fz * w.nz < -.5) v = false; /* looking at something behind it */

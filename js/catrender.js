@@ -6,7 +6,7 @@
   const NOI = (() => { const n = 32, d = new Uint8Array(n * n * n); let h = 9781; for (let i = 0; i < d.length; i++) { h = Math.imul(h ^ (h >>> 15), 2246822519) + 0x9e3779b9 | 0; h ^= h >>> 13; d[i] = (h >>> 8) & 255; } const t = new T.Data3DTexture(d, n, n, n); t.format = T.RedFormat; t.type = T.UnsignedByteType; t.minFilter = t.magFilter = T.LinearFilter; t.wrapS = t.wrapT = t.wrapR = T.RepeatWrapping; t.unpackAlignment = 1; t.needsUpdate = true; return t; })();
 
   const COAT = /* glsl */`
-  uniform vec3 cBase,cDark,cBelly,cRed,cRedD,cRedB,cPoint,cSkin; uniform vec4 cP; /* pattern, contrast, tort, stripe */ uniform vec4 cW; /* white, point, smoke, gloves */ uniform vec3 cSeed; uniform float cFx,cBald,cScr,uTime,uLid,uKit; uniform vec4 cM[9]; /* marks: 0 on,swirl,ring,break 1 size,rosette,shift,ghost 2 face 3 patches 4 body 5 socks 6 tail,tail,patch size,balance 7 split,chimera,tips,salmiak 8 roan,charcoal,fever */
+  uniform vec3 cBase,cDark,cBelly,cRed,cRedD,cRedB,cPoint,cSkin; uniform vec4 cP; /* pattern, contrast, tort, stripe */ uniform vec4 cW; /* white, point, smoke, gloves */ uniform vec3 cSeed; uniform float cFx,cBald,cScr,uTime,uLid,uKit,uMud; uniform vec4 cM[9]; /* marks: 0 on,swirl,ring,break 1 size,rosette,shift,ghost 2 face 3 patches 4 body 5 socks 6 tail,tail,patch size,balance 7 split,chimera,tips,salmiak 8 roan,charcoal,fever */
   varying vec3 vR; varying vec4 vA; varying vec4 vB;
   float h13(vec3 p){p=fract(p*.1031);p+=dot(p,p.zyx+31.32);return fract((p.x+p.y)*p.z);}
   float h12(vec2 p){vec3 q=fract(vec3(p.xyx)*.1031);q+=dot(q,q.yzx+33.33);return fract((q.x+q.y)*q.z);}
@@ -89,6 +89,7 @@
     if(ear>.01){vec3 pk=cW.y>1.5||cBase.r<.03?mix(cSkin,cBase,.45):cSkin;col=mix(col,pk,ear*(cBald>.5?.5:.82)*(sh>.05?.0+.35*(1.-sh):1.));}
     if(head>.5&&isEar<.5){float rim=smoothstep(.055,.0,vB.w)*.92*(cFx>.5?.6:1.);if(vB.x<1.)rim*=1.-.8*uLid;col=mix(col,min(cDark*.35,vec3(.10,.07,.065)),rim);}
     if(tail<=0.&&head<.5&&vB.w>.01){float u=vB.x*1.5;float g=1.-smoothstep(.02,.11,abs(fract(u+.5)-.5));g*=step(abs(vB.x),.95)*smoothstep(.2,.7,vB.w);col*=1.-.55*g;}
+    col=mix(col,vec3(.120,.062,.030)*(.7+.6*n2),min(.92,uMud*1.3)*smoothstep(mix(.90,.74,uMud),mix(1.,.90,uMud),limb+(n2-.5)*.16)*(1.-head)); /* wet garden on the paws */
     return col;
   }
   vec3 fxGlow(float sh){vec3 s=vA.z>.5?vR*.14+vec3(0.,.3,.5):vA.y>0.?vec3(vR.xy,vR.z*.5-.8):vR;vec3 e=vec3(0.);
@@ -105,7 +106,7 @@
   const FURLEN = .064;
 
   function coatUniforms(L) {
-    const u = { cBase: { value: lin(L.base) }, cDark: { value: lin(L.dark) }, cBelly: { value: lin(L.belly) }, cRed: { value: lin(L.red) }, cRedD: { value: lin(L.redDark) }, cRedB: { value: lin(L.redBelly) }, cPoint: { value: lin(L.pointBase) }, cSkin: { value: lin(L.bald ? (L.white > .3 || L.red_ ? '#e8b7a4' : '#b98f84') : '#e3a39a') }, cP: { value: new T.Vector4(L.pattern, L.con, L.tort, L.stripe) }, cW: { value: new T.Vector4(L.white, L.point, L.smoke, L.gloves) }, cSeed: { value: V3(...L.seed) }, cFx: { value: FXI[L.fx] || 0 }, cBald: { value: L.bald ? 1 : 0 }, cScr: { value: L.scruff }, uTime: SH.time, uKit: { value: 0 }, cM: { value: Array.from({ length: 9 }, (_, i) => L.m ? new T.Vector4(...L.m.slice(i * 4, i * 4 + 4)) : new T.Vector4(0, 0, 0, 0)) }, uNoi: { value: NOI }, uLen: { value: 0 }, uCurl: { value: L.curly ? 1 : 0 }, uDens: { value: 215 }, uFar: { value: 0 }, uPuff: { value: 0 }, uWind: { value: V3(0, 0, 0) }, uLid: { value: 0 }, uGp: { value: new T.Vector4(0, 1, 0, 9) } };
+    const u = { cBase: { value: lin(L.base) }, cDark: { value: lin(L.dark) }, cBelly: { value: lin(L.belly) }, cRed: { value: lin(L.red) }, cRedD: { value: lin(L.redDark) }, cRedB: { value: lin(L.redBelly) }, cPoint: { value: lin(L.pointBase) }, cSkin: { value: lin(L.bald ? (L.white > .3 || L.red_ ? '#e8b7a4' : '#b98f84') : '#e3a39a') }, cP: { value: new T.Vector4(L.pattern, L.con, L.tort, L.stripe) }, cW: { value: new T.Vector4(L.white, L.point, L.smoke, L.gloves) }, cSeed: { value: V3(...L.seed) }, cFx: { value: FXI[L.fx] || 0 }, cBald: { value: L.bald ? 1 : 0 }, cScr: { value: L.scruff }, uTime: SH.time, uKit: { value: 0 }, uMud: { value: 0 }, cM: { value: Array.from({ length: 9 }, (_, i) => L.m ? new T.Vector4(...L.m.slice(i * 4, i * 4 + 4)) : new T.Vector4(0, 0, 0, 0)) }, uNoi: { value: NOI }, uLen: { value: 0 }, uCurl: { value: L.curly ? 1 : 0 }, uDens: { value: 215 }, uFar: { value: 0 }, uPuff: { value: 0 }, uWind: { value: V3(0, 0, 0) }, uLid: { value: 0 }, uGp: { value: new T.Vector4(0, 1, 0, 9) } };
     return u;
   }
   function coatMaterial(L, fur) {
