@@ -50,7 +50,7 @@
     c.odd = R() < (breed === 'kmn' ? .55 : c.g.W.includes('W') ? .3 : c.g.S[0] === 'S' && c.g.S[1] === 'S' ? .12 : .004);
     c.traits = [pick(b.tags)]; let t; do t = pick(Object.keys(G.TRAITS)); while (t === c.traits[0]); c.traits.push(t);
     c.born = G.bornAt ? G.bornAt(day, age) : day - age / G.LIFE; c.w = clamp(1 + gauss() * .12, .8, 1.35);
-    return c;
+    return G.coats.founder(c);
   };
 
 
@@ -74,7 +74,7 @@
     c.breed = top[1] >= .87 ? top[0] : 'mix';
     if (c.breed !== 'mix') c.comp = { [c.breed]: 1 };
     const rec = mom.breed !== 'mix' && dad.breed !== 'mix' && G.RECIPES[[mom.breed, dad.breed].sort().join('+')];
-    if (rec && R() < (o.mixChance ?? .42)) {
+    if (rec && R() < (o.mixChance ?? G.coats.mix(rec))) {
       const b = G.B[rec]; c.breed = rec; c.comp = { [rec]: 1 };
       for (const l of LOCI) if (b.g[l] !== G.WILD[l]) c.g[l] = alleles(b, l, sex);
       for (const k in b.p) c.p[k] = clamp(b.p[k] * .7 + (c.p[k] ?? .5) * .3 + gauss() * .05);
@@ -87,7 +87,7 @@
     const pool = Object.keys(G.TRAITS);
     while (c.traits.length < 2) { const t = R() < .62 ? pick(R() < .5 ? mom.traits : dad.traits) : pick(pool); if (!c.traits.includes(t)) c.traits.push(t); }
     c.w = 1; c.n = { food: 70, energy: 60, fun: 80, clean: 90, love: 70 };
-    return c;
+    return G.coats.kitten(c, mom, dad, c.breed !== 'mix' && c.breed === rec);
   };
 
   G.litterSize = (mom, dad, boost, rest = 1) => {
@@ -107,16 +107,20 @@
     bl1: ['#8c5030', '#c99a68', '#e8cda6', 'Cinnamon'], bl0: ['#bd9a80', '#dbc5ad', '#eee0cf', 'Fawn'],
   };
   const RD = { 1: ['#c4611f', '#e69a52', '#f6d3a4', 'Red'], 0: ['#d9a970', '#efd3ab', '#f9ecd6', 'Cream'] };
+  const AM = { 1: ['#a9672a', '#d09a56', '#eed3a0', 'Amber'], 0: ['#bd8d64', '#dfc4a2', '#f0e2cd', 'Light amber'] }, CA = { B: ['#7d726f', '#b8a797', '#dcd0c4', 'Caramel'], b: ['#a18d84', '#cdb9a9', '#e8dbd0', 'Caramel'], bl: ['#b8957c', '#d9bfa8', '#eee0d2', 'Caramel'] }, CR = ['#d08a55', '#ecbd8e', '#f8dfc4', 'Apricot'];
   const hex = h => [1, 3, 5].map(i => parseInt(h.slice(i, i + 2), 16));
   const toH = a => '#' + a.map(v => Math.round(clamp(v, 0, 255)).toString(16).padStart(2, '0')).join('');
   const mix = (a, b, t) => { const x = hex(a), y = hex(b); return toH(x.map((v, i) => v + (y[i] - v) * t)); };
   G.mixHex = mix;
+  /* no two blacks and no two gingers are the same: every cat has a depth and a warmth of its own */
+  const tone = (a, X, red) => a.map((h, i) => i > 2 ? h : ((d, w) => { const [r, , b] = hex(h), l = r + b < 90, k = Math.abs(d); let o = mix(h, d < 0 ? (red ? '#fff0da' : '#e9e6e6') : (red ? '#7a2c08' : '#17161c'), k * (d < 0 ? l ? .05 : .30 : red ? .42 : l ? .3 : .34) * (i === 2 ? .5 : 1)); return mix(o, w > 0 ? red ? '#e0641a' : '#7c4424' : red ? '#e8c08c' : '#8e98a6', l ? w > 0 ? Math.max(0, w - .35) * .45 : -w * .06 : Math.abs(w) * .17); })(X.dp * 2 - 1, X.rf * 2 - 1));
   const PAT = { Mc: [1, 'mackerel tabby'], mc: [2, 'classic tabby'], Sp: [3, 'spotted tabby'], Ro: [4, 'rosetted'], Ta: [5, 'ticked tabby'] }, MYN = { gx: 'Stardust', sk: 'Sakura', fr: 'Frostfire', em: 'Ember', au: 'Gilded', mo: 'Moonlit' }; /* i18n:on */
 
   G.look = c => {
     if (c._look) return c._look;
-    const g = c.g, p = c.p, has = (l, a) => g[l][0] === a || g[l][1] === a, hom = (l, a) => g[l][0] === a && g[l][1] === a;
-    const L = {}, dil = hom('D', 'd') ? 0 : 1, eu = EU[dom('B', g.B) + dil], rd = RD[dil];
+    const g = c.g, p = c.p, X = G.coats.of(c), q = {}, has = (l, a) => g[l][0] === a || g[l][1] === a, hom = (l, a) => g[l][0] === a && g[l][1] === a;
+    const L = {}, dil = hom('D', 'd') ? 0 : 1, eb = dom('B', g.B), ry = g.O[1] === 'Y' ? g.O[0] === 'O' : g.O[0] === 'O' && g.O[1] === 'O'; let eu = EU[eb + dil], rd = RD[dil];
+    if (X) { if (X.amber && eb === 'B' && !ry) { eu = AM[dil]; q.amb = 1; } if (X.caramel && !dil) { if (!q.amb) eu = CA[eb]; rd = CR; q.car = 1; } eu = tone(eu, X, 0); rd = tone(rd, X, 1); }
     const reds = (g.O[0] === 'O') + (g.O[1] === 'O'), red = g.O[1] === 'Y' ? g.O[0] === 'O' : reds === 2, tort = g.O[1] !== 'Y' && reds === 1;
     const agouti = has('A', 'A'), pat = PAT[dom('T', g.T)], silver = has('I', 'I'), cc = dom('C', g.C);
     const point = cc === 'cs' ? 2 : cc === 'cb' ? (has('C', 'cs') ? 1.4 : 1) : 0;
@@ -129,6 +133,9 @@
     if (silver) { ground = agouti ? mix(ground, '#dcdcdd', .86) : ground; belly = agouti ? '#f1f0ee' : belly; rg = mix(rg, '#f7ece0', .62); rb = '#fbf5ee'; }
     let pattern = agouti || red ? pat[0] : 0, con = red && !agouti ? .55 + p.con * .3 : .55 + p.con * .45;
     if (pattern === 5) con *= .75;
+    if (X && X.golden && agouti && !allWhite && !point) { if (silver) { q.shad = 1; con *= .3; ground = mix(ground, '#f4f3f1', .75); rg = mix(rg, '#fbf3ea', .7); q.tip = X.dp < .5 ? .3 : 1.15; } else if (!red) { q.gold = 1; ground = mix(dil ? '#dcae66' : '#d3b182', '#efcf96', X.rf * .6); belly = '#f6e6c4'; con *= .86; q.tip = .4; } }
+    /* an amber cat was born black: the old colour stays along the back, the rest turned to honey */
+    if (q.amb && !agouti && !red && !allWhite && !point) { dark = dil ? '#3a2314' : '#85654a'; belly = mix(eu[0], '#ffe2ae', .3); q.tip = .8; }
     if (red) { dark = rk; ground = rg; belly = rb; }
     L.pattern = pattern; L.con = pattern ? clamp(con) : 0; L.dark = dark; L.base = ground; L.belly = belly;
     L.red = rg; L.redDark = rk; L.redBelly = rb; L.tort = tort ? 1 : 0; L.smoke = silver && !agouti ? 1 : silver ? .6 : 0;
@@ -136,13 +143,16 @@
     const s2 = hom('S', 'S'), s1 = has('S', 'S');
     L.white = allWhite ? 2 : s2 ? .62 + p.wh * .34 : s1 ? .2 + p.wh * .42 : 0;
     if (c.breed === 'bir') L.white = .17;
-    L.gloves = c.breed === 'bir' ? 1 : 0;
+    L.gloves = c.breed === 'bir' ? 1 : 0; const w = X && !allWhite && !L.gloves && (s1 || s2) ? G.coats.white(X, s2, c.breed) : null; if (w) L.white = w.cov;
     L.fx = Object.keys(G.MYTHIC).find(k => has('X', k)) || null;
     const FX = { gx: ['#221a4d', '#0f0c2c', '#4c3a92'], sk: ['#f7b7cb', '#e27da0', '#fde4ea'], fr: ['#a9d9ef', '#5fa7d6', '#e8f8ff'], em: ['#2b2124', '#150f11', '#5a2f26'], au: ['#e9bd52', '#a87418', '#fbe9a9'], mo: ['#cfd6e6', '#8b95b4', '#f6f8ff'] };
     if (L.fx) { const f = FX[L.fx]; L.base = f[0]; L.dark = f[1]; L.belly = f[2]; L.pointBase = f[2]; L.con = Math.max(L.con, .45); if (!L.pattern) L.pattern = [1, 2, 3][Math.floor(c.seed[0]) % 3]; L.tort = 0; if (L.white > 1) L.white = 0; }
+    /* chimera: two kittens that became one, each half with a coat of its own */
+    if (X && X.chimera && !allWhite && !point && !L.fx) { q.chim = red ? ['Schwarz', 'Blau', 'Chocolate'][Math.floor(X.tb * 2.99)] : ['Rot', 'Rot', 'Creme'][Math.floor(X.tb * 2.99)]; const n = tone(red ? { Black: EU.B1, Blue: EU.B0, Chocolate: EU.b1 }[q.chim] : RD[q.chim === 'Red' ? 1 : 0], X, !red); L.tort = 1; L.red = red ? n[0] : n[1]; L.redDark = red ? n[0] : n[0]; L.redBelly = red ? mix(n[0], '#ffffff', .06) : n[2]; }
+    q.split = !!(L.tort && (q.chim || X && X.sp > .9)); q.agouti = agouti; q.w = w;
     /* eyes */
     const E = [[0, '#c8691c'], [.18, '#d99a1f'], [.36, '#d6b92c'], [.52, '#9dba3b'], [.68, '#4fae62'], [.82, '#3fb6b2'], [1, '#3f8fe0']];
-    let e = p.eye; if (point === 2) e = .97; else if (point > 1.2) e = .82; else if (allWhite && c.seed[1] % 1 < .5) e = 1; else if (!point && e > .76 && !L.fx) e = .76;
+    let e = p.eye; if (point === 2) e = .97; else if (point > 1.2) e = .82; else if (allWhite && c.seed[1] % 1 < .5) e = 1; else if (!point && e > .76 && !L.fx) e = .76; if (q.shad || q.gold) e = clamp(e, .5, .7);
     const ec = t => { for (let i = 1; i < E.length; i++) if (t <= E[i][0]) return mix(E[i - 1][1], E[i][1], (t - E[i - 1][0]) / (E[i][0] - E[i - 1][0])); return E[6][1]; };
     L.eyeL = ec(e); L.eyeR = c.odd ? (e > .75 ? ec(.24) : ec(1)) : L.eyeL;
     if (L.fx === 'em') L.eyeL = L.eyeR = '#ff8a2a'; if (L.fx === 'gx') L.eyeL = L.eyeR = '#b18cff'; if (L.fx === 'au') L.eyeL = L.eyeR = '#ffd84a'; if (L.fx === 'mo') L.eyeL = L.eyeR = '#9fd8ff';
@@ -154,21 +164,29 @@
     L.fur = bald ? 0 : long ? .55 + p.fluff * .6 : .12 + p.fluff * .32; if (L.curly) L.fur = has('R', 'Se') ? .3 + p.fluff * (long ? .5 : .34) : .12 + p.fluff * .2;
     for (const k of ['size', 'cob', 'face', 'ear', 'earw', 'tail', 'eyes', 'leg', 'fluff']) L[k] = p[k];
     L.stripe = p.stripe ?? .5; L.seed = c.seed; L.red_ = red; L.scruff = c.breed === 'lyk' ? 1 : 0;
+    /* everything the shader needs to paint the marks: nine groups of four numbers */
+    if (X) {
+      const free = !allWhite && !L.fx; q.sal = free && X.salmiak && !agouti && !red && !point && !silver; q.char = free && X.char && agouti && !red && !point && !q.shad; q.roan = free && X.roan && !L.scruff && !bald; q.fev = X.fv < .04 && !bald && !allWhite && !L.fx;
+      if (q.sal && !w) L.white = Math.max(L.white, .12);
+      const F = w ? w.F : q.sal ? [-1.6, 3, 3, 0] : [-9, 2, 2, 0], P = w ? w.P : q.sal ? [0, 0, 0, .5] : [0, 0, 0, 0], B = w ? w.B : q.sal ? [.7, -.75, 0, 9] : [0, -3, 0, 9], S = w ? w.S : q.sal ? [.26, .24, .3, .32] : [0, 0, 0, 0], T = w ? w.T : [q.sal ? .5 : 0, 0], big = w && L.white > .1;
+      L.m = [w || L.white < .001 || q.sal && !L.gloves ? 1 : 2, X.sw < .42 ? 0 : X.sw < .6 ? 1 : X.sw < .82 ? 2 : 3, X.rw, X.br > .74 ? 1 : X.br * .25, X.sz, X.ro < .42 ? 0 : X.ro < .76 ? 1 : 2, X.sw * 7 % 1, !pattern && free && !silver && !q.sal ? Math.max(0, X.gh - .45) * 1.8 : 0, ...F, ...P, ...B, ...S, ...T, q.chim ? 1 : big ? .55 + X.ts * .45 : X.ts * .5, X.tb, q.split ? 1 : 0, q.chim ? 1 : 0, q.tip || 0, q.sal ? 1 : 0, q.roan ? .5 + X.dp * .5 : 0, q.char ? .6 + X.dp * .4 : q.amb && !agouti && !red && free && !point ? .3 + X.dp * .2 : 0, q.fev ? 1 : 0, 0];
+    }
     /* colour name and rarity */
-    /* i18n:off */ let col = red ? rd[3] : eu[3], rare = { Black: 1, Blue: 1.07, Chocolate: 1.22, Lilac: 1.38, Cinnamon: 1.45, Fawn: 1.6, Red: 1.08, Cream: 1.16 }[col], nm;
+    /* i18n:off */ let col = red ? rd[3] : eu[3]; q.col = q.amb || q.car ? (red ? rd[3] : EU[eb + dil][3]) : col; let rare = { Black: 1, Blue: 1.1, Chocolate: 1.22, Lilac: 1.38, Cinnamon: 1.45, Fawn: 1.6, Red: 1.08, Cream: 1.25, Amber: 1, 'Light amber': 1.1, Caramel: 1.1, Apricot: 1.25 }[col], nm;
     if (allWhite) { nm = 'Solid white'; rare = 1.18; }
     else {
-      const ptn = { Black: 'Seal', Red: 'Flame' }[col] || col, bmn = { Black: 'Sable' }[col] || col;
-      if (tort) { col = dil ? (col === 'Black' ? '' : col) : 'Blue-cream'; nm = (col ? col + ' ' : '') + (agouti ? 'torbie' : 'tortoiseshell'); rare *= 1.14; if (s1 && !point) { nm = (dil ? '' : 'Dilute ') + 'calico'; rare *= 1.1; } }
-      else nm = point === 2 ? ptn + (agouti && !red ? ' lynx' : '') + ' point' : point ? bmn + (point > 1.2 ? ' mink' : '') + (agouti ? ' ' + pat[1] : '') : (silver ? (agouti ? 'Silver ' : '') : '') + (silver && agouti && col === 'Black' ? '' : col) + (agouti || red ? ' ' + pat[1] : silver ? ' smoke' : '');
+      const loc = w && w.k === 'lock', s1 = has('S', 'S') && !loc, ptn = { Black: 'Seal', Red: 'Flame' }[col] || col, bmn = { Black: 'Sable' }[col] || col;
+      if (tort) { col = dil ? (col === 'Black' ? '' : col) : col === 'Blue' ? 'Blue-cream' : col === 'Caramel' || col === 'Light amber' ? col : 'Blue-cream'; nm = (col ? col + ' ' : '') + (agouti ? 'torbie' : 'tortoiseshell'); rare *= 1.14; if (s1 && !point) { nm = (dil ? '' : 'Dilute ') + 'calico'; rare *= 1.1; } }
+      else nm = point === 2 ? ptn + (agouti && !red ? ' lynx' : '') + ' point' : point ? bmn + (point > 1.2 ? ' mink' : '') + (agouti ? ' ' + pat[1] : '') : q.sal ? (col === 'Black' ? '' : col + ' ') + 'salmiak' : q.shad ? (q.tip > .7 ? 'Shaded ' : 'Chinchilla ') + (red ? 'cameo' : 'silver') : (q.char ? 'Charcoal ' : '') + (q.gold ? 'Golden ' : '') + (silver ? (agouti ? 'Silver ' : '') : '') + ((silver || q.gold || q.char) && agouti && col === 'Black' ? '' : col) + (agouti || red ? ' ' + pat[1] : silver ? ' smoke' : '');
+      if (q.chim) nm = 'Chimera, ' + [col || q.col, q.chim].map(x => x.toLowerCase()).join(' and '); if (q.roan && !tort && !q.chim) nm += ' roan';
       if (tort && point === 2) nm = 'Tortie point';
-      if (s1 && !/alico/.test(nm)) nm += L.gloves ? ', white gloves' : s2 && L.white > .85 ? ' van' : ' and white';
+      if (s1 && !/alico|^Chimera/.test(nm)) nm += L.gloves ? ', white gloves' : s2 && L.white > .85 ? ' van' : ' and white';
       if (silver) rare *= 1.16;
       if ((pattern === 4 && !['ben', 'chi'].includes(c.breed)) || (pattern === 3 && c.breed === 'mix')) rare *= 1.15;
     }
-    if (c.odd) rare *= 1.35;
+    if (c.odd) rare *= 1.35; L.marks = G.coats.marks(c, L, X, q);
     if (L.fx) { nm = MYN[L.fx] + (s1 ? ' and white' : ''); rare = G.MYTHIC[L.fx].m; }
-    nm = nm.trim().replace(/\s+/g, ' '); L.key = nm[0].toUpperCase() + nm.slice(1); L.rare = rare; /* i18n:on */ L.name = G.coatText(L.key);
+    nm = nm.trim().replace(/\s+/g, ' '); L.key = nm[0].toUpperCase() + nm.slice(1); L.rare = rare = G.coats.worth ? G.coats.worth(c, L, rare) : rare; /* i18n:on */ L.name = G.coatText(L.key);
     Object.defineProperty(c, '_look', { value: L, enumerable: false, configurable: true });
     return L;
   };
@@ -210,15 +228,15 @@
 
   /* what might this pairing produce? (samples the real genetics) */
   G.predict = (mom, dad, n = 240) => {
-    const save = nextId, br = {}, co = {}, tr = {}; let val = 0;
+    const save = nextId, br = {}, co = {}, tr = {}, mk = {}; let val = 0;
     for (let i = 0; i < n; i++) {
       const k = G.kitten(mom, dad, 0), l = G.look(k), b = G.breedName(k);
-      br[b] = (br[b] || 0) + 1 / n; co[l.name] = (co[l.name] || 0) + 1 / n;
+      br[b] = (br[b] || 0) + 1 / n; co[l.name] = (co[l.name] || 0) + 1 / n; for (const m of new Set(l.marks)) mk[m] = (mk[m] || 0) + 1 / n;
       for (const [t, on] of [['Langes Fell', l.long], ['Blaue Augen', l.eye === 'Blue'], ['Siamabzeichen', l.point === 2], ['Faltohren', l.fold], ['Kurze Beine', l.munch], ['Haarlos', l.bald], ['Rollohren', l.curl], ['Welliges Fell', l.curly], ['Stummelschwanz', l.bob], ['Kein Schwanz', l.notail], ['Weiße Abzeichen', l.white > 0 && l.white < 2], ['Zwei Augenfarben', k.odd], ['Mythisches Fell', !!l.fx]]) if (on) tr[t] = (tr[t] || 0) + 1 / n;
       val += G.basePrice(k) * l.rare * G.qualityMul(k.q) / n;
     }
     nextId = save;
     const s = o => Object.entries(o).sort((a, b) => b[1] - a[1]);
-    return { breeds: s(br), coats: s(co), traits: s(tr), value: val };
+    return { breeds: s(br), coats: s(co), traits: s(tr), marks: s(mk), value: val };
   };
 }

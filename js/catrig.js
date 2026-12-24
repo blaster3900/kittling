@@ -121,7 +121,7 @@
     }
     build(g, w, preg, detail = 1) { return this.apply(G.sculptAll(this.L, g, w, preg, detail)); }
     apply({ p, V, F }) {
-      const L = this.L, g = p.g; this.p = p; this.free();
+      const L = this.L, g = p.g; this.p = p; this.free(); for (const m of [this.matB, this.matF]) if (m) m.userData.u.uKit.value = clamp(1.16 - g * 1.16); /* point colours and the fever coat grow out */
       const at = (a, n) => new T.BufferAttribute(a instanceof Float32Array ? a : new Float32Array(a), n), A = { position: at(V.pos, 3), normal: at(V.nor, 3), aRest: at(V.rest, 3), aA: at(V.a, 4), aB: at(V.b, 4), aComb: at(V.comb, 3), skinIndex: new T.BufferAttribute(V.si instanceof Uint16Array ? V.si : new Uint16Array(V.si), 4), skinWeight: at(V.sw, 4) };
       A.position.setUsage(T.DynamicDrawUsage); A.normal.setUsage(T.DynamicDrawUsage);
       const g1 = new T.BufferGeometry(); for (const k in A) g1.setAttribute(k, A[k]); g1.setIndex(new T.BufferAttribute(V.idx instanceof Uint32Array ? V.idx : new Uint32Array(V.idx), 1)); g1.boundingSphere = new T.Sphere(V3(0, .45, 0), 1.3);

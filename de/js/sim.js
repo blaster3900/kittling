@@ -82,7 +82,7 @@
   G.track = (k, dt) => { if (!S.an) S.an = fresh(); const a = S.an; a.play += dt; a.now.t = (a.now.t || 0) + dt; a.t[k] = (a.t[k] || 0) + dt; };
   G.newGame = () => {
     S = {
-      v: 1, lang: G.lang, t2: 1, t3: 1, t5: 1, t6: 1, t7: 1, t8: 1, t9: 1, t10: 1, day: 1.02, store: [], mice: {}, coins: 320, xp: 0, lvl: 1, rep: 20, name: '', cats: [], rooms: { living: { lvl: 1, wall: 'plaster', floor: 'worn' } }, items: [], bag: { treat: 6 },
+      v: 1, lang: G.lang, t2: 1, t3: 1, t5: 1, t6: 1, t7: 1, t8: 1, t9: 1, t10: 1, t11: 1, day: 1.02, store: [], mice: {}, coins: 320, xp: 0, lvl: 1, rep: 20, name: '', cats: [], rooms: { living: { lvl: 1, wall: 'plaster', floor: 'worn' } }, items: [], bag: { treat: 6 },
       mk: { idx: {}, hist: {}, trends: [], news: [] }, listings: [], studs: [], orders: [], offers: [], dex: {}, coats: {}, mess: [], gifts: [], tips: 0, showNext: 1, showWins: [0, 0, 0, 0],
       food: 'kibble', ledger: [], births: [], tut: 0, goals: [], ach: {}, stats: { earned: 0, sold: 0, born: 0, petted: 0, played: 0, brushed: 0, scooped: 0, filled: 0, bought: 0, orders: 0, shows: 0, wins: 0, healed: 0, trained: 0, hybrids: 0, mythic: 0, gifts: 0, best: 0, treats: 0, items: 0 },
       ped: {}, rel: {}, doors: {}, uid: 1, nid: 1, set: { snd: true, mus: true, q: 'auto', pace: 'normal' }, started: false, seenDay: 1, an: fresh(),
@@ -115,6 +115,7 @@
       const b = G.B[c.breed]; if (b.mix) { S.stats.hybrids++; const r = Math.round(Math.max(160, b.price * .45)); S.coins += r; G.addXp(G.XP.hybrid, 'Breeding', c); G.emit('discover', { c, r }); } else G.addXp(G.XP.breed, 'Breeding', c);
     }
     const fx = G.look(c).fx; if (fx && !S.dex['fx_' + fx]) { S.dex['fx_' + fx] = { d: Math.floor(S.day) }; S.stats.mythic++; G.addXp(150, 'Breeding', c); }
+    if (G.coatSee) G.coatSee(c);
   };
   G.removeCat = c => {
     S.cats = S.cats.filter(x => x !== c); S.offers = S.offers.filter(o => o.cat !== c.id); G.emit('catgone', c);
@@ -184,8 +185,10 @@
   }
   const news = (t, up) => { S.mk.news.unshift({ d: Math.floor(S.day), t, up }); S.mk.news.length = Math.min(S.mk.news.length, 12); G.emit('news', { t, up }); };
   const NOTE = ['Vom Tierarzt geprüft und startklar.', 'Schnurrt bei Berührung.', 'Umzug ins Ausland, liebes Zuhause gesucht.', 'Aus einem kleinen Familienwurf.', 'Etwas nervös, sehr lieb.', 'Mit Papieren.', 'Isst wie ein Pferd.', 'Showkarriere beendet.', 'Versteht sich mit allen.'];
+  /* the finer the breed, the rarer it is on the market; breeds you have never met come by a little sooner */
+  const TW = { D: 1.2, C: 1, B: .72, A: .4, S: .19 }, tw = b => TW[b.tier] * (S.dex[b.id] ? 1 : 1.35);
   function listing() {
-    const o = [...open(), ...G.BREEDS.filter(b => b.mix && S.dex[b.id])], can = Math.max(S.coins, 250) * 1.4, b = wpick(o.map(b => [b, b.mix ? .35 : (1 + (b.lvl >= S.lvl - 2 ? 1.6 : 0)) / (1 + G.TIERS[b.tier].i * .28) * (b.price * .8 < can ? 1 : .3)]));
+    const o = [...open(), ...G.BREEDS.filter(b => b.mix && S.dex[b.id])], can = Math.max(S.coins, 250) * 1.4, b = wpick(o.map(b => [b, (b.mix ? .3 : 1 + (b.lvl >= S.lvl - 2 ? 1.6 : 0)) * tw(b) * (b.price * .8 < can ? 1 : .3)]));
     const first = !S.stats.born, young = !first && G.rnd() < .35, age = young ? rnd(4.2, 9) : rnd(first ? 10.4 : 10, 32); let c = null;
     if (S.lvl > 1 && G.rnd() < .16) { const d = pick(open()); if (d !== b && !(G.B[b.id].id + d.id).match(/^(dsh|dlh)(dsh|dlh)$/)) { c = G.kitten(G.founder(b.id, 'f', S.day, 20), G.founder(d.id, 'm', S.day, 20), S.day - age, { mixChance: 0 }); c.mom = c.dad = 0; c.momN = c.dadN = ''; c.gen = 0; if (G.look(c).fx) c = null; } }
     c = c || G.founder(b.id, null, S.day, age);
@@ -200,8 +203,8 @@
   function refreshMarket(all) {
     S.listings = all ? [] : S.listings.filter(l => l.till > S.day && G.rnd() > .2);
     const n = Math.min(8, 5 + Math.floor(S.lvl / 3)); while (S.listings.length < n) S.listings.push(listing());
-    S.studs = S.studs.filter(x => x.from); const fancy = open();
-    for (let i = 0; i < 4; i++) { const b = i < 2 ? pick(fancy.slice(-6)) : pick(fancy), c = G.founder(b.id, 'm', S.day, 25); c.q = clamp(c.q + .14, 0, .97); S.studs.push({ cat: c, fee: Math.max(25, Math.round(soft(G.valueRaw(c)) * .42 / 5) * 5) }); }
+    S.studs = S.studs.filter(x => x.from); const fancy = open(), late = [...fancy].sort((a, b) => b.lvl - a.lvl).slice(0, 8), any = l => wpick(l.map(b => [b, tw(b)]));
+    for (let i = 0; i < 4; i++) { const b = any(i < 2 ? late : fancy), c = G.founder(b.id, 'm', S.day, 25); c.q = clamp(c.q + .14, 0, .97); S.studs.push({ cat: c, fee: Math.max(25, Math.round(soft(G.valueRaw(c)) * .42 / 5) * 5) }); }
     G.emit('market');
   }
   G.refreshFee = () => 10 + S.lvl * 8;
@@ -288,7 +291,7 @@
   G.full = () => G.used() > G.cap() ? 'Das Haus ist zu voll für weitere Kätzchen' : '';
   G.rested = c => !c.litters || S.day >= (c.rest || 0);
   G.pairErr = (a, b) => G.canBreed(a) || G.canBreed(b) || G.full() || (G.related(a, b) ? 'Zu eng verwandt' : '');
-  const snap = G.snapOf = c => ({ id: c.id, name: c.name, g: c.g, p: c.p, q: c.q, breed: c.breed, comp: c.comp, traits: c.traits, gen: c.gen, odd: c.odd, sex: c.sex, happy: c.happy });
+  const snap = G.snapOf = c => ({ id: c.id, name: c.name, g: c.g, p: c.p, q: c.q, breed: c.breed, comp: c.comp, traits: c.traits, gen: c.gen, odd: c.odd, sex: c.sex, happy: c.happy, seed: c.seed, mk: c.mk, xg: c.xg });
   G.pair = (mom, dad, o = {}) => {
     const stud = o.stud, e = stud ? G.canBreed(mom) || G.full() : G.pairErr(mom, dad); if (e) { toast(e, 'bad'); return false; }
     const w = G.meetErr && G.meetErr(mom, dad, !!stud); if (w) { toast(w.t, 'info', w.c[0].id); return false; }
@@ -305,8 +308,8 @@
   function birth(mom) {
     const p = mom.preg; mom.preg = null; mom.cool = S.day + G.REST; mom.rest = S.day + G.RESTED; mom.litters++; const nest = S.items.some(i => G.I[i.id].nest), nur = S.rooms.nursery ? S.rooms.nursery.lvl : 0;
     const n = G.litterSize(mom, p.dad, p.o.v, p.o.r ?? 1), kits = [];
-    const my = (S.rooms.garden ? G.roomV('garden') : 1) * (p.o.d ? 10 : 1);
-    for (let i = 0; i < n; i++) { const k = G.kitten(mom, p.dad, S.day, { mythic: my, q: (nest ? .015 : 0) + nur * .008 + (p.o.v ? .03 : 0) + (p.o.r === 0 ? -.03 : .02) + (G.bondQ ? G.bondQ(mom, p.dad) : 0) }); { const used = new Set([...kits, ...S.cats].map(x => x.name)); for (let t = 0; t < 40 && used.has(k.name); t++) k.name = pick(G.NAMES[k.sex]); } kits.push(k); }
+    const my = (S.rooms.garden ? G.roomV('garden') : 1) * (p.o.d ? 10 : 1) * G.coats.myth(), rec = mom.breed !== 'mix' && p.dad.breed !== 'mix' && G.RECIPES[[mom.breed, p.dad.breed].sort().join('+')];
+    for (let i = 0; i < n; i++) { const k = G.kitten(mom, p.dad, S.day, { mythic: my, q: (nest ? .015 : 0) + nur * .008 + (p.o.v ? .03 : 0) + (p.o.r === 0 ? -.03 : .02) + (G.bondQ ? G.bondQ(mom, p.dad) : 0) }); { const used = new Set([...kits, ...S.cats].map(x => x.name)); for (let t = 0; t < 40 && used.has(k.name); t++) k.name = pick(G.NAMES[k.sex]); } kits.push(k); } if (rec) G.coats.tried(rec, kits); G.coats.born(kits);
     { const b = S.stats.born; if (b < 7) for (const k of kits) k.hurry = b ? .2 : .5; }
     G.log(mom, `${n} Kätzchen geboren`); const dc = G.cat(p.dad.id); if (dc) G.log(dc, `Vater von ${n} geworden`);
     S.stats.born += n; for (const k of kits) { G.emit('kitspawn', { k, mom, i: kits.indexOf(k) }); addCat(k, `Kind von ${mom.name} und ${p.dad.name}`); }
@@ -572,7 +575,7 @@
       const at = { cafe: ['counter', -2.7, -3.05], spa: ['tub', -2.7, -2.92], garden: ['moonpond', 2.55, -2.8], play: ['playpit', 2.7, -2.95], nursery: ['crib', -2.95, -3.25] }; for (const k in at) if (o.rooms[k]) { const [id, x, z] = at[k], R = G.R[k]; o.items.push({ id, uid: o.uid++, x: (R.col - 1) * G.ROOM + x, z: (R.row - 1) * G.ROOM + z, r: 0, st: 0 }); }
       o.t6 = 1; if (o.started) o.news = 2;
     } if (!o.t7) { o.t7 = 1; if (o.started) o.news = o.news === 2 ? 4 : 3; } if (!o.t8) UPG8(o);
-    if (!o.t9) { const w = Math.round(41 * Math.pow(o.lvl, 1.55) * (1 + Math.pow(Math.max(0, o.lvl - 5) / 7, 1.25))); o.xp = Math.floor(clamp((o.xp || 0) / w, 0, .97) * G.xpNeed(o.lvl)); o.t9 = 1; o.gl0 = o.lvl; if (o.started) { if (o.news) o.nw5 = 5; else o.news = 5; } } if (!o.t10) { o.t10 = 1; if (o.started) { if (o.nw5) o.nw5 = 7; else if (o.news === 5) o.news = 7; else if (o.news) o.nw5 = 6; else o.news = 6; } } /* levels go faster now: same level, same share of the bar */
+    if (!o.t9) { const w = Math.round(41 * Math.pow(o.lvl, 1.55) * (1 + Math.pow(Math.max(0, o.lvl - 5) / 7, 1.25))); o.xp = Math.floor(clamp((o.xp || 0) / w, 0, .97) * G.xpNeed(o.lvl)); o.t9 = 1; o.gl0 = o.lvl; if (o.started) { if (o.news) o.nw5 = 5; else o.news = 5; } } if (!o.t10) { o.t10 = 1; if (o.started) { if (o.nw5) o.nw5 = 7; else if (o.news === 5) o.news = 7; else if (o.news) o.nw5 = 6; else o.news = 6; } } if (!o.t11) { o.t11 = 1; if (o.started) { if (o.news) o.nw8 = 8; else o.news = 8; } } /* levels go faster now: same level, same share of the bar */
     S.store = S.store || []; S.mice = S.mice || {};
-    S.an = S.an && S.an.days ? S.an : fresh(); if (!S.an.lv) S.an.lv = {}; S.set.pace = G.DAYS[S.set.pace] ? S.set.pace : 'normal'; G.DAY = G.DAYS[S.set.pace]; S.rel = S.rel || {}; S.doors = S.doors || {}; S.ped = S.ped || {}; S.births = S.births || []; G.tidy(); G.setNextId(o.nx || 1e5); for (const c of S.cats) if (c.court && !c.court.dad && !S.cats.some(m => m.court && m.court.with === c.id)) c.court = null; for (const b of G.BREEDS) { S.mk.idx[b.id] = S.mk.idx[b.id] || 1; S.mk.hist[b.id] = S.mk.hist[b.id] || [1]; } return S; };
+    S.an = S.an && S.an.days ? S.an : fresh(); if (!S.an.lv) S.an.lv = {}; S.set.pace = G.DAYS[S.set.pace] ? S.set.pace : 'normal'; G.DAY = G.DAYS[S.set.pace]; S.rel = S.rel || {}; S.doors = S.doors || {}; S.ped = S.ped || {}; S.births = S.births || []; G.tidy(); G.setNextId(o.nx || 1e5); for (const c of S.cats) if (c.court && !c.court.dad && !S.cats.some(m => m.court && m.court.with === c.id)) c.court = null; for (const b of G.BREEDS) { S.mk.idx[b.id] = S.mk.idx[b.id] || 1; S.mk.hist[b.id] = S.mk.hist[b.id] || [1]; } if (!S.coat && G.coatSee) G.coats.hush(() => S.cats.forEach(G.coatSee)); return S; };
 }

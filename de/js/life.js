@@ -94,7 +94,7 @@
   G.awayText = c => c.away && c.away.what === 'lost' ? 'Vermisst' : c.away && c.away.trip ? 'Auf Abenteuer' : c.away && c.away.what === 'phys' ? 'Bei Splash Paws' : 'Beim Tierarzt';
   G.tripErr = (c, d) => { const a = G.agents && G.agents.get(c.id); return c.away ? G.awayText(c) : G.age(c) < 5 ? 'Zu jung zum Reisen' : c.preg ? 'Erwartet Kätzchen' : c.court ? G.dateText(c) : c.ill ? 'Fühlt sich nicht gut' : S().cats.some(k => k.mom === c.id && G.age(k) < 2.5) ? 'Säugt' : a && a.st === 'boxed' ? 'In der Transportbox' : c.n.energy < 20 ? 'Zu müde' : d && d.id === 'moon' && G.fr(c) < 10 ? 'Nur für einen Freund fürs Leben' : d && d.time >= 4 * HR / 1e3 && G.fr(c) < 3 ? 'Freundschafts­stufe 3 nötig' : ''; };
   G.lunchErr = l => { for (const k in l.cost || {}) if ((k === 'herb' ? F().herb : S().bag[k] || 0) < l.cost[k]) return k === 'herb' ? 'Nicht genug Kräuter' : 'Nicht genug Leckerli'; return ''; };
-  const mini = G.mini = c => ({ id: c.id, name: c.name, sex: c.sex, breed: c.breed, comp: c.comp, g: c.g, p: c.p, q: c.q, seed: c.seed, odd: c.odd, traits: c.traits, gen: c.gen, fit: c.fit, w: c.w, oil: c.oil || 0, grow: G.grow(c), mini: 1 });
+  const mini = G.mini = c => ({ id: c.id, name: c.name, sex: c.sex, breed: c.breed, comp: c.comp, g: c.g, p: c.p, q: c.q, seed: c.seed, mk: c.mk, xg: c.xg, odd: c.odd, traits: c.traits, gen: c.gen, fit: c.fit, w: c.w, oil: c.oil || 0, grow: G.grow(c), mini: 1 });
   G.sendTrip = (d, cats, lunch) => {
     const f = F(), s = S(); if (f.trips.length >= G.slots() || G.destErr(d) || !cats.length || cats.some(c => G.tripErr(c, d)) || G.lunchErr(lunch)) return null; if (s.cats.filter(c => !c.away).length - cats.length < 1) { G.toast('Jemand muss hierbleiben und auf das Haus aufpassen.', 'bad'); return null; }
     for (const k in lunch.cost || {}) if (k === 'herb') f.herb -= lunch.cost[k]; else s.bag[k] -= lunch.cost[k];
@@ -116,7 +116,7 @@
     if (Object.keys(f.cards).length >= 45 && !f.fits.halo) { f.fits.halo = 1; o.set.push('Alle 45 Postkarten: der Sternenring'); } G.earn(r.coins, 'Adventures'); G.paws(o.paws); if (r.herb) { f.herb++; o.herb = 1; } week('trip', 6 + Math.min(6, d.time / 3600)); if (d.id === 'moon' && !f.moon) { f.moon = 1; o.moon = 1; } G.ev('tripdone'); G.emit('unpacked', o); return o;
   };
   /* the silver cat of the last letter */
-  G.moonCat = () => { const c = G.founder('ang', 'f', S().day, 16); c.name = 'Luna'; c.q = .96; c.g.B = ['B', 'B']; c.g.D = ['d', 'd']; c.g.W = ['w', 'w']; c.g.I = ['I', 'I']; c.g.X = ['mo', 'x']; c.g.S = ['s', 's']; c.g.L = ['l', 'l']; c.fr = 90; c.traits = ['calm', 'elegant']; c.moon = 1; c.fit = { head: 'moon' }; F().fits.moon = 1; G.addCat(c, 'Kam durch eine Tür herein, die eine Handbreit offen stand'); return c; };
+  G.moonCat = () => { const c = G.founder('ang', 'f', S().day, 16); c.name = 'Luna'; c.q = .96; c.g.B = ['B', 'B']; c.g.D = ['d', 'd']; c.g.W = ['w', 'w']; c.g.I = ['I', 'I']; c.g.X = ['mo', 'x']; c.g.S = ['s', 's']; c.g.L = ['l', 'l']; G.coats.plain(c); c.fr = 90; c.traits = ['calm', 'elegant']; c.moon = 1; c.fit = { head: 'moon' }; F().fits.moon = 1; G.addCat(c, 'Kam durch eine Tür herein, die eine Handbreit offen stand'); return c; };
   G.lastCards = n => Object.entries(F().cards).sort((a, b) => b[1].d - a[1].d).slice(0, n).map(([k, v]) => ({ d: k.slice(0, -1), i: +k.slice(-1), m: v.m, seed: v.s }));
   G.cardList = () => G.DEST.flatMap(d => d.cards.map((c, i) => ({ d, i, k: d.id + i, c, got: F().cards[d.id + i] })));
 

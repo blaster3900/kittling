@@ -19,7 +19,7 @@
   A.opendoors = l => { const k = String(l).split(','); let n = 0; for (const d of H.doors()) if (d.shut && k.includes(d.k)) { H.toggleDoor(d.k); n++; } if (UI.coachKey() === 'dshut') UI.coach(); if (n) G.toast(n > 1 ? 'Die Türen sind offen.' : 'Die Tür ist offen.', 'good'); UI.dirty = true; };
   A.seedate = () => { const D = G.rt.dates.find(d => d.quiet); if (!D) { UI.coach(); return; } D.quiet = 0; UI.coach(); view(D); };
   /* the one who still has further to go */
-  const lead = D => { const l = (p, q) => p.there || !q ? -1 : Math.hypot(p.x - q[0], p.z - q[1]); return l(D.m, D.p && D.p[1]) > l(D.f, D.p && D.p[0]) + .5 ? D.m : D.f; }; let fol = null, eye = null;
+  const lead = D => { const l = (p, q) => p.there || !q ? -1 : Math.hypot(p.x - q[0], p.z - q[1]); return l(D.m, D.p && D.p[1]) > l(D.f, D.p && D.p[0]) + .5 ? D.m : D.f; }; let fol = null, eye = null; W.view.lock = () => !!eye;
   /* the picture goes along with the walk until the player looks somewhere else */
   const along = () => { if (!eye) return; const D = eye[0]; if (D.s > 0 || !G.rt.dates.includes(D)) { eye = fol = null; return; } if (Math.abs(W.to.x - eye[1]) + Math.abs(W.to.z - eye[2]) > .02 || UI.p || W.focus) { D.quiet = 1; eye = fol = null; return; } if (fol) { const p = lead(D); W.to.x += (p.x - W.to.x) * .12; W.to.z += (p.z - W.to.z) * .12; eye[1] = W.to.x; eye[2] = W.to.z; } };
   /* both cats and the place they are heading for in one picture, or the walking one if that is too far apart */

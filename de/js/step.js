@@ -44,7 +44,7 @@
     const q = G.vis(), want = G.isOpen('step') ? q.sit : ''; if (want && (!v || v.id !== want && v.s === 'here')) come(want); else if (!want && v && v.s === 'here') { if (v.m && v.hello) Z.visLeave(); else drop(); } if (!v || !v.m) return; const m = v.m, o = m.o; v.t += dt;
     if (v.s === 'here') {
       const s = seat(); if ((v.nx -= dt) < 0) { v.k = (v.k + 1) % (s.p.length + 1); v.nx = v.k === s.p.length ? 7 : rnd(12, 26); } if (v.hi > 0) v.hi -= dt; const hi = v.hi > 0, low = ['loaf', 'lounge', 'sphinx', 'sleepcurl'].includes(s.p[Math.max(0, v.k) % s.p.length]); let pose = hi ? (low ? 'lounge' : v.hi > 4.6 ? 'meow' : 'sit') : v.k >= s.p.length ? low ? 'lounge' : 'groom' : s.p[Math.max(0, v.k)] || s.p[0];
-      o.position.set(s.x, s.y, s.z); v.yaw += (s.a - v.yaw) * Math.min(1, dt * 4); o.rotation.y = v.yaw; const cp = W.C ? W.C.position : null, lk = cp && (hi || v.t < 7 || W.free) ? [clamp(Math.atan2(cp.x - s.x, cp.z - s.z) - v.yaw, -1, 1), -.12] : null; m.update(dt, { pose, v: 0, look: pose === 'sleepcurl' ? null : lk, happy: hi }); return;
+      o.position.set(s.x, s.y, s.z); v.yaw += (s.a - v.yaw) * Math.min(1, dt * 4); o.rotation.y = v.yaw; const cp = W.C ? W.C.position : null, lk = cp && (hi || v.t < 7 || W.free) ? [clamp(W.view.wrap(Math.atan2(cp.x - s.x, cp.z - s.z) - v.yaw), -1, 1), -.12] : null; m.update(dt, { pose, v: 0, look: pose === 'sleepcurl' ? null : lk, happy: hi }); return;
     }
     /* walks off the deck, along the path and out of the gate */
     const P = [[CX - .55, CZ + .75], [2.95, 5.75]]; v.w = v.w || 0; if (v.w >= P.length) { Z.walk.push({ m, c: v.c, out: 1, z: v.z, off: v.x - Z.pathX(v.z), wait: 0, v: v.v || .9, s: 'walk', t: 1, yaw: o.rotation.y, done: () => { } }); v = null; return; }

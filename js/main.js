@@ -3,7 +3,7 @@
   const $ = id => document.getElementById(id), KEY = 'purrfect-pedigree-1', W = G.world, UI = G.ui; let live = false, last = 0, saveT = 0, uiT = 0, slow = 0, fast = 0;
   const local = () => { try { return localStorage.getItem(KEY); } catch (e) { return null; } };
   G.save = () => { if (!live) return; try { localStorage.setItem(KEY, G.pack()); } catch (e) { /* storage may be off */ } };
-  const show = on => { for (const i of ['hud', 'side', 'tools', 'dock']) $(i).hidden = !on; };
+  const show = on => { if (on) G.world.view.dial(); for (const i of ['hud', 'side', 'tools', 'dock']) $(i).hidden = !on; };
   G.boot = {
     load: t => { G.unpack(t); G.relang(); G.resetAgents(); W.fresh(); W.setFocus(0); applyQ(); G.boot.live(); }, fresh: () => { live = UI.live = false; show(false); G.newGame(); G.resetAgents(); W.fresh(); },
     live: () => { const at = G.S().at || 0; live = UI.live = true; UI.q = []; $('modal').hidden = true; UI.busy = false; UI.stray = null; show(true); W.setTool('hand'); UI.speed = 1; UI.hud(); Object.assign(W.to, { x: .2, z: .1, d: innerWidth < 900 ? 15.5 : 16.5, az: .3, el: .8 }); const a = G.S().an; if (a) { a.ses = (a.ses || 0) + 1; if (a.l0 == null) a.l0 = G.S().lvl; } if (UI.news) UI.news(); if (UI.wake) UI.wake(at ? G.clock() - at : 0); G.save(); },

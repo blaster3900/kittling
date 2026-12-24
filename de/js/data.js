@@ -33,7 +33,7 @@ G.lang = 'en'; G.loc = 'en-US'; G.low = s => s.toLowerCase(); G.tx = s => s; G.d
   */
   const wild = {
     B: [['B', 7], ['b', 2], ['bl', .6]], O: [['o', 7], ['O', 3]], D: [['D', 6.5], ['d', 3.5]],
-    A: [['A', 6], ['a', 4]], T: [['Mc', 6], ['mc', 4], ['Sp', .8]], C: [['C', 9.6], ['cs', .3]],
+    A: [['A', 6], ['a', 4]], T: [['Mc', 6], ['mc', 4], ['Sp', .8]], C: [['C', 9.3], ['cs', .6]],
     S: [['s', 5.5], ['S', 4.5]], W: [['w', 9.7], ['W', .25]], I: [['i', 9], ['I', .8]],
     L: [['Lh', 8.6], ['l', 1.4]], H: [['H', 1]], F: [['f', 1]], M: [['m', 1]], K: [['k', 1]],
     R: [['R', 1]], U: [['u', 1]], X: [['x', 1]],
@@ -359,19 +359,23 @@ G.lang = 'en'; G.loc = 'en-US'; G.low = s => s.toLowerCase(); G.tx = s => s; G.d
   const TX = { young: 'jung', orange: 'orange', black: 'schwarz', 'blue-grey': 'blaugrau', white: 'weiß', 'tortoiseshell or calico': 'Schildpatt oder Calico', 'Schildpatt oder Calico': 'Schildpatt oder Calico', tabby: 'getigert', 'colour-pointed': 'mit Points', 'long-haired': 'langhaarig', spotted: 'getupft', 'blue-eyed': 'blauäugig', 'short-legged': 'kurzbeinig', 'fold-eared': 'mit Faltohren', Games: 'Spiele', 'Stud fees': 'Deckgebühren', Kittens: 'Kätzchen', Friends: 'Freunde', 'Found in the lane': 'Gefunden in der Bero Lane', Care: 'Pflege', Post: 'Post', 'Honesty jar': 'Vertrauenskasse', Wishes: 'Wünsche', Finds: 'Funde', Adventures: 'Abenteuer', Album: 'Album', 'Bero Lane': 'Bero Lane', Furniture: 'Möbel', Home: 'Zuhause', 'Found by the robot': 'Funde des Roboters', 'Cat power': 'Katzenkraft', Vet: 'Tierarzt', Errands: 'Besorgungen', Breeding: 'Zucht', Market: 'Markt', 'Cats bought': 'Gekaufte Katzen', Deposits: 'Anzahlungen', 'Cats sold': 'Verkaufte Katzen', Goals: 'Ziele', Food: 'Futter', Tidying: 'Aufräumen', 'Cat gifts': 'Geschenke der Katzen', 'Cafe tips': 'Trinkgeld im Café', Supplies: 'Vorräte', Shows: 'Shows', Rooms: 'Räume', Events: 'Ereignisse', Decorating: 'Einrichten', Doorstep: 'Vor der Tür', Mice: 'Mäuse', Searches: 'Suchen', Bills: 'Rechnungen', Other: 'Sonstiges' };
   G.tx = s => TX[s] || s;
   /* "Black mackerel tabby and white" -> "Schwarz getigert mit Weiß" */
-  const COL = { Black: 'Schwarz', Blue: 'Blau', Chocolate: 'Chocolate', Lilac: 'Lilac', Cinnamon: 'Zimt', Fawn: 'Rehbraun', Red: 'Rot', Cream: 'Creme', 'Blue-cream': 'Blau-Creme', Sable: 'Zobel', Silver: 'Silber' };
+  const COL = { Black: 'Schwarz', Blue: 'Blau', Chocolate: 'Chocolate', Lilac: 'Lilac', Cinnamon: 'Zimt', Fawn: 'Rehbraun', Red: 'Rot', Cream: 'Creme', 'Blue-cream': 'Blau-Creme', Sable: 'Zobel', Silver: 'Silber', Amber: 'Bernstein', 'Light amber': 'Heller Bernstein', Caramel: 'Karamell', Apricot: 'Apricot' };
   const PATS = { 'mackerel tabby': 'getigert', 'classic tabby': 'gestromt', 'spotted tabby': 'getupft', rosetted: 'mit Rosetten', 'ticked tabby': 'mit Ticking' }, MY = { Stardust: 'Sternenstaub', Sakura: 'Sakura', Frostfire: 'Frostfeuer', Ember: 'Glut', Gilded: 'Vergoldet', Moonlit: 'Mondschein' }, memo = {};
   G.coatText = k => memo[k] || (memo[k] = coat(k));
   const coat = k => {
     if (typeof k !== 'string') return k; if (k === 'Solid white') return 'Reinweiß'; let t = k, end = '';
     if (/ and white$/.test(t)) { t = t.slice(0, -10); end = 'mit Weiß'; } else if (/, white gloves$/.test(t)) { t = t.slice(0, -14); end = ', weiße Handschuhe'; } else if (/ van$/.test(t)) { t = t.slice(0, -4); end = 'Van'; }
-    const fin = s => end ? s + (end[0] === ',' ? end : ' ' + (/ mit /.test(s) && end === 'mit Weiß' ? 'und Weiß' : end)) : s;
+    let rn = ''; if (/ roan$/.test(t)) { rn = ', stichelhaarig'; t = t.slice(0, -5); }
+    const fin = s0 => { const s = s0 + rn; return end ? s + (end[0] === ',' ? end : ' ' + (/ mit /.test(s) && end === 'mit Weiß' ? 'und Weiß' : end)) : s; };
+    if (/^Chimera, /.test(t)) return fin('Chimäre, ' + t.slice(9).split(' and ').map(x => (COL[x[0].toUpperCase() + x.slice(1)] || x).toLowerCase()).join(' und ')); if (/^Shaded /.test(t)) return fin((/silver/.test(t) ? 'Silber' : 'Cameo') + ' schattiert'); if (/^Chinchilla /.test(t)) return fin('Chinchilla ' + (/silver/.test(t) ? 'Silber' : 'Cameo'));
+    if (/salmiak$/i.test(t)) return fin('Salmiak' + (t.length > 7 ? ' in ' + (COL[t.slice(0, -8)] || t.slice(0, -8)) : ''));
     if (MY[t]) return fin(MY[t]); if (t === 'Tortie point') return fin('Tortie Point'); if (/calico$/i.test(t)) return fin(/^Dilute/.test(t) ? 'Helles Calico' : 'Calico');
     if (/ point$/.test(t)) return fin(t.replace(/ lynx point$/, ' Tabby Point').replace(/ point$/, ' Point'));
     let m = t.match(/^(?:(.+) )?(torbie|tortoiseshell)$/i); if (m) return fin((m[2].toLowerCase() === 'torbie' ? 'Schildpatt-Tabby' : 'Schildpatt') + (m[1] ? ' in ' + (COL[m[1]] || m[1]) : ''));
     let pat = ''; for (const p in PATS) if (t.endsWith(' ' + p)) { pat = PATS[p]; t = t.slice(0, -p.length - 1); } if (/ smoke$/.test(t)) { pat = 'Smoke'; t = t.slice(0, -6); } let mk = ''; if (/ mink$/.test(t)) { mk = ' Mink'; t = t.slice(0, -5); }
-    const sil = /^Silver ./.test(t); if (sil) t = t.slice(7); if (!(t in COL)) return k;
-    return fin((sil ? COL[t] + '-Silber' : COL[t]) + mk + (pat ? ' ' + pat : ''));
+    let sp = []; for (const [w, g] of [['Charcoal', 'Charcoal'], ['Golden', 'Gold'], ['Silver', 'Silber']]) if (t === w && w !== 'Silver') { sp.push(g); t = ''; } else if (t.startsWith(w + ' ')) { sp.push(g); t = t.slice(w.length + 1); }
+    if (t && !(t in COL)) return k;
+    return fin([t && COL[t], ...sp.reverse()].filter(Boolean).join('-') + mk + (pat ? ' ' + pat : ''));
   };
   G.breedText = k => { if (typeof k !== 'string') return k; if (memo['b' + k]) return memo['b' + k]; const N = {}; for (const id in G.BEN) N[G.BEN[id]] = G.B[id].name; return memo['b' + k] = k === 'Street Cat mix' ? 'Straßenkatzen-Mix' : k === 'Designer mix' ? 'Designer-Mix' : N[k] || (/ mix$/.test(k) && N[k.slice(0, -4)] ? `${N[k.slice(0, -4)]}-Mix` : k.split(' × ').map(x => N[x] || x).join(' × ')); };
 })();

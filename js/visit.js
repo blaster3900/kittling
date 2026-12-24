@@ -65,7 +65,7 @@
   const mb = a => () => { a |= 0; a = a + 0x6D2B79F5 | 0; let t = Math.imul(a ^ a >>> 15, 1 | a); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; };
   const hash = s => { let h = 2166136261; for (const c of s) h = Math.imul(h ^ c.charCodeAt(0), 16777619); return h >>> 0; };
   G.seeded = (seed, f) => { const id = G.nextId(), r0 = G.rnd; const r = mb(typeof seed === 'string' ? hash(seed) : seed); G.setRng(r); try { return f(r); } finally { G.setRng(Math.random); G.setNextId(id); } };
-  const VC = {}; G.visCat = id => { const v = G.VI[id]; return VC[id] || (VC[id] = G.seeded('kt:' + id, () => { const c = G.founder(v.breed, v.sex, 0, 24); c.id = 'v:' + id; c.name = v.n; Object.assign(c.g, v.g); c.odd = id === 'odette' || id === 'ninth'; c.q = [0, .66, .78, .9][v.r]; c.w = id === 'gustav' ? 1.32 : id === 'pip' ? .85 : 1; delete c._look; return c; })); };
+  const VC = {}; G.visCat = id => { const v = G.VI[id]; return VC[id] || (VC[id] = G.seeded('kt:' + id, () => { const c = G.founder(v.breed, v.sex, 0, 24); c.id = 'v:' + id; c.name = v.n; Object.assign(c.g, v.g); c.odd = id === 'odette' || id === 'ninth'; c.q = [0, .66, .78, .9][v.r]; c.w = id === 'gustav' ? 1.32 : id === 'pip' ? .85 : 1; G.coats.plain(c); return c; })); };
 
   /* ---------- state ---------- */
   const fresh = () => ({ t: 'box', b: 'kib', own: { box: 1, cush: 1 }, v: {}, last: [], sit: '', at: 0, n: 0, nw: [] });
@@ -104,7 +104,7 @@
   /* after six visits a guest may be asked to stay */
   G.visAsk = id => {
     const v = G.VI[id], q = Q(), o = q.v[id]; if (!o || G.trust(o) < G.VTRUST || o.f || v.hid) return null; if (G.used() >= G.cap()) { G.toast('No room for another cat.', 'bad'); G.emit('sound', 'no'); return null; }
-    const c = G.founder(v.breed, v.sex, S().day, 24), m = G.visCat(id); Object.assign(c, { name: v.n, g: structuredClone(m.g), p: { ...m.p }, q: m.q, odd: m.odd, seed: [...m.seed], traits: [...m.traits], w: m.w, dna: 1, fav: true, fr: 30, vis: id }); delete c._look; c.born = G.bornAt(S().day, 24); o.f = 1; if (q.sit === id) q.sit = ''; G.addCat(c, 'Came to the doorstep six times, and then stayed'); G.emit('sound', 'rare'); G.emit('step'); return c;
+    const c = G.founder(v.breed, v.sex, S().day, 24), m = G.visCat(id); Object.assign(c, { name: v.n, g: structuredClone(m.g), p: { ...m.p }, q: m.q, odd: m.odd, seed: [...m.seed], traits: [...m.traits], w: m.w, dna: 1, fav: true, fr: 30, vis: id }); G.coats.plain(c); c.born = G.bornAt(S().day, 24); o.f = 1; if (q.sit === id) q.sit = ''; G.addCat(c, 'Came to the doorstep six times, and then stayed'); G.emit('sound', 'rare'); G.emit('step'); return c;
   };
 
   /* ---------- the kittens wait for you ---------- */
