@@ -295,7 +295,7 @@
   G.full = () => G.used() > G.cap() ? 'The house is too full for more kittens' : '';
   G.rested = c => !c.litters || S.day >= (c.rest || 0);
   G.pairErr = (a, b) => G.canBreed(a) || G.canBreed(b) || G.full() || (G.related(a, b) ? 'Too closely related' : '');
-  const snap = G.snapOf = c => ({ id: c.id, name: c.name, g: c.g, p: c.p, q: c.q, breed: c.breed, comp: c.comp, traits: c.traits, gen: c.gen, odd: c.odd, sex: c.sex, happy: c.happy, seed: c.seed, mk: c.mk, xg: c.xg });
+  const snap = G.snapOf = c => ({ id: c.id, name: c.name, g: c.g, p: c.p, q: c.q, breed: c.breed, comp: c.comp, traits: c.traits, gen: c.gen, odd: c.odd, sex: c.sex, happy: c.happy, seed: c.seed, mk: c.mk, xg: c.xg, ...(c.vw ? { vw: c.vw } : {}) });
   G.pair = (mom, dad, o = {}) => {
     const stud = o.stud, e = stud ? G.canBreed(mom) || G.full() : G.pairErr(mom, dad); if (e) { toast(e, 'bad'); return false; }
     const w = G.meetErr && G.meetErr(mom, dad, !!stud); if (w) { toast(w.t, 'info', w.c[0].id); return false; }
@@ -317,7 +317,7 @@
     { const b = S.stats.born; if (b < 7) for (const k of kits) k.hurry = b ? .2 : .5; }
     G.log(mom, `Gave birth to ${n} kitten${n > 1 ? 's' : ''}`); const dc = G.cat(p.dad.id); if (dc) G.log(dc, `Became father of ${n}`);
     S.stats.born += n; for (const k of kits) { G.emit('kitspawn', { k, mom, i: kits.indexOf(k) }); addCat(k, `Born to ${mom.name} and ${p.dad.name}`); }
-    G.addXp(G.XP.birth + n * G.XP.kit, 'Breeding', mom); S.births.push({ mom: mom.id, momN: mom.name, dadN: p.dad.name, kits: kits.map(k => k.id), d: Math.floor(S.day) }); ev('birth', n); G.emit('birth', { mom, kits });
+    G.addXp(G.XP.birth + n * G.XP.kit, 'Breeding', mom); S.births.push({ mom: mom.id, momN: mom.name, dadN: p.dad.name, dad: p.dad, kits: kits.map(k => k.id), d: Math.floor(S.day) }); ev('birth', n); G.emit('birth', { mom, kits });
   }
 
   /* ---------- care ---------- */
@@ -582,7 +582,7 @@
       const at = { cafe: ['counter', -2.7, -3.05], spa: ['tub', -2.7, -2.92], garden: ['moonpond', 2.55, -2.8], play: ['playpit', 2.7, -2.95], nursery: ['crib', -2.95, -3.25] }; for (const k in at) if (o.rooms[k]) { const [id, x, z] = at[k], R = G.R[k]; o.items.push({ id, uid: o.uid++, x: (R.col - 1) * G.ROOM + x, z: (R.row - 1) * G.ROOM + z, r: 0, st: 0 }); }
       o.t6 = 1; if (o.started) o.news = 2;
     } if (!o.t7) { o.t7 = 1; if (o.started) o.news = o.news === 2 ? 4 : 3; } if (!o.t8) UPG8(o);
-    if (!o.t9) { const w = Math.round(41 * Math.pow(o.lvl, 1.55) * (1 + Math.pow(Math.max(0, o.lvl - 5) / 7, 1.25))); o.xp = Math.floor(clamp((o.xp || 0) / w, 0, .97) * G.xpNeed(o.lvl)); o.t9 = 1; o.gl0 = o.lvl; if (o.started) { if (o.news) o.nw5 = 5; else o.news = 5; } } if (!o.t10) { o.t10 = 1; if (o.started) { if (o.nw5) o.nw5 = 7; else if (o.news === 5) o.news = 7; else if (o.news) o.nw5 = 6; else o.news = 6; } } if (!o.t11) { o.t11 = 1; if (o.started) { if (o.news) o.nw8 = 8; else o.news = 8; } } if (!o.t12) { o.t12 = 1; o.tp9 = {}; if (o.started) { if (o.news) o.nw9 = 9; else o.news = 9; } } if (!o.t13) { o.t13 = 1; if (o.started) { if (o.news) o.nw10 = 10; else o.news = 10; } } /* levels go faster now: same level, same share of the bar */
+    if (!o.t9) { const w = Math.round(41 * Math.pow(o.lvl, 1.55) * (1 + Math.pow(Math.max(0, o.lvl - 5) / 7, 1.25))); o.xp = Math.floor(clamp((o.xp || 0) / w, 0, .97) * G.xpNeed(o.lvl)); o.t9 = 1; o.gl0 = o.lvl; if (o.started) { if (o.news) o.nw5 = 5; else o.news = 5; } } if (!o.t10) { o.t10 = 1; if (o.started) { if (o.nw5) o.nw5 = 7; else if (o.news === 5) o.news = 7; else if (o.news) o.nw5 = 6; else o.news = 6; } } if (!o.t11) { o.t11 = 1; if (o.started) { if (o.news) o.nw8 = 8; else o.news = 8; } } if (!o.t12) { o.t12 = 1; o.tp9 = {}; if (o.started) { if (o.news) o.nw9 = 9; else o.news = 9; } } if (!o.t13) { o.t13 = 1; if (o.started) { if (o.news) o.nw10 = 10; else o.news = 10; } } if (!o.t14) { o.t14 = 1; if (o.started) { if (o.news) o.nw11 = 11; else o.news = 11; } } /* levels go faster now: same level, same share of the bar */
     S.store = S.store || []; S.mice = S.mice || {};
     S.an = S.an && S.an.days ? S.an : fresh(); if (!S.an.lv) S.an.lv = {}; S.set.pace = G.DAYS[S.set.pace] ? S.set.pace : 'normal'; G.DAY = G.DAYS[S.set.pace]; S.rel = S.rel || {}; S.doors = S.doors || {}; S.ped = S.ped || {}; S.births = S.births || []; G.tidy(); G.setNextId(o.nx || 1e5); for (const c of S.cats) if (c.court && !c.court.dad && !S.cats.some(m => m.court && m.court.with === c.id)) c.court = null; for (const b of G.BREEDS) { S.mk.idx[b.id] = S.mk.idx[b.id] || 1; S.mk.hist[b.id] = S.mk.hist[b.id] || [1]; } if (!S.coat && G.coatSee) G.coats.hush(() => S.cats.forEach(G.coatSee)); return S; };
 }

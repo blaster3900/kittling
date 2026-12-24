@@ -726,5 +726,5 @@
     if (d <= (end && !a.fit ? Math.max(st, .008) : st + .03)) { const e = Math.min(1, st / (d || 1)); a.x += dx * e; a.z += dz * e; a.pi++; a.gd = 1e9; if (a.pi < P2.length) return false; if (a.fit) { const f = a.fit; a.fit = null; if (hyp(f[0] - a.x, f[1] - a.z) > .03) { a.path = [[a.x, a.z], f]; a.pi = 1; a.loose = 1; return false; } } a.v = 0; return true; }
     const mw = Math.max((near && end) || stuck || a.loose ? 1 : near ? .5 : 0, clamp((off - 1.3) * 1.5)), m = a.mx = (a.mx || 0) + clamp(mw - (a.mx || 0), -6 * dt, (end && d < .2 ? 9 : 4) * dt), hx = Math.sin(a.yaw) * (1 - m) + dx / d * m, hz = Math.cos(a.yaw) * (1 - m) + dz / d * m, l = hyp(hx, hz) || 1; let x = a.x + hx / l * st, z = a.z + hz / l * st; if (!a.loose && !okStep(a.x, a.z, x, z)) { x = a.x + dx / d * st; z = a.z + dz / d * st; } a.x = x; a.z = z; return false;
   }
-  H.api = { move, turn, go, here, release, getDown, choose, wander, up, act, busy, reach, stop, hop: jump };
+  H.api = { move, turn, go, here, release, getDown, choose, wander, meet, up, act, busy, reach, stop, hop: jump };
 }
