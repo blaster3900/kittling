@@ -16,6 +16,18 @@
       ['feed3', 'Frischeautomat', 16, 2600, 4, 'Gekühlt und luftdicht, mit zwei Näpfen. Katzen gehen besser gelaunt vom Tisch. Fasst 80 Portionen.', 'Jede Mahlzeit macht glücklicher', { cap: 80, com: 6, diet: 1, fresh: 1 }],
       ['feed4', 'Partyautomat', 23, 4800, 8, 'Mit Kamera und Essensglocke. Läute, und alle kommen angerannt. Fasst 110 Portionen.', 'Eine Essensglocke, die alle Katzen ruft', { cap: 110, com: 10, diet: 1, fresh: 1.4, bell: 1 }],
       ['feed5', 'Kochroboter', 32, 9800, 14, 'Zwei kleine Arme und eine hohe Mütze. Kocht jeden Morgen etwas Besonderes. Fasst 160 Portionen.', 'Jeden Tag ein Spezialgericht: Alle freuen sich', { cap: 160, com: 18, diet: 1, fresh: 2, bell: 1, chef: 1 }]]),
+    L('pantry', 'Vorratsschrank', 'jar', 'care', 2, 1, { one: 1 }, [
+      ['pantry1', 'Futterregal', 1, 60, 0, 'Hier wohnen Trockenfutter und Dosen. Platz für 30 Portionen.', 'Platz für 30 Portionen', { hold: 30, com: 1 }],
+      ['pantry2', 'Küchenschrank', 5, 320, 2, 'Jetzt passen die großen Säcke hinein, und die sind am günstigsten. Platz für 60 Portionen.', 'Platz für 60 Portionen, große Säcke passen hinein', { hold: 60, com: 3 }],
+      ['pantry3', 'Glasvitrine', 10, 980, 4, 'Leo der Briefträger kann morgens Nachschub bringen, wenn du magst. Platz für 120 Portionen.', 'Platz für 120 Portionen, Lieferung am Morgen', { hold: 120, com: 6, bring: 1 }],
+      ['pantry4', 'Speisekammer mit Leiter', 17, 2900, 8, 'Wer so viel kauft, bekommt einen Freundschaftspreis. Platz für 220 Portionen.', 'Platz für 220 Portionen, Trockenfutter 5 % billiger', { hold: 220, com: 11, bring: 1, off: .05 }],
+      ['pantry5', 'Sternenschrank', 26, 7000, 14, 'Der schönste Schrank der Bero Lane, von innen beleuchtet. Platz für 400 Portionen.', 'Platz für 400 Portionen, Trockenfutter 10 % billiger', { hold: 400, com: 20, bring: 1, off: .1, light: 1 }]]),
+    L('fridge', 'Kühlschrank', 'cold9', 'care', 2, 1, { one: 1 }, [
+      ['fridge1', 'Kühlbox', 4, 120, 0, 'Für Frisches: Pastete, Pute, Fisch. Platz für 20 Portionen.', 'Platz für 20 frische Portionen', { hold: 20, com: 1 }],
+      ['fridge2', 'Kleiner Kühlschrank', 8, 540, 2, 'Summt nachts ein leises Lied. Platz für 40 Portionen.', 'Platz für 40 frische Portionen', { hold: 40, com: 3 }],
+      ['fridge3', 'Familienkühlschrank', 13, 1500, 4, 'Leo klingelt, und das Frische wandert direkt hinein. Platz für 80 Portionen.', 'Platz für 80 frische Portionen, Lieferung am Morgen', { hold: 80, com: 6, bring: 1 }],
+      ['fridge4', 'Kühlschrank mit Glastür', 20, 3700, 8, 'Man kann hineinschauen, ohne die Kälte herauszulassen. Die Katzen tun das. Stundenlang. Platz für 150 Portionen.', 'Platz für 150 frische Portionen, Frisches 5 % billiger', { hold: 150, com: 12, bring: 1, off: .05, light: 1 }],
+      ['fridge5', 'Polarkühlschrank', 29, 8200, 14, 'Drinnen schneit es, und niemand weiß, warum. Platz für 280 Portionen.', 'Platz für 280 frische Portionen, Frisches 10 % billiger', { hold: 280, com: 22, bring: 1, off: .1, light: 1 }]]),
     L('fount', 'Trinkbrunnen', 'drop', 'care', 2, 2, { use: 'drink' }, [
       ['fountain', 'Trinkbrunnen', 4, 240, 0, 'Frisches fließendes Wasser hält alle Katzen gesünder.', 'Fließendes Wasser: gesündere Katzen', { pow: 8, com: 3 }],
       ['fount2', 'Filterbrunnen', 7, 620, 2, 'Du kannst zusehen, wie das Wasser durch drei Filter läuft.', 'Saubereres Wasser, stärkere Wirkung', { pow: 10, com: 5 }],

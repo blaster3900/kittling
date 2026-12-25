@@ -8,7 +8,7 @@
     if (c._br) return c._br; const h = i => { const x = Math.sin(c.seed[0] * 12.9898 + c.seed[1] * 4.1414 + i * 78.233) * 43758.5453; return x - Math.floor(x); };
     const b = { bold: .5 + (h(1) - .5) * .7, temper: .36 + (h(2) - .5) * .6, social: .52 + (h(3) - .5) * .7, clock: (h(4) - .5) * 3, taste: {} };
     for (const t of c.traits) { const e = EFF[t] || [0, 0, 0]; add(b, 'bold', e[0]); add(b, 'temper', e[1]); add(b, 'social', e[2]); } for (const k of ['bold', 'temper', 'social']) b[k] = clamp(b[k], .04, .98);
-    Object.keys(G.TASTE).forEach((k, i) => { b.taste[k] = .45 + h(10 + i) * 1.2; }); if (c.traits.includes('lazy')) b.taste.sleep += .5; if (c.traits.includes('playful')) b.taste.ball += .4; if (c.traits.includes('curious')) b.taste.window += .3; if (c.traits.includes('shy')) b.taste.hide += .5; if (c.traits.includes('cuddly')) b.taste.people += .5; b.taste.company = .3 + b.social * 1.2;
+    Object.keys(G.TASTE).forEach((k, i) => { b.taste[k] = .45 + h(10 + i) * 1.2; }); if (c.traits.includes('lazy')) b.taste.sleep += .5; if (c.traits.includes('playful')) b.taste.ball += .4; if (c.traits.includes('curious')) b.taste.window += .3; if (c.traits.includes('shy')) b.taste.hide += .5; if (c.traits.includes('cuddly')) b.taste.people += .5; const hab = G.B[c.breed] && G.B[c.breed].hab; if (hab) for (const k in hab) if (G.TASTE[k]) b.taste[k] += hab[k]; b.taste.company = .3 + b.social * 1.2 + (hab && hab.company || 0);
     const l = Object.entries(b.taste).sort((x, y) => y[1] - x[1]); b.loves = [l[0][0], l[1][0]]; b.hates = l[l.length - 1][0];
     Object.defineProperty(c, '_br', { value: b, enumerable: false, configurable: true }); return b;
   };

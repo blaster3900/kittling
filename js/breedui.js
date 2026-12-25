@@ -1,0 +1,41 @@
+/* The page of a breed: how it grows up, where it is from, what it likes, which coats it comes in and what its kittens inherit.
+   And the wish list for the market: with a hundred breeds you may tell the dealers which one to look out for. */
+{
+  const UI = G.ui, A = UI.A, { pic, m$, esc } = UI.h, ic = G.ic, S = () => G.S(), C = G.coats;
+  const FROM = {
+    dsh: 'Everywhere', dlh: 'Everywhere', ash: 'United States', bsh: 'Great Britain', sia: 'Thailand', bur: 'Myanmar', aby: 'Indian Ocean coast', jbt: 'Japan', rus: 'Russia', per: 'Iran', rex: 'Great Britain', van: 'Turkey', nfc: 'Norway', bir: 'Myanmar', cur: 'United States', fol: 'Great Britain', rag: 'United States', mun: 'United States', mau: 'Egypt', mco: 'United States', sph: 'Canada', ben: 'United States', sav: 'United States',
+    kor: 'Thailand', lap: 'United States', mnx: 'Isle of Man', crx: 'Great Britain', ang: 'Turkey', chx: 'France', sib: 'Russia', sga: 'Singapore', slk: 'United States', pxb: 'United States', cha: 'United States', kmn: 'Thailand', eur: 'Northern Europe', tha: 'Thailand', bra: 'Brazil', aeg: 'Greece', arm: 'Arabian Peninsula', cyp: 'Cyprus', wir: 'United States', dli: 'China', kur: 'Kuril Islands', grx: 'Germany', abo: 'United States', don: 'Russia', mek: 'Southeast Asia', kar: 'Karelia', sok: 'Kenya', raa: 'Indonesia', kan: 'Israel', kja: 'Thailand', sup: 'Thailand', toy: 'Russia',
+    exo: 'United States', him: 'United States', oci: 'United States', bml: 'Great Britain', ton: 'Canada', tgr: 'United States', min: 'United States', klt: 'United States', bam: 'United States', lyk: 'United States', chi: 'United States', dwf: 'United States', hav: 'Great Britain', yrk: 'United States', sno: 'United States', ori: 'Great Britain', bal: 'United States', som: 'United States', neb: 'United States', bom: 'United States', mst: 'Australia', rgm: 'United States', blh: 'Great Britain', fdx: 'Canada', srg: 'United States', ptb: 'Russia', elf: 'United States', lev: 'Ukraine', kin: 'United States', sko: 'United States', lam: 'United States', hil: 'United States', gen: 'United States',
+    cym: 'Canada', olh: 'Great Britain', nev: 'Russia', asn: 'Great Britain', tif: 'Great Britain', cps: 'Great Britain', jav: 'United States', csp: 'United States', msk: 'United States', rwh: 'Australia', fwh: 'Great Britain', tsm: 'New Zealand',
+  };
+  /* one family of model cats per breed: the same cat as a baby, half grown and grown up */
+  const FAM = {}, fam = id => FAM[id] || (FAM[id] = [3, 8.5, 0].map((a, i) => { const d = UI.demo(id); if (!a) return d; const c = { ...d, g: d.g, p: d.p, id: d.id + 'k' + i, born: G.bornAt(S().day, a) }; if (d.mk) c.mk = d.mk; if (d.xg) c.xg = d.xg; return c; }));
+  /* what this breed looks like in practice: two hundred cats, counted */
+  const SEEN = {}, seen = id => {
+    if (SEEN[id]) return SEEN[id]; const n = 220, keep = G.nextId(), col = {}, mk = {}, kg = [9, 0]; for (let i = 0; i < n; i++) { const c = G.founder(id, i % 2 ? 'f' : 'm', S().day, 24), l = G.look(c); c.w = 1; if (l.fx) continue; col[l.name] = (col[l.name] || 0) + 1 / n; for (const m of new Set(l.marks)) mk[m] = (mk[m] || 0) + 1 / n; if (i < 60) { const k = G.kg(c); kg[0] = Math.min(kg[0], k); kg[1] = Math.max(kg[1], k); } } G.setNextId(keep);
+    const s = o => Object.entries(o).sort((a, b) => b[1] - a[1]); return SEEN[id] = { col: s(col), mk: s(mk), kg };
+  };
+  /* what the kittens get from it */
+  const ONE = 'one parent is enough', TWO = 'only if both parents have it', HALF = 'about half of the kittens';
+  const pass = b => { const g = b.g, all = (l, a) => g[l] !== G.WILD[l] && g[l].length && g[l].every(x => x[0] === a), any = (l, a) => g[l] !== G.WILD[l] && g[l].some(x => x[0] === a), o = [], add = (n, h) => o.push([n, h]);
+    if (any('F', 'F')) add('Folded ears', HALF); if (any('U', 'U')) add('Curled ears', ONE); if (any('M', 'M')) add('Short legs', HALF); if (any('M', 'Tb')) add('Toy size', 'half from each parent'); if (any('K', 'N')) add('No tail', HALF); if (all('K', 'K')) add('Bobtail', TWO); if (any('K', 'Kb')) add('Long bobtail', ONE);
+    if (all('H', 'h')) add('Hairless', TWO); if (any('H', 'Hp')) add('Hairless', ONE); if (any('R', 'Se')) add('Curls', ONE); if (all('R', 'r')) add('Waves', TWO); if (any('R', 'Wh')) add('Wire coat', ONE); if (b.tu) add('Lynx tips', 'a little from each parent'); if (any('C', 'cs')) add('Colour points', TWO); if (any('C', 'cb')) add('Sepia', TWO); if (any('L', 'l')) add('Long coat', TWO); if (any('W', 'W')) add('White coat', ONE); return o; };
+  const likes = b => b.hab ? Object.entries(b.hab).filter(x => G.TASTE[x[0]]).sort((x, y) => y[1] - x[1]).slice(0, 2).map(x => G.TASTE[x[0]]) : [];
+  const forSale = b => !b.mix && b.lvl <= S().lvl || b.mix && S().dex[b.id];
+
+  A.breedinfo = id => {
+    const b = G.B[id], s = S(), k = s.dex[id], T = G.TIERS[b.tier], show = k || !b.mix;
+    if (!show) { const P = [b.mix, ...(b.alt || [])]; return UI.modal(`<div class="bq9">${ic('paw', 'l')}</div><h2>Undiscovered breed</h2><p>Someone has to breed it first. It might as well be you.</p><div class="un"><span>${T.n} rank</span>${P.map(p => `<span>${p.map(x => s.dex[x] ? G.B[x].name : '?').join(' × ')}</span>`).join('')}</div><div class="act"><button class="b" data-a="shut">Close</button></div>`, 'n'); }
+    const q = seen(id), lk = likes(b), ps = pass(b), w = s.mk.want && s.mk.want.b === id, F = fam(id), row = (n, v) => `<span>${n}</span><span>${v}</span>`, top = q.col.slice(0, 6), more = q.col.length - top.length, mk = q.mk.filter(([m, v]) => G.MARKS[m] && v > .06 && G.MARKS[m].k !== 'c').slice(0, 6);
+    UI.modal(`<h2>${b.name}</h2><div class="fam9">${F.map((c, i) => `<figure>${pic(c)}<figcaption>${['Kitten', 'Half grown', 'Grown up'][i]}</figcaption></figure>`).join('')}</div><p>${b.desc}</p>
+      <div class="un"><span style="background:${T.c};color:#fff">${T.n} rank</span><span>About ${G.money(b.price)} coins</span>${b.mix ? `<span>${[b.mix, ...(b.alt || [])].map(p => p.map(x => s.dex[x] ? G.B[x].name : '?').join(' × ')).join('</span><span>')}</span>` : b.lvl > s.lvl ? `<span>Market at level ${b.lvl}</span>` : ''}</div>
+      <div class="kv9">${row('Home', FROM[id])}${row('Weight', `${G.dec(q.kg[0])} to ${G.dec(q.kg[1])} kg`)}${row('Litter', `${b.litter[0]} to ${b.litter[1]} kittens`)}${row('Nature', b.tags.map(t => G.TRAITS[t].n).join(', '))}${lk.length ? row('Likes', lk.join(', ')) : ''}</div>
+      <h3 class="sec">Coats it comes in</h3><div class="col9">${top.map(([n, v]) => `<div><span>${n}</span><i style="--w:${Math.max(4, Math.round(v / top[0][1] * 100))}%"></i><b>${v < .01 ? '&lt;1' : Math.round(v * 100)}%</b></div>`).join('')}</div>${more > 0 ? `<p class="sz mut">And ${more} more, some of them very rare.</p>` : ''}${mk.length ? `<div class="mks" style="justify-content:center;margin-top:8px">${mk.map(([m]) => `<span class="mkc k${C.cls(m)}"><i></i>${G.MARKS[m].n}</span>`).join('')}</div>` : ''}
+      ${ps.length ? `<h3 class="sec">What the kittens inherit</h3><div class="kv9">${ps.map(([n, h]) => row(n, h)).join('')}</div>` : ''}
+      ${UI.mastBox(b)}<div class="act">${forSale(b) ? `<button class="b ${w ? '' : 't'}" data-a="want9:${id}">${w ? 'Stop looking' : ic('find', 's') + ' Look out for one'}</button>` : ''}<button class="b ${forSale(b) ? 'g' : ''}" data-a="shut">Close</button></div>`, 'n bp9');
+  };
+  A.want9 = id => { const m = S().mk, on = !(m.want && m.want.b === id); m.want = on ? { b: id, d: S().day } : null; UI.shut(); G.emit('sound', on ? 'good' : 'tick'); if (on) { const here = S().listings.some(l => l.cat.breed === id); G.toast(here ? `There is a ${G.B[id].name} on the market right now.` : `The dealers will look out for a ${G.B[id].name}. It can take a few days.`, 'good'); } UI.dirty = true; };
+  /* it is there: say so once a day */
+  G.on('market', () => { const m = S().mk, w = m.want; if (!w || !UI.live) return; const l = S().listings.find(x => x.cat.breed === w.b); if (l && w.t !== l.cat.id) { w.t = l.cat.id; UI.banner({ c: l.cat, t: `A ${G.B[w.b].name} is for sale`, s: `${l.cat.name} is on the market, just as you asked.`, snd: 'friend', d: 6, go: () => { UI.tab.market = 'buy'; UI.open('market'); } }); } });
+  G.on('catadd', c => { const m = S() && S().mk; if (m && m.want && c.breed === m.want.b) m.want = null; });
+}

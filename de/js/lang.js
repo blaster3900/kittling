@@ -18,7 +18,7 @@
   const top = () => { const m = document.querySelector('#modal .kltop'); if (m && !document.querySelector('#modal .lng')) m.insertAdjacentHTML('afterend', row('st')); };
   new MutationObserver(top).observe(document.getElementById('modal'), { childList: true, subtree: true });
   /* somebody with a German device who has been playing in English: tell them once */
-  const ls = UI.lifeStep; let t = 0; UI.lifeStep = dt => { ls(dt); if (t < 0 || !UI.live) return; if (G.lang !== 'en' || get(KEY) || !/^de\b/i.test((navigator.languages || [])[0] || navigator.language || '')) { t = -1; return; } if ((t += dt) < 14 || UI.busy || UI.p || G.world.play.scene || S().tut < 5 || document.querySelector('#coach:not([hidden])')) return; t = -1; if (set(KEY, 'en')) UI.coach({ i: 'mail', t: 'Kittling gibt es jetzt auch auf Deutsch.', b: [['Auf Deutsch spielen', 'lang:de', 't']], x: 'nocoach', k: 'lang', life: 24 }); };
+  const ls = UI.lifeStep; let t = 0; UI.lifeStep = dt => { ls(dt); if (t < 0 || !UI.live) return; if (G.lang !== 'en' || get(KEY) || !/^de\b/i.test((navigator.languages || [])[0] || navigator.language || '')) { t = -1; return; } if ((t += dt) < 14 || UI.busy || UI.p || G.world.play.scene || S().tut < 6 || document.querySelector('#coach:not([hidden])')) return; t = -1; if (set(KEY, 'en')) UI.coach({ i: 'mail', t: 'Kittling gibt es jetzt auch auf Deutsch.', b: [['Auf Deutsch spielen', 'lang:de', 't']], x: 'nocoach', k: 'lang', life: 24 }); };
   /* i18n:on */
 
   /* ---------- a saved game keeps some sentences (diaries, offers, news). They change their language with you ---------- */

@@ -22,7 +22,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Nunito:wght@500;700;800&display=swap">
-<link rel="stylesheet" href="css/style.css?v=20261225a">
+<link rel="stylesheet" href="css/style.css?v=20261225b">
 </head>
 <body>
 <canvas id="view" aria-label="Your cat house in 3D"></canvas>
@@ -39,13 +39,13 @@
 <script>
 /* German has its own copy of every script in de/js. The player's choice counts; the first time the device decides, but a game that is already running keeps its language */
 (() => {
-  const V = '?v=20261225a', K = 'kittling-lang', q = new URLSearchParams(location.search), get = k => { try { return localStorage.getItem(k); } catch (e) { return null; } };
+  const V = '?v=20261225b', K = 'kittling-lang', q = new URLSearchParams(location.search), get = k => { try { return localStorage.getItem(k); } catch (e) { return null; } };
   let l = q.get('lang'); if (l === 'de' || l === 'en') { let ok = 0; try { localStorage.setItem(K, l); ok = get(K) === l; } catch (e) { } if (ok) { q.delete('lang'); try { history.replaceState(null, '', location.pathname + (String(q) ? '?' + q : '') + location.hash); } catch (e) { } } }
   else { l = get(K); if (l !== 'de' && l !== 'en') l = !get('purrfect-pedigree-1') && /^de\b/i.test((navigator.languages || [])[0] || navigator.language || '') ? 'de' : 'en'; }
   if (l === 'de') { document.documentElement.lang = 'de'; document.getElementById('view').setAttribute('aria-label', 'Dein Katzenhaus in 3D'); document.getElementById('bootmsg').textContent = 'Jemand Kleines ist auf dem Weg nach oben'; }
   /* a script that did not arrive (weak signal): load the page again, a few times, then ask */
   let bad = 0; const miss = () => { if (bad++) return; let n = 9; try { n = +sessionStorage.getItem('kittling-try') || 0; sessionStorage.setItem('kittling-try', n + 1); } catch (e) { } if (n < 3) return setTimeout(() => location.reload(), 500 + n * 1200); document.getElementById('bootmsg').textContent = l === 'de' ? 'Ein Teil des Spiels kam nicht an. Tippe, um es noch einmal zu versuchen.' : 'A part of the game did not arrive. Tap to try again.'; document.getElementById('boot').onclick = () => { try { sessionStorage.removeItem('kittling-try'); } catch (e) { } location.reload(); }; };
-  for (const n of 'brand screen lib/three.min data lifedata genetics coats sim lines life visit daily friends brain behavior yard dirt fur bath claws catmesh catrender catrig furniture furniture2 furniture3 furniture4 furniture5 furniture6 outfit scenery world camera play cleanup wear comb bathview cards mice town step icons icons2 icons3 sounds music audio clinic physio ui lifeui share stepui dailyui coatbook friendsui dateui safe seek homeui cleanui coatui lineui peek crew clip joy diet lanejob xp arcade games1 games2 games3 quests lang main'.split(' ')) { const s = document.createElement('script'); s.src = (n[0] === 'l' && n[3] === '/' ? n : (l === 'de' ? 'de/js/' : 'js/') + n) + '.js' + V; s.async = false; s.onerror = miss; s.onload = () => { if (n === 'main' && !bad) try { sessionStorage.removeItem('kittling-try'); } catch (e) { } }; document.body.append(s); }
+  for (const n of 'brand screen lib/three.min data lifedata genetics coats sim lines pantry life visit daily friends brain behavior yard dirt fur bath claws catmesh catrender catrig furniture furniture2 furniture3 furniture4 furniture5 furniture6 furniture7 outfit scenery world camera play cleanup wear comb bathview cards mice town step icons icons2 icons3 sounds music audio clinic physio ui lifeui share stepui dailyui coatbook breedui friendsui dateui keep safe seek homeui cleanui coatui lineui peek crew clip joy diet store larderui lanejob xp arcade games1 games2 games3 quests lang main'.split(' ')) { const s = document.createElement('script'); s.src = (n[0] === 'l' && n[3] === '/' ? n : (l === 'de' ? 'de/js/' : 'js/') + n) + '.js' + V; s.async = false; s.onerror = miss; s.onload = () => { if (n === 'main' && !bad) try { sessionStorage.removeItem('kittling-try'); } catch (e) { } }; document.body.append(s); }
 })();
 </script>
 </body>

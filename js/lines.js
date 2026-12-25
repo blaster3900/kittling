@@ -16,6 +16,18 @@
       ['feed3', 'Fresh feeder', 16, 2600, 4, 'Cooled and airtight, with two bowls. Cats leave the table in a better mood. Holds 80 meals.', 'Every meal makes cats happier', { cap: 80, com: 6, diet: 1, fresh: 1 }],
       ['feed4', 'Party feeder', 23, 4800, 8, 'Has a camera and a dinner bell. Ring it and everybody comes running. Holds 110 meals.', 'A dinner bell that calls all cats', { cap: 110, com: 10, diet: 1, fresh: 1.4, bell: 1 }],
       ['feed5', 'Chef robot', 32, 9800, 14, 'Two little arms and one tall hat. Cooks something special every morning. Holds 160 meals.', 'A special dish a day: everybody cheers up', { cap: 160, com: 18, diet: 1, fresh: 2, bell: 1, chef: 1 }]]),
+    L('pantry', 'Food cupboard', 'jar', 'care', 2, 1, { one: 1 }, [
+      ['pantry1', 'Food shelf', 1, 60, 0, 'Dry food and tins live here. Room for 30 meals.', 'Room for 30 meals', { hold: 30, com: 1 }],
+      ['pantry2', 'Kitchen cupboard', 5, 320, 2, 'Now the big sacks fit in, and those are the cheap ones. Room for 60 meals.', 'Room for 60 meals, big sacks fit in', { hold: 60, com: 3 }],
+      ['pantry3', 'Glass larder', 10, 980, 4, 'Leo the postman can bring refills in the morning, if you like. Room for 120 meals.', 'Room for 120 meals, delivery in the morning', { hold: 120, com: 6, bring: 1 }],
+      ['pantry4', 'Larder with a ladder', 17, 2900, 8, 'Whoever buys this much gets a friendly price. Room for 220 meals.', 'Room for 220 meals, dry food 5% cheaper', { hold: 220, com: 11, bring: 1, off: .05 }],
+      ['pantry5', 'Star larder', 26, 7000, 14, 'The nicest cupboard on Bero Lane, lit from inside. Room for 400 meals.', 'Room for 400 meals, dry food 10% cheaper', { hold: 400, com: 20, bring: 1, off: .1, light: 1 }]]),
+    L('fridge', 'Fridge', 'cold9', 'care', 2, 1, { one: 1 }, [
+      ['fridge1', 'Cool box', 4, 120, 0, 'For fresh food: pâté, turkey, fish. Room for 20 meals.', 'Room for 20 fresh meals', { hold: 20, com: 1 }],
+      ['fridge2', 'Little fridge', 8, 540, 2, 'Hums a quiet song at night. Room for 40 meals.', 'Room for 40 fresh meals', { hold: 40, com: 3 }],
+      ['fridge3', 'Family fridge', 13, 1500, 4, 'Leo rings, and the fresh food goes straight in. Room for 80 meals.', 'Room for 80 fresh meals, delivery in the morning', { hold: 80, com: 6, bring: 1 }],
+      ['fridge4', 'Glass door fridge', 20, 3700, 8, 'You can look inside without letting the cold out. The cats do. For hours. Room for 150 meals.', 'Room for 150 fresh meals, fresh food 5% cheaper', { hold: 150, com: 12, bring: 1, off: .05, light: 1 }],
+      ['fridge5', 'Polar fridge', 29, 8200, 14, 'Snow falls inside, and nobody knows why. Room for 280 meals.', 'Room for 280 fresh meals, fresh food 10% cheaper', { hold: 280, com: 22, bring: 1, off: .1, light: 1 }]]),
     L('fount', 'Water fountain', 'drop', 'care', 2, 2, { use: 'drink' }, [
       ['fountain', 'Water fountain', 4, 240, 0, 'Fresh running water keeps every cat healthier.', 'Running water: healthier cats', { pow: 8, com: 3 }],
       ['fount2', 'Filter fountain', 7, 620, 2, 'You can watch the water run through three filters.', 'Cleaner water, stronger effect', { pow: 10, com: 5 }],

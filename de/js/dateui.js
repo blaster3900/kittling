@@ -5,7 +5,7 @@
   UI.meetWhy = (mom, dad, stud) => G.meetErr(mom, dad, !!stud);
   /* the part of the breeding page under the forecast: one line that says how things stand, one button that does the sensible thing */
   UI.pairRow = (mom, dad, stud, e) => {
-    const fee = stud ? stud.from ? `Paaren, ein Gefallen von ${esc(stud.from)}` : `Paaren für ${G.money(stud.fee)}` : 'Paaren', line = (i, t, s, k = '') => `<div class="box pwy ${k}">${ic(i)}<span><b>${esc(t)}</b>${s ? `<small>${esc(s)}</small>` : ''}</span></div>`;
+    const fee = stud ? stud.from ? `Paaren, ein Gefallen von ${esc(stud.from)}` : `Paaren ${UI.h.cst(stud.fee)}` : 'Paaren', line = (i, t, s, k = '') => `<div class="box pwy ${k}">${ic(i)}<span><b>${esc(t)}</b>${s ? `<small>${esc(s)}</small>` : ''}</span></div>`;
     if (e) return `<button class="b w" data-a="pair" disabled>${esc(e)}</button>`; const w = UI.meetWhy(mom, dad, stud), P = S().plan;
     if (w && same(P, mom, dad, stud)) return line('moon', 'Ihr Date ist geplant.', `${w.t} Es beginnt von allein, sobald nichts im Weg ist.`, 'pl') + '<button class="b g w" data-a="unplan">Plan absagen</button>';
     if (!w) return line('okc', H.roomAt((G.agent(mom)).x, (G.agent(mom)).z) === (stud ? 0 : H.roomAt(G.agent(dad).x, G.agent(dad).z)) ? 'Beide sind wach und im selben Raum.' : stud ? `${mom.name} ist wach, und der Weg zu ihr ist frei.` : 'Beide sind wach, und der Weg zwischen ihnen ist frei.', '', 'ok') + `<button class="b w" data-a="pair">${fee}</button>`;

@@ -15,6 +15,7 @@
     per: { wb: .3 }, exo: { wb: .3 }, bsh: { wb: .22 }, blh: { wb: .28 }, fol: { wb: .18 }, sib: { wb: .3 }, nfc: { wb: .12, e: .24 }, mco: { wb: .08 }, min: { wb: .22 }, bml: { wb: .6 }, ash: { wb: .12 },
     bur: { e: .16 }, ori: { wb: .14, dm: .14 }, aby: { dm: .08 }, som: { dm: .08 }, ben: { wb: .2, ch: .1 }, chi: { ch: .12 }, tgr: { ch: .06 }, mst: {}, oci: { wb: .06 },
     sia: {}, rus: {}, kor: {}, chx: {}, hav: {}, bom: {}, lyk: {}, him: {}, bal: {}, ton: {}, sno: {}, kmn: {}, neb: {}, yrk: {}, srg: {}, sav: {}, gen: {}, cha: {}, mau: {}, pxb: {}, sga: {}, bir: {}, rag: { dm: .1 }, van: { e: .05 },
+    eur: { wb: .08, ws: .06 }, tha: {}, arm: {}, wir: { wb: .1 }, dli: {}, kur: { wb: .06 }, mek: {}, kar: { e: .05 }, sok: {}, raa: {}, kan: {}, kja: {}, sup: {}, toy: {}, olh: { wb: .14, dm: .14 }, nev: { wb: .3 }, asn: { wb: .2 }, tif: { wb: .5 }, cps: {}, jav: {}, csp: { wb: .06 }, msk: {}, rwh: {}, fwh: {},
   };
   const odds = (breed, l) => XB[breed] ? XB[breed][l] || 0 : XW[l];
   const xRoll = (breed, r) => XL.map(l => { const f = odds(breed, l); return (r() < f ? '1' : '0') + (r() < f ? '1' : '0'); }).join('');
@@ -26,7 +27,9 @@
   /* pick: mostly one parent's, blend: between the two, luck: nobody's */
   const M = C.M = [['ws', 'pick'], ['wa', 'blend'], ['as', 'luck'], ['fx', 'half'], ['so', 'luck'], ['tt', 'half'], ['sw', 'pick'], ['rw', 'blend'], ['br', 'pick'], ['sz', 'blend'], ['ro', 'pick'], ['dp', 'blend'], ['rf', 'blend'], ['ts', 'half'], ['tb', 'luck'], ['sp', 'luck'], ['ch', 'luck'], ['fv', 'luck'], ['gh', 'blend'], ['zz', 'luck']], IX = Object.fromEntries(M.map(([n], i) => [n, i]));
   const read = c => typeof c.mk === 'string' && /^\d{40}$/.test(c.mk) ? M.map((_, i) => +c.mk.slice(i * 2, i * 2 + 2) / 99) : null, write = a => a.map(v => String(Math.round(clamp(v) * 99)).padStart(2, '0')).join('');
-  C.founder = c => { const r = dice('f' + key(c)), a = M.map(() => r()); c.mk = write(a); c.xg = xRoll(c.breed, r); return c; };
+  /* marks that belong to a breed: bark swirls, broken stripes, copper hair */
+  const BM = { sok: { sw: [.84, 1] }, dli: { br: [.62, 1], dp: [.1, .5] }, sup: { rf: [.86, 1], dp: [.3, .8] }, csp: { sz: [.6, 1] }, kan: { sz: [.45, 1] }, kja: { rf: [0, .3], dp: [.5, 1], gh: [0, .5] } };
+  C.founder = c => { const r = dice('f' + key(c)), a = M.map(() => r()), bm = BM[c.breed]; if (bm) for (const k in bm) a[IX[k]] = bm[k][0] + (bm[k][1] - bm[k][0]) * a[IX[k]]; c.mk = write(a); c.xg = xRoll(c.breed, r); return c; };
   C.kitten = (c, mom, dad, rec) => {
     const r = dice('k' + key(c)), a = read(mom), b = read(dad), g = (r() + r() + r() + r() - 2) * .5;
     c.mk = write(M.map(([, how], i) => { const x = a && a[i], y = b && b[i], one = r() < .5 ? x ?? y : y ?? x, k = r(), n = (r() + r() + r() - 1.5) * .16, z = r(); if (one == null || how === 'luck') return z; if (how === 'blend') return x == null || y == null || k < .12 ? z : clamp(x + (y - x) * (.5 + g) + n); return k < (how === 'pick' ? .6 : .35) ? clamp(one + n * .3) : z; }));
@@ -44,7 +47,7 @@
   C.of = c => { const v = read(c); if (!v) return null; const x = C.genes(c), o = { v, r: dice('m' + c.mk + key(c)) }; for (const [n, i] of Object.entries(IX)) o[n] = v[i]; o.golden = has(x, 'wb') === 2; o.amber = has(x, 'e') === 2; o.caramel = has(x, 'dm') > 0; o.salmiak = has(x, 'ws') === 2; o.roan = has(x, 'rn') > 0; o.char = has(x, 'ch') > 0; o.chimera = o.ch >= .985 && o.sp > .955; return o; };
 
   /* ---------- the white: from one spot on the chest to nothing but a cap and a tail ---------- */
-  const BW = { van: [.9, 1], sno: [.24, .5], rag: [.1, .5], yrk: [.02, .3] };
+  const BW = { van: [.9, 1], sno: [.24, .5], rag: [.1, .5], yrk: [.02, .3], aeg: [.3, .98] };
   const S1 = [['lock', .1], ['mitt', .22], ['tuxe', .5], ['bico', .74], ['mask', .95], ['half', 1.01]], S2 = [['caps', .34], ['harl', .68], ['pira', .84], ['vanp', 1.01]];
   C.S1 = S1; C.S2 = S2; const COV = { lock: .03, mitt: .14, tuxe: .3, bico: .42, mask: .5, half: .5, caps: .64, harl: .76, pira: .86, vanp: .93 };
   C.white = (o, two, breed) => {
@@ -74,7 +77,7 @@
   /* one cat in ... wears this mark: counted over 240,000 cats from the lane, the market and the nursery. STD: what is ordinary for a breed adds nothing to its price */
   /*odds*/
   C.ODDS = { blac: 2, mack: 3, redd: 8, silv: 8, tuxe: 9, brok: 9, blue: 9, cali: 10, spot: 11, bico: 11, tipt: 12, mask: 13, whit: 14, odds: 17, mitt: 18, oeye: 19, torb: 20, tick: 21, harl: 21, caps: 21, smud: 23, choc: 26, bull: 27, lock: 29, bigs: 29, feve: 31, vanp: 32, ghos: 39, smok: 42, goat: 43, pira: 45, spir: 50, sepi: 53, poin: 56, half: 60, crea: 61, marb: 62, dbul: 62, mous: 63, spli: 67, lynx: 80, tort: 100, gold: 110, cara: 110, donu: 130, char: 160, lila: 180, paws: 180, roan: 190, clou: 270, cinn: 340, ambe: 370, shad: 460, tpoi: 460, mink: 700, salm: 1300, chim: 1600, fawn: 3900 };
-  C.STD = {ash: 'spir marb bull dbul torb', bsh: 'ghos', sia: 'poin choc', bur: 'sepi', aby: 'tick cinn', jbt: 'caps vanp harl pira', rus: 'ghos', van: 'vanp smud oeye', bir: 'mitt poin oeye lynx', fol: 'crea', rag: 'mitt poin caps tpoi lynx smok', mau: 'bigs', mco: 'bull', ben: 'paws char clou donu', sav: 'bigs', kor: 'smok ghos', ang: 'oeye', chx: 'ghos', sga: 'tick sepi', pxb: 'bigs', cha: 'tick', kmn: 'oeye', him: 'poin tort tpoi smok lynx', oci: 'bigs', bml: 'shad tick', ton: 'smok mink', tgr: 'char', lyk: 'smok', chi: 'clou donu paws char', hav: 'choc ghos', yrk: 'ghos mitt choc lila caps lock', sno: 'lynx harl poin', ori: 'choc torb', bal: 'poin', som: 'tick cinn', neb: 'ghos', bom: 'ghos', mst: 'bigs sepi', srg: 'bigs', gen: 'bigs'};
+  C.STD = {ash: 'spir marb bull dbul torb', bsh: 'ghos', sia: 'poin choc', bur: 'sepi', aby: 'tick cinn', jbt: 'caps vanp harl pira', rus: 'ghos', van: 'vanp smud oeye', bir: 'mitt poin oeye lynx', fol: 'crea', rag: 'mitt poin caps tpoi lynx smok', mau: 'bigs', mco: 'bull', ben: 'paws char clou donu', sav: 'bigs', kor: 'smok ghos', ang: 'oeye', chx: 'ghos', sga: 'tick sepi', pxb: 'bigs', cha: 'tick', kmn: 'oeye', him: 'poin tort tpoi smok lynx', oci: 'bigs', bml: 'shad tick', ton: 'smok mink', tgr: 'char', lyk: 'smok', chi: 'clou donu paws char', hav: 'choc ghos', yrk: 'ghos mitt choc lila caps lock', sno: 'lynx harl poin', ori: 'choc torb', bal: 'poin', som: 'tick cinn', neb: 'ghos', bom: 'ghos', mst: 'bigs sepi', srg: 'bigs', gen: 'bigs', tha: 'lynx tpoi poin', aeg: 'harl vanp pira', wir: 'bull spir smok', kur: 'torb', mek: 'lynx poin tpoi tort', sok: 'marb', raa: 'ghos lila choc', kan: 'bigs choc', sup: 'choc ghos', toy: 'torb lynx', olh: 'choc torb', nev: 'lynx poin torb tpoi', asn: 'tick smok torb sepi', tif: 'tick torb sepi shad smok', cps: 'lynx torb tpoi', jav: 'torb tpoi lynx', csp: 'bigs', msk: 'mink sepi lynx torb', rwh: 'oeye', fwh: 'oeye'};
   /*/odds*/
   C.cls = m => { const o = C.ODDS[m] || 1; return o < 15 ? 0 : o < 60 ? 1 : o < 250 ? 2 : o < 1000 ? 3 : 4; };
   const OLD = new Set('blac blue choc lila cinn fawn redd crea silv smok whit oeye cali torb tort poin lynx tpoi mink sepi feve'.split(' '));

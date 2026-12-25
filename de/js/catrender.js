@@ -107,10 +107,11 @@
   const FURLEN = .064;
 
   function coatUniforms(L) {
-    const u = { cBase: { value: lin(L.base) }, cDark: { value: lin(L.dark) }, cBelly: { value: lin(L.belly) }, cRed: { value: lin(L.red) }, cRedD: { value: lin(L.redDark) }, cRedB: { value: lin(L.redBelly) }, cPoint: { value: lin(L.pointBase) }, cSkin: { value: lin(L.bald ? (L.white > .3 || L.red_ ? '#e8b7a4' : '#b98f84') : '#e3a39a') }, cP: { value: new T.Vector4(L.pattern, L.con, L.tort, L.stripe) }, cW: { value: new T.Vector4(L.white, L.point, L.smoke, L.gloves) }, cSeed: { value: V3(...L.seed) }, cFx: { value: FXI[L.fx] || 0 }, cBald: { value: L.bald ? 1 : 0 }, cScr: { value: L.scruff }, uTime: SH.time, uKit: { value: 0 }, uMud: { value: 0 }, uFz: { value: new T.Vector4(0, 0, 0, 0) }, uFw: { value: new T.Vector4(0, 0, 0, 0) }, cM: { value: Array.from({ length: 9 }, (_, i) => L.m ? new T.Vector4(...L.m.slice(i * 4, i * 4 + 4)) : new T.Vector4(0, 0, 0, 0)) }, uNoi: { value: NOI }, uLen: { value: 0 }, uCurl: { value: L.curly ? 1 : 0 }, uDens: { value: 215 }, uFar: { value: 0 }, uPuff: { value: 0 }, uWind: { value: V3(0, 0, 0) }, uLid: { value: 0 }, uGp: { value: new T.Vector4(0, 1, 0, 9) } };
+    const u = { cBase: { value: lin(L.base) }, cDark: { value: lin(L.dark) }, cBelly: { value: lin(L.belly) }, cRed: { value: lin(L.red) }, cRedD: { value: lin(L.redDark) }, cRedB: { value: lin(L.redBelly) }, cPoint: { value: lin(L.pointBase) }, cSkin: { value: lin(L.bald ? (L.white > .3 || L.red_ ? '#e8b7a4' : '#b98f84') : '#e3a39a') }, cP: { value: new T.Vector4(L.pattern, L.con, L.tort, L.stripe) }, cW: { value: new T.Vector4(L.white, L.point, L.smoke, L.gloves) }, cSeed: { value: V3(...L.seed) }, cFx: { value: FXI[L.fx] || 0 }, cBald: { value: L.bald ? 1 : 0 }, cScr: { value: L.scruff }, uTime: SH.time, uKit: { value: 0 }, uMud: { value: 0 }, uFz: { value: new T.Vector4(0, 0, 0, 0) }, uFw: { value: new T.Vector4(0, 0, 0, 0) }, cM: { value: Array.from({ length: 9 }, (_, i) => L.m ? new T.Vector4(...L.m.slice(i * 4, i * 4 + 4)) : new T.Vector4(0, 0, 0, 0)) }, uNoi: { value: NOI }, uLen: { value: 0 }, uCurl: { value: L.curly ? 1 : L.wire ? .62 : 0 }, uDens: { value: L.wire ? 168 : 215 }, uFar: { value: 0 }, uPuff: { value: 0 }, uWind: { value: V3(0, 0, 0) }, uLid: { value: 0 }, uGp: { value: new T.Vector4(0, 1, 0, 9) } };
     return u;
   }
   function coatMaterial(L, fur) {
+    if (fur && L.bald) L = { ...L, bald: false }; /* a few hairs on bare skin are still hairs */
     const m = new T.MeshStandardMaterial({ roughness: L.bald ? .55 : .92, metalness: L.fx === 'au' ? .25 : 0, envMapIntensity: L.bald ? .6 : .35 }), u = coatUniforms(L); m.userData.u = u; if (fur) { m.alphaToCoverage = false; m.side = T.FrontSide; }
     m.onBeforeCompile = s => {
       Object.assign(s.uniforms, u);
@@ -122,7 +123,7 @@
           transformed+=normal*(fl*aSh*.86*(1.-.45*uFw.x)-uFw.y*aA.w)+cb*fl*aSh*aSh*.62; transformed.y-=fl*aSh*aSh*.16;` : 'transformed-=normal*uFw.y*aA.w;'}`);
       s.fragmentShader = s.fragmentShader.replace('#include <common>', `#include <common>\n${fur ? 'varying float vSh,vKl; varying vec4 vN0; uniform float uLen,uDens,uCurl;' : ''} varying vec3 vP0; ${COAT}`)
         .replace('#include <map_fragment>', fur ? `
-          if(vA.w*uLen<.0022)discard; vec3 an=abs(vN0.xyz); vec2 q=an.x>an.y&&an.x>an.z?vP0.zy:an.y>an.z?vP0.xz:vP0.xy; q=mat2(.8,.6,-.6,.8)*q*uDens; if(uCurl>.5)q+=vec2(sin(vSh*5.+q.y*.35),cos(vSh*5.+q.x*.35))*.9; q+=vec2(sin(vSh*7.+q.y*.21),cos(vSh*6.+q.x*.23))*vN0.w*1.25;
+          if(vA.w*uLen<.0022)discard; vec3 an=abs(vN0.xyz); vec2 q=an.x>an.y&&an.x>an.z?vP0.zy:an.y>an.z?vP0.xz:vP0.xy; q=mat2(.8,.6,-.6,.8)*q*uDens; if(uCurl>.5)q+=vec2(sin(vSh*5.+q.y*.35),cos(vSh*5.+q.x*.35))*(.9*uCurl); q+=vec2(sin(vSh*7.+q.y*.21),cos(vSh*6.+q.x*.23))*vN0.w*1.25;
           vec2 id=floor(q),ff=fract(q)-.5; float hr=h12(id+17.),hq=h12(id+71.); ff+=(vec2(hr,hq)-.5)*.6; float tip=.45+.55*hr; if(vSh>tip||length(ff)>.62*sqrt(max(0.,1.-vSh/tip))+.06)discard;
           diffuseColor.rgb=coat(mix(vSh,.6,uFar*.9))*mix(mix(.66,.93,uFar),mix(1.1,1.03,uFar),smoothstep(0.,.8,vSh))*(1.+(.18*hq-.09)*(1.-uFar*.85)); {float ky=dot(diffuseColor.rgb,vec3(.3,.55,.15)); diffuseColor.rgb=mix(diffuseColor.rgb,vec3(ky*1.02,ky*.95,ky*.86),vN0.w*.36)*(1.-.12*vN0.w)*vKl*mix(1.,.50+.12*vSh,uFw.x)*(1.+.10*uFw.z*vSh);}` : `diffuseColor.rgb=coat(uFar*.55)*${L.bald ? '1.' : 'mix(.72,.94,uFar)'}*mix(1.,.55,uFw.x);`)
         .replace('#include <roughnessmap_fragment>', '#include <roughnessmap_fragment>\n roughnessFactor*=1.-.66*uFw.x-.40*uFw.z;')
@@ -165,6 +166,6 @@
 
   /* sculpting runs in a worker when the browser allows it, so growing kittens never stutter the game */
   let wk = null, jobs = new Map(), jid = 0;
-  try { wk = new Worker('js/catworker.js'); wk.onmessage = e => { const j = jobs.get(e.data.id); jobs.delete(e.data.id); if (j) j(e.data.r); }; wk.onerror = () => { wk = null; for (const [, j] of jobs) j(null); jobs.clear(); }; } catch (e) { wk = null; }
+  try { wk = new Worker('js/catworker.js' + (((document.currentScript || {}).src || '').match(/\?.*$/) || [''])[0]); wk.onmessage = e => { const j = jobs.get(e.data.id); jobs.delete(e.data.id); if (j) j(e.data.r); }; wk.onerror = () => { wk = null; for (const [, j] of jobs) j(null); jobs.clear(); }; } catch (e) { wk = null; }
   G.sculptAsync = (L, g, w, preg, d) => new Promise(ok => { if (!wk) return ok(G.sculptAll(L, g, w, preg, d)); const id = ++jid; jobs.set(id, r => ok(r || G.sculptAll(L, g, w, preg, d))); wk.postMessage({ id, L, g, w, preg, d }); });
 }

@@ -1,7 +1,7 @@
 /* What goes into which bowl, slim and round cats, eating apart from the others, and the treat tins. */
 {
   const UI = G.ui, A = UI.A, W = G.world, H = G.house, S = () => G.S(), { $, esc } = UI.h, ic = G.ic, clamp = (v, a, b) => Math.min(b, Math.max(a, v)), low = s => G.low(s[0]) + s.slice(1);
-  const X = G.dietui = {};
+  const X = G.dietui = {}, F9 = k => G.FOODS[k];
 
   /* ---------- a bowl of each food, drawn ---------- */
   const TOP = { kibble: 'k', premium: 'm', light: 'k', kitten: 's', rich: 'm', lean: 'm', senior: 'g', garden: 'v', sea: 'f' };
@@ -13,6 +13,7 @@
   };
   const dots = (n, v, cls) => `<span class="nut ${cls}"><b>${n}</b>${[1, 2, 3, 4, 5].map(i => `<i class="${i <= v ? 'on' : ''}"></i>`).join('')}</span>`;
   const nut = f => `<span class="nuts" role="img" aria-label="Eiweiß ${f.p} von 5, Fett ${f.f} von 5, Kohlenhydrate ${f.c} von 5">${dots('Eiweiß', f.p, 'p')}${dots('Fett', f.f, 'f')}${dots('Kohlenhydrate', f.c, 'c')}</span>`;
+  X.nut = nut;
   const shape = c => { const s = G.shape(c); return `<span class="shp ${c.w < .9 ? 'lo' : c.w > 1.14 ? 'hi' : 'ok'}">${s}</span>`; };
   const room = i => (H.roomAt(i.x, i.z) || { n: 'Haus' }).n, bowls = () => S().items.filter(i => G.I[i.id].use === 'eat');
   /* everyone who can walk to this bowl right now */
@@ -21,9 +22,11 @@
   /* ---------- choosing the food for one bowl ---------- */
   X.uid = 0;
   const need = c => c.w < .9 || c.w > 1.14 || G.age(c) < G.BREED_AGE || G.stage(c) === 'senior', fit = (who, k) => who.filter(need).filter(c => G.goodFood(c, k));
+  /* who in the house would do well on it: said in the shop */
+  X.fits = k => { const l = fit(S().cats.filter(c => !c.away && G.age(c) >= G.SOLID), k); return l.length ? `Gut für ${l.slice(0, 2).map(c => esc(c.name)).join(' und ')}${l.length > 2 ? ` und ${l.length - 2} weitere` : ''}` : ''; };
   const foodCards = (sel, who) => Object.entries(G.FOODS).map((e, i) => [...e, (e[1].lvl > S().lvl ? 200 : 100 - fit(who, e[0]).length * 10) + i]).sort((a, b) => a[2] - b[2]).map(([k, f]) => {
     const L = f.lvl > S().lvl, fits = fit(who, k);
-    return `<button class="fd ${sel === k ? 'on' : ''}" data-a="setfood:${k}" ${L ? 'disabled' : ''}>${X.pic(k)}<span class="gr"><h3>${f.n}</h3><span class="sz mut">${f.d}</span>${nut(f)}${fits.length && !L ? `<span class="ffor">${ic('heart', 's')} Passt zu ${fits.slice(0, 2).map(c => esc(c.name)).join(' und ')}${fits.length > 2 ? ` und ${fits.length - 2} weitere` : ''}</span>` : ''}</span><span class="fdc">${L ? `${ic('lock', 's')} ${f.lvl}` : `${G.money(f.cost)}<small>pro Portion</small>`}</span></button>`;
+    return `<button class="fd ${sel === k ? 'on' : ''}" data-a="setfood:${k}" ${L ? 'disabled' : ''}>${X.pic(k)}<span class="gr"><h3>${f.n}</h3><span class="sz mut">${f.d}</span>${nut(f)}${fits.length && !L ? `<span class="ffor">${ic('heart', 's')} Passt zu ${fits.slice(0, 2).map(c => esc(c.name)).join(' und ')}${fits.length > 2 ? ` und ${fits.length - 2} weitere` : ''}</span>` : ''}</span><span class="fdc">${L ? `${ic('lock', 's')} ${f.lvl}` : G.stock(k) >= 1 ? `${Math.floor(G.stock(k))}<small>zu Hause</small>` : `${ic('cart9', 's')}<small>aufgebraucht</small>`}</span></button>`;
   }).join('');
   A.bowl = uid => {
     X.uid = +uid; const it = S().items.find(i => i.uid === X.uid), who = it ? X.eaters(it) : [], odd = who.filter(c => c.w < .9 || c.w > 1.14), sel = it ? G.foodOf(it) : S().food; UI.pop(null);
@@ -32,7 +35,7 @@
   A.setfood = k => {
     const it = S().items.find(i => i.uid === X.uid); if (!it) { if (G.FOODS[k]) { S().food = k; G.toast(`In alle anderen Näpfe kommt ab dem nächsten Auffüllen: ${low(G.FOODS[k].n)}.`, 'info'); } }
     else if (!G.swapFood(it, k === 'std' ? '' : k)) return;
-    const m = $('modal').querySelector('.fds'), y = m ? m.scrollTop : 0; A.bowl(X.uid); const n = $('modal').querySelector('.fds'); if (n) n.scrollTop = y; UI.render();
+    if (it && G.stock(G.foodOf(it)) < 1 && it.food !== G.foodOf(it)) G.toast(`Noch nicht zu Hause: ${low(F9(G.foodOf(it)).n)}. Im Dorfladen gibt es das.`, 'info'); const m = $('modal').querySelector('.fds'), y = m ? m.scrollTop : 0; A.bowl(X.uid); const n = $('modal').querySelector('.fds'); if (n) n.scrollTop = y; UI.render();
   };
   X.list = () => {
     const l = bowls(), s = S(); return `<div class="box"><h3>Welcher Napf bekommt was</h3><p class="sz mut" style="margin:2px 0 8px">Schlanke, runde, junge und alte Katzen brauchen verschiedenes Futter. Gib einem Napf eigenes Futter und mach dann die Tür zu.</p>${l.map(i => { const k = G.foodOf(i), who = X.eaters(i), odd = who.find(c => c.w < .9 || c.w > 1.14); return `<button class="ci fbl" data-k="fb${i.uid}" data-a="bowl:${i.uid}">${X.pic(k, 46)}<span class="gr"><h3>${G.FOODS[k].n}</h3><span class="sz mut">${G.I[i.id].n}, ${low(room(i))}</span></span>${odd ? shape(odd) : `<span class="sz mut">${who.length} ${who.length === 1 ? 'cat' : 'Katzen'}</span>`}${ic('go', 's')}</button>`; }).join('') || '<p class="empty">Noch kein Napf.</p>'}<button class="ci fbl" data-k="fb0" data-a="bowl:0">${X.pic(s.food, 46)}<span class="gr"><h3>${G.FOODS[s.food].n}</h3><span class="sz mut">Alle anderen Näpfe</span></span>${ic('go', 's')}</button></div>`;
@@ -70,5 +73,5 @@
     if (h === was) return; was = h; strip.hidden = !h; strip.innerHTML = h;
   };
   { const h0 = UI.hud; UI.hud = (...a) => { const r = h0(...a); X.tins(); return r; }; const c0 = W.setTool; if (c0) W.setTool = (...a) => { const r = c0(...a); X.tins(); return r; }; }
-  A.tin = id => { const s = S(), t = G.SUP[id]; s.tk = id; if (!s.bag[id]) { if (s.coins >= t.cost && G.buySup(t)) G.toast(`${t.qty}-mal ${low(t.n)} für ${t.cost} Münzen. Tippe auf den Boden, um eins fallen zu lassen.`, 'good'); } else G.toast(`${t.n}: ${low(t.short)}`, 'info'); UI.hud(); X.tins(); };
+  A.tin = id => { const s = S(), t = G.SUP[id]; s.tk = id; if (!s.bag[id]) G.noTreat(id); else G.toast(`${t.n}: ${low(t.short)}`, 'info'); UI.hud(); X.tins(); };
 }

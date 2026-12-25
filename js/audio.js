@@ -16,8 +16,8 @@
   const round = (k, name, to, r = 1) => { const P = PACK[k], c = P.t[name], s = A.createBufferSource(); s.buffer = P.b; s.loop = true; s.loopStart = P.o + c[0]; s.loopEnd = P.o + c[0] + c[1]; s.playbackRate.value = r; s.connect(to); s.start(0, s.loopStart + rnd(c[1] * .8)); return s; };
   const home = (l, g = .8, o) => hit('home', pick(l), { g, r: rnd(.95, 1.06), ...o }), weather = () => { round('home', 'rain', rainG); round('home', 'wind', windG); };
   const start = () => {
-    if (A) { if (A.state !== 'running' && !document.hidden) A.resume(); return; } try { A = new (window.AudioContext || window.webkitAudioContext)(); } catch (e) { return; } build(A); pack('cats'); pack('home');
-    document.addEventListener('visibilitychange', () => { if (document.hidden) A.suspend(); else A.resume(); }); nextAt = A.currentTime + 1.2; setInterval(play, 180); play();
+    if (A) { if (A.state !== 'running' && !document.hidden && !G.other) A.resume(); return; } try { A = new (window.AudioContext || window.webkitAudioContext)(); } catch (e) { return; } build(A); pack('cats'); pack('home');
+    document.addEventListener('visibilitychange', () => { if (document.hidden) A.suspend(); else if (!G.other) A.resume(); }); nextAt = A.currentTime + 1.2; setInterval(play, 180); play();
   };
   function build(c) {
     A = c; const co = c.createDynamicsCompressor(); co.threshold.value = -14; co.ratio.value = 4; co.attack.value = .004; co.release.value = .2; out = c.createGain(); out.gain.value = .9; out.connect(co).connect(c.destination); sfx = c.createGain(); amb = c.createGain(); mus = c.createGain(); duck = c.createGain(); sfx.connect(out); amb.connect(out); mus.connect(duck).connect(out); sfx.gain.value = amb.gain.value = vol('s'); mus.gain.value = vol('m');
@@ -156,6 +156,6 @@
     st(sfx.gain, vol('s'), .1); st(amb.gain, vol('s') * .9, .1); st(mus.gain, vol('m') * .95, .25); st(band.lp.frequency, 7600 - nt * 3900 - rn * 1200, 1.5); st(band.perc.gain, 1 - nt * .75, 1.5); st(band.send.gain, .28 + nt * .2, 1.5);
     purring(pet ? G.cat(W().petId) || foc : foc, vol('s') <= 0 ? 0 : pet ? PURR[0] : still ? PURR[1] : 0, pet ? .3 : .8); st(rainG.gain, s === 3 ? 0 : rn * .13, .8); st(windG.gain, s === 3 ? .055 + rn * .12 : rn * .07, 1.5); if (vol('s') <= 0) return; foley(); if (n > bt) { bt = n + rnd(3.5, 11); if (rn < .2) { if (nt < .35 && s !== 3) { bird(); bt = n + rnd(5, 14); } else if (nt > .7 && s !== 3) { cricket(); bt = n + rnd(4, 9); } } }
   };
-  G.audio = { mop: mopS, start, play, pack, say, tone, tick, skip, player, record, build, SFX, PACK, hit, voice, pitch, growl, hiss, stat: () => ({ state: A && A.state, box: !isBand(), song: song && song.g.id, purr: pur && pur.id, last: said1, at: A && song ? A.currentTime - t0 : 0, len: song && song.len, next: nextAt }), get ctx() { return A; }, get nodes() { return { out, sfx, amb, mus, band, wet }; } };
+  G.audio = { rest: on => { if (A) { if (on) A.suspend(); else if (!document.hidden && A.state !== 'running') A.resume(); } }, mop: mopS, start, play, pack, say, tone, tick, skip, player, record, build, SFX, PACK, hit, voice, pitch, growl, hiss, stat: () => ({ state: A && A.state, box: !isBand(), song: song && song.g.id, purr: pur && pur.id, last: said1, at: A && song ? A.currentTime - t0 : 0, len: song && song.len, next: nextAt }), get ctx() { return A; }, get nodes() { return { out, sfx, amb, mus, band, wet }; } };
 }
 /* i18n:on */

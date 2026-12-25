@@ -50,6 +50,8 @@
     c.odd = R() < (breed === 'kmn' ? .55 : c.g.W.includes('W') ? .3 : c.g.S[0] === 'S' && c.g.S[1] === 'S' ? .12 : .004);
     c.traits = [pick(b.tags)]; let t; do t = pick(Object.keys(G.TRAITS)); while (t === c.traits[0]); c.traits.push(t);
     c.born = G.bornAt ? G.bornAt(day, age) : day - age / G.LIFE; c.w = clamp(1 + gauss() * .12, .8, 1.35);
+    /* lynx tips follow from the cat's own numbers, so no other roll changes because of them */
+    if (b.tu) c.p.tuft = clamp(b.tu - .16 + (c.seed[1] * 7.3 % 1) * .3);
     return G.coats.founder(c);
   };
 
@@ -65,7 +67,7 @@
       c.g[l] = [a, b];
     }
     for (const k of new Set([...Object.keys(mom.p), ...Object.keys(dad.p)])) {
-      const a = mom.p[k] ?? .5, b = dad.p[k] ?? .5, t = clamp(.5 + gauss() * .32, .1, .9);
+      const o5 = k === 'tuft' ? 0 : .5, a = mom.p[k] ?? o5, b = dad.p[k] ?? o5, t = clamp(.5 + gauss() * .32, .1, .9);
       c.p[k] = clamp(a * t + b * (1 - t) + gauss() * .05 + (R() < .04 ? gauss() * .22 : 0));
     }
     /* breed */
@@ -77,7 +79,7 @@
     if (rec && R() < (o.mixChance ?? G.coats.mix(rec))) {
       const b = G.B[rec]; c.breed = rec; c.comp = { [rec]: 1 };
       for (const l of LOCI) if (b.g[l] !== G.WILD[l]) c.g[l] = alleles(b, l, sex);
-      for (const k in b.p) c.p[k] = clamp(b.p[k] * .7 + (c.p[k] ?? .5) * .3 + gauss() * .05);
+      for (const k in b.p) c.p[k] = clamp(b.p[k] * .7 + (c.p[k] ?? .5) * .3 + gauss() * .05); if (b.tu) c.p.tuft = clamp(b.tu * .7 + (c.p.tuft || 0) * .3);
     }
     /* mythic mutation */
     if (R() < .006 * (o.mythic || 1)) c.g.X = [pick(Object.keys(G.MYTHIC).filter(k => !G.MYTHIC[k].one)), 'x'];
@@ -124,7 +126,7 @@
     const reds = (g.O[0] === 'O') + (g.O[1] === 'O'), red = g.O[1] === 'Y' ? g.O[0] === 'O' : reds === 2, tort = g.O[1] !== 'Y' && reds === 1;
     const agouti = has('A', 'A'), pat = PAT[dom('T', g.T)], silver = has('I', 'I'), cc = dom('C', g.C);
     const point = cc === 'cs' ? 2 : cc === 'cb' ? (has('C', 'cs') ? 1.4 : 1) : 0;
-    const allWhite = has('W', 'W'), bald = hom('H', 'h'), long = hom('L', 'l') && !bald;
+    const allWhite = has('W', 'W'), bald = hom('H', 'h') || has('H', 'Hp'), long = hom('L', 'l') && !bald;
     const warm = (p.warm - .5);
     let dark = eu[0], ground = agouti ? eu[1] : eu[0], belly = agouti ? eu[2] : mix(eu[0], '#ffffff', .06);
     if (agouti) { ground = warm > 0 ? mix(ground, dil ? '#c97f3a' : '#d3b28c', warm * 1.1) : mix(ground, '#a8a39b', -warm * 1.1); belly = warm > 0 ? mix(belly, '#f0c890', warm * .7) : belly; }
@@ -160,8 +162,8 @@
     if (L.fx) L.eyeName = { em: 'Molten', gx: 'Violet', au: 'Golden', mo: 'Moon blue', sk: L.eyeName, fr: L.eyeName }[L.fx];
     L.nose = L.white > .3 || red || L.fx === 'sk' ? '#e8959a' : agouti && !L.fx ? '#c9766c' : !dil ? '#7d6f7a' : point === 2 && !red ? mix(eu[0], '#8a5a5a', .4) : '#3a2a2c';
     /* build */
-    L.bald = bald; L.long = long; L.curly = hom('R', 'r') || has('R', 'Se') || c.breed === 'rex'; L.fold = has('F', 'F'); L.munch = has('M', 'M'); L.notail = has('K', 'N'); L.bob = !L.notail && hom('K', 'K'); L.male = c.sex === 'm' ? 1 : 0; L.curl = has('U', 'U');
-    L.fur = bald ? 0 : long ? .55 + p.fluff * .6 : .12 + p.fluff * .32; if (L.curly) L.fur = has('R', 'Se') ? .3 + p.fluff * (long ? .5 : .34) : .12 + p.fluff * .2;
+    L.bald = bald; L.long = long; L.curly = hom('R', 'r') || has('R', 'Se') || c.breed === 'rex'; L.fold = has('F', 'F'); L.munch = has('M', 'M'); L.notail = has('K', 'N'); L.bobl = !L.notail && has('K', 'Kb') ? 1 : 0; L.bob = !L.notail && (hom('K', 'K') || !!L.bobl); L.wire = has('R', 'Wh') && !L.curly && !bald ? 1 : 0; L.tiny = (g.M[0] === 'Tb') + (g.M[1] === 'Tb'); L.tuft = !bald && p.tuft > .28 ? p.tuft : 0; L.male = c.sex === 'm' ? 1 : 0; L.curl = has('U', 'U');
+    L.fur = bald ? 0 : long ? .55 + p.fluff * .6 : .12 + p.fluff * .32; L.velv = bald && c.breed === 'msk' ? 1 : 0; if (L.velv) L.fur = .2; if (L.curly && !bald) L.fur = has('R', 'Se') ? .3 + p.fluff * (long ? .5 : .34) : .12 + p.fluff * .2;
     for (const k of ['size', 'cob', 'face', 'ear', 'earw', 'tail', 'eyes', 'leg', 'fluff']) L[k] = p[k];
     L.stripe = p.stripe ?? .5; L.seed = c.seed; L.red_ = red; L.scruff = c.breed === 'lyk' ? 1 : 0;
     /* everything the shader needs to paint the marks: nine groups of four numbers */
@@ -232,7 +234,7 @@
     for (let i = 0; i < n; i++) {
       const k = G.kitten(mom, dad, 0), l = G.look(k), b = G.breedName(k);
       br[b] = (br[b] || 0) + 1 / n; co[l.name] = (co[l.name] || 0) + 1 / n; for (const m of new Set(l.marks)) mk[m] = (mk[m] || 0) + 1 / n;
-      for (const [t, on] of [['Long coat', l.long], ['Blue eyes', l.eye === 'Blue'], ['Colour points', l.point === 2], ['Folded ears', l.fold], ['Short legs', l.munch], ['Hairless', l.bald], ['Curled ears', l.curl], ['Wavy coat', l.curly], ['Bobtail', l.bob], ['No tail', l.notail], ['White markings', l.white > 0 && l.white < 2], ['Odd eyes', k.odd], ['Mythic coat', !!l.fx]]) if (on) tr[t] = (tr[t] || 0) + 1 / n;
+      for (const [t, on] of [['Long coat', l.long], ['Blue eyes', l.eye === 'Blue'], ['Colour points', l.point === 2], ['Folded ears', l.fold], ['Short legs', l.munch], ['Hairless', l.bald], ['Curled ears', l.curl], ['Wavy coat', l.curly], ['Wire coat', !!l.wire], ['Toy size', l.tiny > 1], ['Lynx tips', l.tuft > .28], ['Bobtail', l.bob], ['No tail', l.notail], ['White markings', l.white > 0 && l.white < 2], ['Odd eyes', k.odd], ['Mythic coat', !!l.fx]]) if (on) tr[t] = (tr[t] || 0) + 1 / n;
       val += G.basePrice(k) * l.rare * G.qualityMul(k.q) / n;
     }
     nextId = save;
