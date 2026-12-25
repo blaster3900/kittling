@@ -1,6 +1,6 @@
 /* Boot, main loop and saving. */
 {
-  const $ = id => document.getElementById(id), KEY = 'purrfect-pedigree-1', W = G.world, UI = G.ui; let live = false, last = 0, saveT = 0, uiT = 0, slow = 0, fast = 0;
+  const $ = id => document.getElementById(id), KEY = 'purrfect-pedigree-1', W = G.world, UI = G.ui; let live = false, last = 0, saveT = 0, uiT = 0;
   const local = () => { try { return localStorage.getItem(KEY); } catch (e) { return null; } };
   G.save = () => { if (live) G.put(G.pack()); };
   const show = on => { if (on) G.world.view.dial(); for (const i of ['hud', 'side', 'tools', 'dock']) $(i).hidden = !on; };
@@ -8,17 +8,33 @@
     load: t => { G.unpack(t); G.relang(); G.resetAgents(); W.fresh(); W.setFocus(0); applyQ(); G.boot.live(); }, fresh: () => { G.keep.stash(); live = UI.live = false; show(false); G.newGame(); G.resetAgents(); W.fresh(); },
     live: () => { const at = G.S().at || 0; live = UI.live = true; G.keep.claim(); G.larderStart(); UI.q = []; $('modal').hidden = true; UI.busy = false; UI.stray = null; show(true); W.setTool('hand'); UI.speed = 1; UI.hud(); Object.assign(W.to, { x: .2, z: .1, d: innerWidth < 900 ? 15.5 : 16.5, az: .3, el: .8 }); const a = G.S().an; if (a) { a.ses = (a.ses || 0) + 1; if (a.l0 == null) a.l0 = G.S().lvl; } if (UI.news) UI.news(); if (UI.wake) UI.wake(at ? G.clock() - at : 0); G.save(); },
   };
-  const applyQ = () => { W.q = { auto: 1, high: 1, med: .7, low: .4 }[G.S().set.q] || 1; W.resize(); };
+  const applyQ = () => { W.q = { auto: 1, high: 1, med: .7, low: .4 }[G.S().set.q] || 1; W.rs = 0; W.resize(); };
   /* what the player is busy with: feeds the stats page */
   const doing = () => W.play.scene || W.play.trip() ? 'vet' : W.jobbing && W.jobbing() ? 'care' : G.rt.held ? 'carry' : W.build ? 'build' : W.petT > 0 ? 'pet' : (W.tool === 'laser' || W.tool === 'feather') && G.rt.toy && G.rt.toy.on ? 'toy' : UI.p ? 'panel' : 'watch';
   let petHold = 0, petting = false; // while a cat is being stroked the card on a phone ducks out of the way
-  G.frame = dt => { // one step of everything; also used by tests
+  G.frame = (dt, dry) => { // one step of everything; also used by tests. dry: only the time goes on, nothing is drawn
     if (live && !UI.busy && UI.speed) { const sp = UI.speed > 1 && (W.tub.on() || W.comb.on() && W.comb.M.press) ? 1 : UI.speed; let d = dt * sp; W.simSpeed = sp; /* hands on a cat: normal time */ while (d > 1e-6) { const h = Math.min(d, .1); G.simTick(h / G.DAY); G.stepAgents(h); d -= h; } } else W.simSpeed = 1; if (live && !document.hidden && (UI.speed || W.play.scene) && (!UI.busy || W.play.scene)) G.track(doing(), dt);
-    W.update(dt); { petHold = W.petT > 0 ? 1.1 : Math.max(0, petHold - dt); const on = petHold > 0 && UI.p === 'cat'; if (on !== petting) { petting = on; document.body.classList.toggle('petting', on); } } UI.trainTick(dt); if (live && !UI.busy && !W.play.scene) G.life.tick(dt, W.focus); if (UI.lifeStep) UI.lifeStep(dt); G.audio.tick(); UI.hint(); uiT += dt; if (live && (uiT > .5 || UI.dirty)) { uiT = 0; UI.dirty = false; UI.hud(); if (!UI.busy) UI.render(); }
+    W.update(dt, dry); { petHold = W.petT > 0 ? 1.1 : Math.max(0, petHold - dt); const on = petHold > 0 && UI.p === 'cat'; if (on !== petting) { petting = on; document.body.classList.toggle('petting', on); } } UI.trainTick(dt); if (live && !UI.busy && !W.play.scene) G.life.tick(dt, W.focus); if (UI.lifeStep) UI.lifeStep(dt); G.audio.tick(); UI.hint(); uiT += dt; if (live && (uiT > .5 || UI.dirty)) { uiT = 0; UI.dirty = false; UI.hud(); if (!UI.busy) UI.render(); }
     saveT += dt; if (saveT > 12) { saveT = 0; G.save(); }
   };
-  const loop = t => { requestAnimationFrame(loop); const raw = (t - last) / 1000; last = t; if (raw <= 0) return; const dt = Math.min(raw, .1); if (G.manual || G.other) return; try { G.frame(dt); } catch (e) { console.error(e); }
-    if (G.S().set.q === 'auto' && raw < .5) { if (raw > .03) { slow += raw; fast = 0; } else if (raw < .019) { fast += raw; slow = Math.max(0, slow - raw); } if (slow > 2.2 && W.q > .35) { slow = 0; W.q = Math.max(.35, W.q - .16); W.resize(); } } };
+  /* on 'auto' the picture is as sharp as the device can manage: about once a second the pace is looked at. Too slow: a little less sharp, in small steps nobody notices. Plenty of time left: sharper again.
+     When fewer dots do not help (an iPad that saves power shows 30 pictures a second, whatever we do) everything goes back to sharp */
+  const F9 = { l: [], s: 0, T: 0, good: 0, up: 0, stop: 0, back: 40, m0: 0, r0: 0, no: 0, keep: 0 }, step8 = v => Math.round(v * 8) / 8;
+  const pace = raw => {
+    if (G.S().set.q !== 'auto' || raw > .3 || W.filming) return; const f = F9; f.l.push(raw); f.s += raw; f.T += raw; if (f.s < 1.1 || f.l.length < 8) return;
+    f.l.sort((a, b) => a - b); const k = Math.round(f.l.length * .85); let m = 0; for (let i = 0; i < k; i++) m += f.l[i]; m /= k; f.l.length = 0; f.s = 0; W.lag = m > .021; W.ms9 = m;
+    const top = Math.min(devicePixelRatio || 1, 2), rs = Math.min(W.rs || top, top), low = Math.min(top, m > .045 ? 1 : 1.25), set = v => { W.rs = v; W.resize(); };
+    if (m > .0275) {
+      f.good = 0; if (f.up && f.T - f.up < 7) { f.stop = f.T + f.back; f.back = Math.min(f.back * 2, 600); } f.up = 0; if (f.T < f.keep) return;
+      if (f.m0) { if (m > f.m0 * .95) { if (++f.no > 1) { f.keep = f.T + 120; f.m0 = f.no = 0; W.q = 1; set(f.r0); return; } } else { f.no = 0; f.r0 = rs; } } else f.r0 = rs; f.m0 = m;
+      if (rs > low) set(Math.max(low, Math.min(rs - .125, step8(rs * Math.max(.72, Math.sqrt(.024 / m)))))); else if (m > .036 && W.q > .35) { W.q = Math.max(.35, W.q - .16); W.resize(); }
+    } else { f.m0 = f.no = 0; if (m > .0178) { f.good = 0; return; } if (++f.good < 4 || f.T < f.stop) return; f.good = 0; if (W.q < 1) { W.q = Math.min(1, W.q + .16); W.resize(); f.up = f.T; } else if (rs < top) { set(Math.min(top, rs + .125)); f.up = f.T; } }
+  };
+  /* a slow device shows fewer pictures, but the game never runs in slow motion: the missed time is caught up in small steps and only the last one is drawn */
+  let cost = 0; const loop = t => {
+    requestAnimationFrame(loop); const raw = (t - last) / 1000; last = t; if (raw <= 0) return; if (G.manual || G.other) return; pace(raw);
+    const dt = raw > .5 ? .1 : Math.min(raw, cost > 25 ? .1 : .25), n = cost > 25 ? 1 : Math.ceil(dt / .051); for (let i = 1; i <= n; i++) { const a = performance.now(); try { G.frame(dt / n, i < n); } catch (e) { console.error(e); } if (i < n) cost += (performance.now() - a - cost) * .1; } if (n < 2) cost *= .995;
+  };
   addEventListener('resize', () => W.resize()); let hid = 0; document.addEventListener('visibilitychange', () => { if (document.hidden) { G.save(); hid = G.clock(); } else if (hid && live && UI.wake && G.keep.mine) { const ms = G.clock() - hid; hid = 0; if (ms > 12e5) UI.wake(ms); } }); addEventListener('pagehide', () => G.save());
   const start = async () => {
     W.init($('view')); UI.bind(); $('bootbar').style.width = '35%'; G.newGame(); let has = false; const c = await G.keep.best(local());
