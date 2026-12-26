@@ -69,7 +69,7 @@
   /* ---------- treat tins: which one the treat tool drops ---------- */
   const strip = document.createElement('div'); strip.id = 'tins'; strip.hidden = true; document.body.append(strip); let was = '';
   X.tins = () => {
-    const s = S(), on = W.tool === 'treat' && !document.body.classList.contains('open') && !W.build, l = G.TREATS.filter(t => t.lvl <= s.lvl); const h = !on || l.length < 2 ? '' : l.map(t => `<button data-a="tin:${t.id}" class="${(s.tk || 'treat') === t.id ? 'on' : ''} ${s.bag[t.id] ? '' : 'no'}" style="--c:${t.col}" aria-label="${t.n}, noch ${s.bag[t.id] || 0}" title="${t.n}">${ic(t.ic)}<em>${s.bag[t.id] || 0}</em></button>`).join('');
+    const s = S(), on = W.tool === 'treat' && !document.body.classList.contains('open') && !W.build, l = G.TREATS.filter(t => t.lvl <= s.lvl); const h = !on || l.length < 2 ? '' : l.map(t => `<button data-a="tin:${t.id}" class="${(s.tk || 'treat') === t.id ? 'on' : ''} ${s.bag[t.id] ? '' : 'no'}" style="--c:${t.col}" aria-label="${t.n}, neu in ${s.bag[t.id] || 0}" title="${t.n}">${ic(t.ic)}<em>${s.bag[t.id] || 0}</em></button>`).join('');
     if (h === was) return; was = h; strip.hidden = !h; strip.innerHTML = h;
   };
   { const h0 = UI.hud; UI.hud = (...a) => { const r = h0(...a); X.tins(); return r; }; const c0 = W.setTool; if (c0) W.setTool = (...a) => { const r = c0(...a); X.tins(); return r; }; }

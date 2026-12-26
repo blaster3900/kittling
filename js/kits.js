@@ -16,7 +16,7 @@
     free: a => { const c = a && G.cat(a.id); return !!(c && !K9.busy(a) && !c.away && !c.pen && !c.ill && !a.by && !a.load && !a.row && !a.bth && !a.hide && a.y < .02 && (a.st === 'do' || a.st === 'go') && CALM[a.k]); },
     /* holds a pose for some seconds and then goes on as before; 0 seconds ends it */
     pose: (a, name, sec = 1) => { if (!a) return; if (sec > 0) HOLD.set(a.id, { name, t: sec }); else HOLD.delete(a.id); },
-    games: GAMES, T
+    games: GAMES, T, get cur() { return cur; }
   };
   /* G.on('kitplay', ({ k, s, kits }) => …)  k: the game, s: start, pounce, squeak, chase, end */
   const tell = (g, s) => G.emit('kitplay', { k: g.k, s, kits: g.l.map(a => G.cat(a.id)).filter(Boolean) });

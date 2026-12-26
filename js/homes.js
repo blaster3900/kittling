@@ -41,7 +41,7 @@
   X.trend = (c, r = X.of(c)) => {
     const w = c.w, off = w > 1.14 ? 1 : w < .9 ? -1 : 0, own = r && (X.food(r) || X.part(r)), f = F[r ? X.food(r) || S().food : c.fd || S().food] || F.kibble, T = c.traits.map(t => G.TRAITS[t]), lean = T.reduce((s, t) => s + (t.fat || 0) - (t.act || 0) * .35, 0);
     let wt = 1 + f.fat + lean - .02 + (c.neut ? .05 : 0) + (r ? X.part(r) * .16 : 0); if (f.keep) wt = Math.max(wt, f.keep); wt = clamp(wt, .68, 1.72); if (own && (wt < w && w <= LO || wt > w && w >= HI)) wt = w; const k = wt < w - .03 ? -1 : wt > w + .03 ? 1 : 0; if (!off) return { k: own ? 0 : k, days: 0, ok: 1, off };
-    const goal = off > 0 ? 1.13 : .91; if (off > 0 ? wt >= goal - .02 : wt <= goal + .02) return { k, days: 0, ok: 0, off }; const rate = off > 0 ? .09 * (f.down || 1) : .24 * (f.up || 1); return { k: -off, days: Math.max(1, Math.round(Math.log((w - wt) / (goal - wt)) / rate + .4)), ok: 1, off };
+    if (off < 0 && G.age(c) >= 10) wt = Math.min(wt, 1.12); const goal = off > 0 ? 1.13 : .91; if (off > 0 ? wt >= goal - .02 : wt <= goal + .02) return { k, days: 0, ok: 0, off }; const rate = off > 0 ? .09 * (f.down || 1) : (G.age(c) < 10 ? .24 : .11) * (f.up || 1); return { k: -off, days: Math.max(1, Math.round(Math.log((w - wt) / (goal - wt)) / rate + .4)), ok: 1, off };
   };
 
   /* ---------- moving house ---------- */

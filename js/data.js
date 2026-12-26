@@ -199,7 +199,7 @@ G.lang = 'en'; G.loc = 'en-US'; G.low = s => s.toLowerCase(); G.tx = s => s; G.d
   G.ILLS = {
     sniffles: { n: 'Sniffles', cost: 35, d: 'Sneezing and watery eyes.', hp: 14 },
     fleas: { n: 'Fleas', cost: 30, d: 'Scratching all day. Can jump to other cats.', hp: 9 },
-    tummy: { n: 'Upset tummy', cost: 45, d: 'Off its food and feeling sorry for itself.', hp: 16 },
+    tummy: { n: 'Upset tummy', cost: 45, d: 'Hardly eats, sits hunched up and feels sorry for itself.', hp: 16 },
     ears: { n: 'Itchy ears', cost: 40, d: 'Shaking its head all the time.', hp: 9 },
     paw: { n: 'Sprained paw', cost: 60, d: 'Landed badly after a heroic leap.', hp: 11 },
     joints: { n: 'Sore joints', cost: 80, d: 'Carrying too much weight is hard on small legs.', hp: 15 },
@@ -246,7 +246,7 @@ G.lang = 'en'; G.loc = 'en-US'; G.low = s => s.toLowerCase(); G.tx = s => s; G.d
      w,d footprint in half-unit cells; use: what cats do there; pow: strength; com: comfort; cap: portions/uses */
   const f = (id, n, cat, cost, lvl, w, d, o) => ({ id, n, cat, cost, lvl, com: 1, ...o, w, d, desc: o.d });
   G.ITEMS = [
-    f('bowl', 'Tin bowl', 'care', 15, 1, 1, 1, { use: 'eat', cap: 8, com: 0, d: 'Holds 8 meals. Hold it to pour, or give it a quick click.' }),
+    f('bowl', 'Tin bowl', 'care', 15, 1, 1, 1, { use: 'eat', cap: 8, com: 0, d: 'Holds 8 meals. Hold it to pour, or just tap it.' }),
     f('bowl2', 'Double diner', 'care', 90, 2, 2, 1, { use: 'eat', cap: 18, com: 1, d: 'Raised twin bowls. Holds 18 meals.' }),
     f('trough', 'Family trough', 'care', 230, 3, 4, 1, { use: 'eat', cap: 36, com: 2, d: 'Four cats, one long bowl, no arguments. Holds 36 meals.' }),
     f('station', 'Dinner bar', 'care', 460, 5, 5, 2, { use: 'eat', cap: 64, com: 5, d: 'Three huge bowls on a wooden counter. Holds 64 meals.' }),
@@ -254,7 +254,7 @@ G.lang = 'en'; G.loc = 'en-US'; G.low = s => s.toLowerCase(); G.tx = s => s; G.d
     f('silo', 'Kibble silo', 'care', 1500, 9, 3, 2, { use: 'eat', cap: 150, auto: 1, com: 4, d: 'Feeds a whole cattery. Refills itself. Holds 150 meals.' }),
     f('fountain', 'Water fountain', 'care', 240, 4, 2, 2, { use: 'drink', pow: 8, com: 3, d: 'Fresh running water keeps every cat healthier.' }),
     f('fountain2', 'Flower fountain', 'care', 560, 6, 2, 2, { use: 'drink', pow: 10, com: 8, d: 'Three tiers of bubbling water with lilies on top.' }),
-    f('litter', 'Litter tray', 'care', 20, 1, 2, 2, { use: 'litter', cap: 7, com: 0, d: 'Rub over it to scoop, or give it a quick click. Full trays make everyone grumpy.' }),
+    f('litter', 'Litter tray', 'care', 20, 1, 2, 2, { use: 'litter', cap: 7, com: 0, d: 'Rub over it to scoop, or just tap it. Full trays make everyone grumpy.' }),
     f('litter2', 'Covered litter cave', 'care', 160, 3, 2, 2, { use: 'litter', cap: 16, com: 1, d: 'Roomy, private and less smelly.' }),
     f('litter4', 'Litter garden', 'care', 430, 6, 4, 2, { use: 'litter', cap: 36, com: 4, d: 'Two trays behind a hedge. Two cats at once, nobody stares.' }),
     f('litter3', 'Self-cleaning litter pod', 'care', 900, 8, 2, 2, { use: 'litter', cap: 99, auto: 1, com: 2, d: 'Scoops itself. Worth every coin.' }),
@@ -351,12 +351,15 @@ G.lang = 'en'; G.loc = 'en-US'; G.low = s => s.toLowerCase(); G.tx = s => s; G.d
     { id: 'dent', n: 'Tooth sticks', short: 'Good for teeth and health', ic: 'stick', col: '#4c9fc0', cost: 16, qty: 5, at: 12, love: 8, food: 4, fat: .01, clean: 14, hp: 7, d: 'Crunchy sticks for clean teeth. Good for the health.' },
     { id: 'tube', n: 'Creamy lick tube', short: 'The fastest way into a shy heart', ic: 'tube', col: '#c072a8', cost: 26, qty: 5, at: 16, love: 28, food: 8, fat: .05, bond: 3, d: 'The fastest way into a shy heart.' },
     { id: 'gold', n: 'Golden tuna flakes', short: 'A feast: love, fun and joy', ic: 'star', col: '#e0a21f', cost: 60, qty: 3, at: 22, love: 34, food: 12, fat: .03, fun: 22, joy: 14, bond: 2, d: 'A tiny feast. Love, fun and joy in one bite.' },
+    { id: 'slim', n: 'Slim powder', sp: 1, col: '#6fae72', cost: 38, qty: 5, at: 4, d: 'For round cats: a spoon stirred into the food. Together with light food the weight goes down about a third faster. Slow and safe, the way vets like it.' },
+    { id: 'gain', n: 'Power paste', sp: -1, col: '#e0a04f', cost: 38, qty: 5, at: 4, d: 'For thin cats: malt, vitamins and energy, a spoon stirred into the food. Together with rich food they get stronger about a third faster.' },
     { id: 'drops', n: 'Tick drops', cost: 24, qty: 1, lvl: 2, d: 'A few drops on the neck keep ticks and fleas away from one cat for 14 days.' },
     { id: 'vitamin', n: 'Mother’s vitamins', cost: 90, qty: 1, lvl: 3, d: 'Give when pairing: a bigger, healthier litter.' },
     { id: 'milk', n: 'Kitten formula', cost: 25, qty: 1, lvl: 2, d: 'A warm bottle for one kitten: fills its tummy and helps small ones to catch up.' },
     { id: 'coatoil', n: 'Coat oil', cost: 120, qty: 1, lvl: 6, d: 'Use on a cat: permanently raises its show grade a little. Works three times.' },
     { id: 'dust', n: 'Star dust', cost: 1500, qty: 1, lvl: 9, d: 'Give when pairing: mythic coats are ten times more likely.' },
   ];
+  G.SUPIC = { vitamin: 'health', milk: 'drop', coatoil: 'brush', dust: 'star', drops: 'drop', slim: 'leaf', gain: 'jar' };
   G.SUP = Object.fromEntries(G.SUPPLIES.map(s => [s.id, s]));
 
   /* ---------- shows ---------- */

@@ -42,7 +42,7 @@
   const at = o => (H.roomAt(o.x, o.z) || {}).id, D = () => G.dirt, home = () => S().cats.filter(c => !c.away), avg = (l, f) => l.length ? l.reduce((s, c) => s + f(c), 0) / l.length : 0;
   const dirtOf = id => { const st = S(), t = D() && D().room(id) || { k: 0 }; let n = Math.min(34, (t.k || 0) * 34); for (const i of st.items) if (G.I[i.id].use === 'litter' && at(i) === id) n += i.st / G.I[i.id].cap * 18; return n; };
   const nice = X.nice = c => clamp(.12 + .06 * (G.fr ? G.fr(c) : 0) + .0022 * c.n.love + .003 * (c.train || 0) + (c.traits.includes('cuddly') ? .12 : 0) + (G.age(c) < 12 ? .15 : 0) - (c.traits.includes('shy') ? .12 : 0), .1, 1);
-  const health = () => { const l = home(); return clamp(100 - l.filter(c => c.ill).length * 24 - Math.min(16, l.filter(c => c.w > 1.28).length * 5) - avg(l, c => 100 - c.hp) * .4, 0, 100); };
+  const health = () => { const l = home(); return clamp(100 - l.reduce((n, c) => n + (c.ill ? c.ill.v ? 6 : 24 : 0), 0) - Math.min(16, l.filter(c => c.w > 1.28).length * 5) - avg(l, c => 100 - c.hp) * .4, 0, 100); };
   const comfort = () => { const st = S(), e = st.items.filter(i => G.I[i.id].use === 'eat' && i.st < G.I[i.id].cap * .15).length; return clamp(12 + G.comfort() * .52 + avg(home(), c => c.happy) * .32 - Math.min(18, e * 9), 0, 100); };
   const charm = () => clamp(18 + avg(home().sort((a, b) => nice(b) - nice(a)).slice(0, 3), nice) * 46, 0, 64);
   /* the reward of the whole visit: about 3 to 5 percent of what a session earns at that level */
