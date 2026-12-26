@@ -23,7 +23,7 @@
   };
   P.level = () => {
     const s = S(), nd = G.xpNeed(s.lvl), T = Object.entries((s.an && s.an.xp) || {}).sort((a, b) => b[1] - a[1]), sum = T.reduce((n, x) => n + x[1], 0), nx = UI.nextList ? UI.nextList(s.lvl + 1) : [];
-    return UI.h.head('Level ' + s.lvl) + `<div class="box o"><div class="row sb"><b>${G.money(s.xp)} von ${G.money(nd)} XP</b><span class="sz mut">noch ${G.money(nd - s.xp)}</span></div><div class="xpb">${bar(100 * s.xp / nd, '#23857e')}</div><p class="sz" style="margin-top:8px">Level ${s.lvl + 1} bringt ${nx.length ? `<b>${nx.map(esc).join('</b> und <b>')}</b>` : 'mehr Platz'} und ${G.money(40 + (s.lvl + 1) * 25)} Münzen.</p></div>
+    return UI.h.head('Level ' + s.lvl) + `<div class="box o"><div class="row sb"><b>${G.money(s.xp)} von ${G.money(nd)} XP</b><span class="sz mut">noch ${G.money(nd - s.xp)}</span></div><div class="xpb">${bar(100 * s.xp / nd, '#23857e')}</div><p class="sz" style="margin-top:8px">Level ${s.lvl + 1} bringt ${nx.length ? `<b>${nx.map(esc).join('</b>, <b>')}</b> und ` : ''}${G.money(G.lvGift(s.lvl + 1))} Münzen.</p></div>
       <h3 class="sec">Was XP bringt</h3><ul class="xpl">${list().map(([i, t, n, d, a]) => `<li>${ic(i, 'l')}<span class="gr"><b>${t}</b><small>${d}</small></span><em>${n}</em>${a ? `<button class="xb" data-a="${a}" aria-label="Weiter: ${t}">${ic('go')}</button>` : '<i class="xsp"></i>'}</li>`).join('')}</ul>
       ${sum > 60 ? UI.h.hbars('Woher deine XP kommen', T.slice(0, 8).map(([k, v]) => [G.tx(k), v]), v => Math.round(100 * v / sum) + '%') : ''}<button class="b g w" data-a="open:stats">Alle Statistiken</button>`;
   };

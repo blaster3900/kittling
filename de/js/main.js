@@ -14,7 +14,7 @@
   let petHold = 0, petting = false; // while a cat is being stroked the card on a phone ducks out of the way
   G.frame = (dt, dry) => { // one step of everything; also used by tests. dry: only the time goes on, nothing is drawn
     if (live && !UI.busy && UI.speed) { const sp = UI.speed > 1 && (W.tub.on() || W.comb.on() && W.comb.M.press) ? 1 : UI.speed; let d = dt * sp; W.simSpeed = sp; /* hands on a cat: normal time */ while (d > 1e-6) { const h = Math.min(d, .1); G.simTick(h / G.DAY); G.stepAgents(h); d -= h; } } else W.simSpeed = 1; if (live && !document.hidden && (UI.speed || W.play.scene) && (!UI.busy || W.play.scene)) G.track(doing(), dt);
-    W.update(dt, dry); { petHold = W.petT > 0 ? 1.1 : Math.max(0, petHold - dt); const on = petHold > 0 && UI.p === 'cat'; if (on !== petting) { petting = on; document.body.classList.toggle('petting', on); } } UI.trainTick(dt); if (live && !UI.busy && !W.play.scene) G.life.tick(dt, W.focus); if (UI.lifeStep) UI.lifeStep(dt); G.audio.tick(); UI.hint(); uiT += dt; if (live && (uiT > .5 || UI.dirty)) { uiT = 0; UI.dirty = false; UI.hud(); if (!UI.busy) UI.render(); }
+    if (G.R9 && !dry) G.R9.step(dt); W.update(dt, dry); { petHold = W.petT > 0 ? 1.1 : Math.max(0, petHold - dt); const on = petHold > 0 && UI.p === 'cat'; if (on !== petting) { petting = on; document.body.classList.toggle('petting', on); } } UI.trainTick(dt); if (live && !UI.busy && !W.play.scene) G.life.tick(dt, W.focus); if (UI.lifeStep) UI.lifeStep(dt); G.audio.tick(); UI.hint(); uiT += dt; if (live && (uiT > .5 || UI.dirty)) { uiT = 0; UI.dirty = false; UI.hud(); if (!UI.busy) UI.render(); }
     saveT += dt; if (saveT > 12) { saveT = 0; G.save(); }
   };
   /* on 'auto' the picture is as sharp as the device can manage: about once a second the pace is looked at. Too slow: a little less sharp, in small steps nobody notices. Plenty of time left: sharper again.
@@ -40,7 +40,7 @@
     W.init($('view')); UI.bind(); $('bootbar').style.width = '35%'; G.newGame(); let has = false; const c = await G.keep.best(local());
     if (c) try { G.unpack(c); has = G.S().started; await Promise.race([G.relang(), new Promise(r => setTimeout(r, 3000))]); } catch (e) { G.newGame(); } G.resetAgents(); W.fresh(); applyQ(); $('bootmsg').textContent = 'Die Katzen werden gebürstet'; $('bootbar').style.width = '80%'; const t0 = performance.now(); await W.warm(); G.warmMs = performance.now() - t0; $('bootbar').style.width = '100%'; requestAnimationFrame(loop); UI.start(has ? G.S() : null);
     if (!has) { const t1 = performance.now(); while (W.portraitsPending() && performance.now() - t1 < 4000) await new Promise(r => setTimeout(r, 60)); }
-    { const k = document.querySelector('#boot .kl'); if (k) { k.classList.remove('load'); k.classList.add('done'); } $('bootmsg').textContent = 'Geschafft!'; } setTimeout(() => { $('boot').style.opacity = 0; setTimeout(() => { const b = $('boot'); if (b) b.remove(); }, 420); }, 1250); if (document.fonts && document.fonts.ready) document.fonts.ready.then(() => W.rebuildHouse());
+    { const k = document.querySelector('#boot .kl'); if (k) { k.classList.remove('load'); k.classList.add('done'); } $('bootmsg').textContent = 'Geschafft!'; } setTimeout(() => { $('boot').style.opacity = 0; setTimeout(() => { const b = $('boot'); if (b) b.remove(); }, 420); }, 1250); if (document.fonts && document.fonts.ready) document.fonts.ready.then(() => W.resign(1));
   };
   start();
 }

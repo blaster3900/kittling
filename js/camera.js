@@ -1,7 +1,7 @@
 /* The view: it turns all the way round. Fingers work as on a map, a round button turns it too, and whatever would stand between you and the house steps aside. */
 {
   const W = G.world, { clamp } = G.util, TAU = Math.PI * 2, calm = matchMedia('(prefers-reduced-motion: reduce)'), now = () => performance.now();
-  const wrap = a => Math.atan2(Math.sin(a), Math.cos(a)), hyp = Math.hypot, V = W.view = { wrap }, LX = 15.5, Z0 = -14, Z1 = 10.5, FRONT = .3, QT = Math.PI / 2;
+  const wrap = a => Math.atan2(Math.sin(a), Math.cos(a)), hyp = Math.hypot, V = W.view = { wrap }, Z1 = 10.5, FRONT = .3, QT = Math.PI / 2;
   let hot = 0, slow = 0, grab = null, log = [];
 
   /* ---------- the four movements ---------- */
@@ -10,16 +10,18 @@
     const o = W.to, C = W.C, w = innerWidth, h = innerHeight, t = Math.tan(C.fov * Math.PI / 360), nx = ((px + (W.vx || 0)) / w * 2 - 1) * t * C.aspect, ny = -((py + (W.vy || 0)) / h * 2 - 1) * t, sa = Math.sin(o.az), ca = Math.cos(o.az), se = Math.sin(o.el), ce = Math.cos(o.el);
     const dy = Math.min(-se + ce * ny, -Math.max(.08, se * .45)), dx = -sa * ce + ca * nx - sa * se * ny, dz = -ca * ce - sa * nx - ca * se * ny, k = -(.3 + se * o.d) / dy; return [o.x + sa * ce * o.d + dx * k, o.z + ca * ce * o.d + dz * k];
   };
-  const shift = (dx, dz) => { const o = W.to, x = o.x + dx, z = o.z + dz; o.x = clamp(x, -LX, LX); o.z = clamp(z, Z0, Z1); return o.x === x && o.z === z; };
+  const shift = (dx, dz) => { const o = W.to, x = o.x + dx, z = o.z + dz, q = G.house.span; o.x = clamp(x, Math.min(-15.5, q.x0 - 2.5), Math.max(15.5, q.x1 + 2.5)); o.z = clamp(z, Math.min(-14, q.z0 - 1.5), Z1); return o.x === x && o.z === z; };
   /* the point that was taken hold of stays under the finger */
-  V.hold = (px, py) => { grab = V.floor(px, py); };
+  V.shift = shift; V.hold = (px, py) => { grab = V.floor(px, py); };
   const follow = (px, py) => { if (!grab) { V.hold(px, py); return; } const g = V.floor(px, py); if (!shift(grab[0] - g[0], grab[1] - g[1])) V.hold(px, py); };
   V.pan = (px, py) => { hot = now(); if (W.free) W.tourEnd(0); follow(px, py); note(); };
   /* never so far ahead of the picture that the way back would be the shorter one */
   V.turn = da => { const o = W.to, c = W.cam; o.az = clamp(o.az + da, c.az - 2.6, c.az + 2.6); };
   V.tilt = de => { W.to.el = clamp(W.to.el + de, W.focus ? .16 : .22, 1.35); };
   V.orbit = (dx, dy, k = .006) => { hot = now(); if (Math.abs(dx) > 2) V.used = 1; V.turn(-dx * k); V.tilt(dy * .005); note(); };
-  V.zoom = (f, px, py) => { const o = W.to, fix = px !== undefined && !W.focus && !W.free && !(V.lock && V.lock()), g = fix && V.floor(px, py); o.d = clamp(o.d * f, 2.6, 27); if (fix) { const n = V.floor(px, py); shift(g[0] - n[0], g[1] - n[1]); } };
+  /* a bigger house may be looked at from further away */
+  V.far = () => { const q = G.house.span; return clamp(Math.max((q.x1 - q.x0) * .95, (q.z1 - q.z0) * 1.25) + 4, 27, 42); };
+  V.zoom = (f, px, py) => { const o = W.to, fix = px !== undefined && !W.focus && !W.free && !(V.lock && V.lock()), g = fix && V.floor(px, py); o.d = clamp(o.d * f, 2.6, V.far()); if (fix) { const n = V.floor(px, py); shift(g[0] - n[0], g[1] - n[1]); } };
   V.wheel = e => { const u = e.deltaMode === 1 ? 18 : e.deltaMode === 2 ? 300 : 1, dx = e.deltaX * u, dy = e.deltaY * u; if (Math.abs(dx) > Math.abs(dy) * 1.4 && !e.shiftKey) { V.turn(dx * .0032); return; } V.zoom(Math.exp(clamp(dy || dx, -400, 400) * (e.ctrlKey ? .009 : .0011)), e.clientX, e.clientY); };
 
   /* letting go in the middle of a movement: the view rolls out softly */
@@ -40,7 +42,7 @@
     Object.assign(q, { mx, my, d, an }); q.tw += da; q.zo += dz; const arc = Math.abs(q.tw) * d / 2;
     if (q.m === 'orbit') { if (Math.abs(q.zo) > .2 || arc > 55) { q.m = 'map'; q.tw = q.zo = 0; V.hold(mx, my); return; } V.orbit(dx, dy, clamp(3.6 / innerWidth, .0055, .0095)); return; }
     hot = now(); if (!q.s && Math.abs(q.zo) > .06) q.s = 1; if (!q.r && arc > 20 + Math.min(34, Math.abs(q.zo) * 130)) q.r = 1; const o = W.to;
-    if (q.s) o.d = clamp(o.d / Math.exp(dz), 2.6, 27); if (q.r) V.turn(da); if (!W.focus && !W.free) follow(mx, my); note();
+    if (q.s) o.d = clamp(o.d / Math.exp(dz), 2.6, V.far()); if (q.r) V.turn(da); if (!W.focus && !W.free) follow(mx, my); note();
   };
 
   /* ---------- the turn button: a small roof seen from above, with the front door on it ---------- */
@@ -75,13 +77,13 @@
   };
 
   /* ---------- trees, hedges and neighbours' houses that would cover the house ---------- */
-  const things = V.things = []; let X0 = -12.3, X1 = 12.3, Q0 = -12.3, Q1 = 10; V.add = (x, z, h, r, set, o = {}) => { const t = { x, z, h, r, set, k: 1, ...o }; things.push(t); return t; }; V.drop = t => { const i = things.indexOf(t); if (i >= 0) things.splice(i, 1); };
+  const things = V.things = []; V.add = (x, z, h, r, set, o = {}) => { const t = { x, z, h, r, set, k: 1, ...o }; things.push(t); return t; }; V.drop = t => { const i = things.indexOf(t); if (i >= 0) things.splice(i, 1); };
   /* does the shadow that it throws, seen from the eye, fall on the house or the garden? */
-  const covers = (t, P) => {
+  const B9 = G.house.span, covers = (t, P) => {
     const y = P.y, dx = t.x - P.x, dz = t.z - P.z, D = hyp(dx, dz); if (t.lane && P.z > 14.4) return true; if (D < t.r + 1.2) return y < t.h + 1.6; const a = Math.max(0, D - t.r), b = y > t.h + .05 ? D * y / (y - t.h) + t.r * .5 : 400, ux = dx / D, uz = dz / D, m = t.r * .55; let lo = a, hi = Math.min(b, 400);
-    for (const [p, u, l, h] of [[P.x, ux, X0 - m, X1 + m], [P.z, uz, Q0 - m, Q1 + m]]) { if (Math.abs(u) < 1e-5) { if (p < l || p > h) return false; continue; } let s = (l - p) / u, e = (h - p) / u; if (s > e) [s, e] = [e, s]; lo = Math.max(lo, s); hi = Math.min(hi, e); if (lo > hi) return false; } return true;
+    for (const [p, u, l, h] of [[P.x, ux, B9.x0 - .3 - m, B9.x1 + .3 + m], [P.z, uz, B9.z0 - .3 - m, 10 + m]]) { if (Math.abs(u) < 1e-5) { if (p < l || p > h) return false; continue; } let s = (l - p) / u, e = (h - p) / u; if (s > e) [s, e] = [e, s]; lo = Math.max(lo, s); hi = Math.min(hi, e); if (lo > hi) return false; } return true;
   };
-  V.aside = dt => { const P = W.C.position, g = G.scenery.sg; if (g) g.visible = P.z > 13.5 || Math.cos(W.cam.az) < .55; const st = calm.matches ? 1 : dt * 4.5, n = things.length; for (let i = 0; i < n; i++) { const t = things[i], on = !(W.free && !t.always) && covers(t, P) ? 0 : 1; if (t.k === on) continue; t.k = clamp(t.k + (on ? st : -st)); t.set(Math.max(.001, t.k * t.k * (3 - 2 * t.k))); } };
+  V.aside = dt => { const P = W.C.position, g = G.scenery.sg; if (g) g.visible = P.z > 13.5 || Math.cos(W.cam.az) < .55; const st = calm.matches ? 1 : dt * 4.5, n = things.length; for (let i = 0; i < n; i++) { const t = things[i], on = t.off || !(W.free && !t.always) && covers(t, P) ? 0 : 1; if (t.k === on) continue; t.k = clamp(t.k + (on ? st : -st)); t.set(Math.max(.001, t.k * t.k * (3 - 2 * t.k))); } };
 
   /* boards for sale turn round to whoever is looking */
   V.signs = l => { const a = W.cam.az; for (const s of l) { if (s.userData.to === undefined) s.userData.to = 0; if (Math.abs(wrap(a - s.userData.to)) > .95) s.userData.to = Math.round((a - FRONT) / QT) * QT; const d = wrap(s.userData.to - s.rotation.y); if (Math.abs(d) > .002) s.rotation.y += d * (calm.matches ? 1 : .11); } };

@@ -26,7 +26,7 @@
   /* ---------- a new real day ---------- */
   const STAMP = [null, { paws: 6, coins: 1 }, { treat: 8, paws: 3 }, { paws: 9 }, { herb: 4, paws: 3 }, { vitamin: 1, paws: 5 }, { paws: 12, coins: 2 }, { big: 1 }];
   const today = () => {
-    const f = F(), d = dayNo(); if (!is('mail') || f.d >= d) return; const gap = f.d ? d - f.d : 1; f.d = d; f.days++;
+    const f = F(), d = dayNo(); if (!is('mail') || f.d >= d && f.d - d < 2) return; const gap = f.d && f.d < d ? d - f.d : 1; f.d = d; f.days++;
     f.stamps.n++; const n = Math.min(7, f.stamps.n); mail({ k: 'stamp', n, card: f.stamps.card, give: STAMP[n] }); if (n >= 7) { f.stamps.n = 0; f.stamps.card++; }
     if (gap > 1) mail({ k: 'kept', n: Math.min(gap - 1, 3), gap, give: { paws: 5 * Math.min(gap - 1, 3), treat: 3 * Math.min(gap - 1, 3) } });
     f.td = { d, sold: S().stats.sold, born: S().stats.born, earned: S().stats.earned, wish: 0, trip: 0, lvl: S().lvl };
@@ -56,7 +56,7 @@
     let healed = 0, grown = []; for (const c of home) { for (const k in c.n) c.n[k] = Math.max(c.n[k], k === 'love' ? 48 : 74); c.happy = Math.max(c.happy, 62); c.hp = Math.max(c.hp, 70); if (c.ill && h > 8 && c.ill.id !== 'joints') { c.ill = null; healed++; } const a = G.age(c); if (a < G.BREED_AGE) { c.bonus = (c.bonus || 0) + Math.min(G.LIFE, h / 8 * G.LIFE); if (Math.floor(G.age(c)) > Math.floor(a)) grown.push(c); G.emit('regrow', c); } }
     r.lines.push(['bowl', `${pick(['Omi Joan', 'Bauer Dell', 'Leo der Briefträger'])} hat vorbeigeschaut: Näpfe voll, Klos sauber, alle geknuddelt.`]);
     if (grown.length) r.lines.push(['baby', grown.length === 1 ? `${grown[0].name} ist gewachsen.` : `${grown.length} Kätzchen sind gewachsen.`]); if (healed) r.lines.push(['health', healed === 1 ? 'Ein Patient ist wieder gesund.' : `${healed} Patienten sind wieder gesund.`]);
-    const jar = Math.round(Math.min(h, 10) * (4 + s.lvl * 5)); if (jar > 4) { G.earn(jar, 'Honesty jar'); r.jar = jar; r.lines.push(['coin', `In der Kasse am Tor liegen ${G.money(jar)} Münzen.`]); }
+    const jar = Math.round(Math.min(h, G.R9 ? G.R9.jar() : 10) * (4 + s.lvl * 5)); if (jar > 4) { G.earn(jar, 'Honesty jar'); r.jar = jar; r.lines.push(['coin', `In der Kasse am Tor liegen ${G.money(jar)} Münzen.`]); }
     const big = home.filter(c => G.age(c) > 4); if (big.length > 1) { const seen = new Set(); for (let i = 0; i < Math.min(2, 1 + Math.floor(h / 6)); i++) { const a = pick(big), b = pick(big.filter(c => c !== a)), t = pick(G.TALES); if (seen.has(t)) continue; seen.add(t); r.lines.push(['paw', t.replace(/\{a\}/g, a.name).replace(/\{b\}/g, b.name)]); if (t.includes('{b}')) { const k = [a.id, b.id].sort((x, y) => x - y).join('-'); s.rel[k] = Math.min(100, (s.rel[k] || 0) + 6); } } }
     const n = Math.min(3, Math.floor(h / 2.5) + (h > 1 ? 1 : 0)); r.gifts = n; if (n) { r.lines.push(['gift', n === 1 ? 'Auf dem Boden wartet ein Geschenk.' : `Auf dem Boden warten ${n} Geschenke.`]); G.emit('leavegifts', n); }
     const best = big.sort((a, b) => (b.fr || 0) - (a.fr || 0)).slice(0, 3); r.cats = best; for (const c of best) befriend(c, 1.5); r.long = h > 20; return r;
@@ -90,15 +90,15 @@
 
   /* ---------- adventures ---------- */
   G.slots = () => 1 + (S().lvl >= 10 ? 1 : 0) + (S().lvl >= 20 ? 1 : 0) + (F().built.tree ? 1 : 0);
-  G.destErr = d => d.story ? (F().built.dome ? '' : 'Nur Oma kannte den Weg') : S().lvl < d.lvl ? `Level ${d.lvl}` : F().tn < d.need ? `Nach ${d.need > 1 ? d.need + ' Abenteuern' : 'einem Abenteuer'}` : '';
+  G.destErr = d => d.story ? (F().built.dome ? '' : 'Nur Oma kannte den Weg') : d.of && S().lvl >= d.lvl && !S().rooms[d.of] ? 'Sobald das Lesezimmer offen ist' : S().lvl < d.lvl ? `Level ${d.lvl}` : F().tn < d.need ? `Nach ${d.need > 1 ? d.need + ' Abenteuern' : 'einem Abenteuer'}` : '';
   G.awayText = c => c.away && c.away.what === 'lost' ? 'Vermisst' : c.away && c.away.trip ? 'Auf Abenteuer' : c.away && c.away.what === 'phys' ? 'Bei Splash Paws' : 'Beim Tierarzt';
   G.tripErr = (c, d) => { const a = G.agents && G.agents.get(c.id); return c.away ? G.awayText(c) : G.age(c) < 5 ? 'Zu jung zum Reisen' : c.preg ? 'Erwartet Kätzchen' : c.court ? G.dateText(c) : c.ill ? 'Fühlt sich nicht gut' : S().cats.some(k => k.mom === c.id && G.age(k) < 2.5) ? 'Säugt' : a && a.st === 'boxed' ? 'In der Transportbox' : c.n.energy < 20 ? 'Zu müde' : d && d.id === 'moon' && G.fr(c) < 10 ? 'Nur für einen Freund fürs Leben' : d && d.time >= 4 * HR / 1e3 && G.fr(c) < 3 ? 'Freundschafts­stufe 3 nötig' : ''; };
-  G.lunchErr = l => { for (const k in l.cost || {}) if ((k === 'herb' ? F().herb : S().bag[k] || 0) < l.cost[k]) return k === 'herb' ? 'Nicht genug Kräuter' : 'Nicht genug Leckerli'; return ''; };
+  G.lunchErr = l => { for (const k in l.cost || {}) if ((k === 'herb' ? F().herb : S().bag[k] || 0) < l.cost[k]) return k === 'herb' ? 'Nicht genug Kräuter' : k === 'lemon' ? 'Nicht genug Zitronen' : 'Nicht genug Leckerli'; return ''; };
   const mini = G.mini = c => ({ id: c.id, name: c.name, sex: c.sex, breed: c.breed, comp: c.comp, g: c.g, p: c.p, q: c.q, seed: c.seed, mk: c.mk, xg: c.xg, odd: c.odd, traits: c.traits, gen: c.gen, fit: c.fit, w: c.w, oil: c.oil || 0, grow: G.grow(c), mini: 1 });
   G.sendTrip = (d, cats, lunch) => {
     const f = F(), s = S(); if (f.trips.length >= G.slots() || G.destErr(d) || !cats.length || cats.some(c => G.tripErr(c, d)) || G.lunchErr(lunch)) return null; if (s.cats.filter(c => !c.away).length - cats.length < 1) { G.toast('Jemand muss hierbleiben und auf das Haus aufpassen.', 'bad'); return null; }
     for (const k in lunch.cost || {}) if (k === 'herb') f.herb -= lunch.cost[k]; else s.bag[k] -= lunch.cost[k];
-    const t0 = G.clock(), t = { id: f.nid++, d: d.id, c: cats.map(c => c.id), n: cats.map(c => c.name), l: lunch.id, t0, till: t0 + d.time * 1e3 * (f.tn ? 1 : .55) }; f.trips.push(t); for (const c of cats) { c.pen = 0; if (c.sale) G.unlist(c); c.away = { trip: t.id, till: 1e9, what: 'trip' }; G.log(c, `Aufgebrochen, Ziel: ${d.f}`); G.emit('away', c); } G.emit('tripgo', t); G.ev('trip'); return t;
+    const t0 = G.clock(), t = { id: f.nid++, d: d.id, c: cats.map(c => c.id), n: cats.map(c => c.name), l: lunch.id, t0, till: t0 + d.time * 1e3 * (f.tn ? 1 : .55) * (G.R9 ? G.R9.trip() : 1) }; f.trips.push(t); for (const c of cats) { c.pen = 0; if (c.sale) G.unlist(c); c.away = { trip: t.id, till: 1e9, what: 'trip' }; G.log(c, `Aufgebrochen, Ziel: ${d.f}`); G.emit('away', c); } G.emit('tripgo', t); G.ev('trip'); return t;
   };
   const home = t => {
     const f = F(), s = S(), d = G.DE[t.d], l = G.LUNCH.find(x => x.id === t.l) || G.LUNCH[0], cats = t.c.map(G.cat).filter(Boolean), fr = Math.max(0, ...cats.map(G.fr)), luck = l.luck + (cats.some(c => c.traits.includes(d.like)) ? .18 : 0) + (cats.length > 1 ? .08 : 0) + (fr >= 9 ? .12 : 0), h = d.time / 3600;
@@ -113,11 +113,13 @@
     o.fresh = !f.cards[ck]; f.cards[ck] = { n: ((f.cards[ck] || {}).n || 0) + 1, m: r.m, s: r.seed, d: dayNo(r.at || t.back) }; if (!o.fresh) o.paws += 1; else G.addXp(20 + S().lvl * 3, 'Finds');
     for (const k of r.souv) { const sk = d.id + k, nw = !f.souv[sk]; f.souv[sk] = (f.souv[sk] || 0) + 1; o.souv.push({ k: d.souv[k][0], n: d.souv[k][1], nw, rare: k === 4 }); if (!nw) o.paws += 1; else if (k === 4) { G.addXp(60, 'Finds'); } }
     if (o.fresh && d.cards.every((c, i) => f.cards[d.id + i])) { o.set.push(`Alle Postkarten: ${d.f}, 20 Pfötchen`); o.paws += 20; } if (!f.set) f.set = {}; if (!f.set[d.id] && d.souv.every((c, i) => f.souv[d.id + i])) { f.set[d.id] = 1; o.set.push(`Alle Andenken: ${d.f}, 30 Pfötchen`); o.paws += 30; }
-    if (Object.keys(f.cards).length >= 45 && !f.fits.halo) { f.fits.halo = 1; o.set.push('Alle 45 Postkarten: der Sternenring'); } G.earn(r.coins, 'Adventures'); G.paws(o.paws); if (r.herb) { f.herb++; o.herb = 1; } week('trip', 6 + Math.min(6, d.time / 3600)); if (d.id === 'moon' && !f.moon) { f.moon = 1; o.moon = 1; } G.ev('tripdone'); G.emit('unpacked', o); return o;
+    if (Object.keys(f.cards).length >= 45 && !f.fits.halo) { f.fits.halo = 1; o.set.push('45 Postkarten: der Sternenring'); } G.earn(r.coins, 'Adventures'); G.paws(o.paws); if (r.herb) { f.herb++; o.herb = 1; } week('trip', 6 + Math.min(6, d.time / 3600)); if (d.id === 'moon' && !f.moon) { f.moon = 1; o.moon = 1; } G.ev('tripdone'); G.emit('unpacked', o); return o;
   };
   /* the silver cat of the last letter */
   G.moonCat = () => { const c = G.founder('ang', 'f', S().day, 16); c.name = 'Luna'; c.q = .96; c.g.B = ['B', 'B']; c.g.D = ['d', 'd']; c.g.W = ['w', 'w']; c.g.I = ['I', 'I']; c.g.X = ['mo', 'x']; c.g.S = ['s', 's']; c.g.L = ['l', 'l']; G.coats.plain(c); c.fr = 90; c.traits = ['calm', 'elegant']; c.moon = 1; c.fit = { head: 'moon' }; F().fits.moon = 1; G.addCat(c, 'Kam durch eine Tür herein, die eine Handbreit offen stand'); return c; };
   G.lastCards = n => Object.entries(F().cards).sort((a, b) => b[1].d - a[1].d).slice(0, n).map(([k, v]) => ({ d: k.slice(0, -1), i: +k.slice(-1), m: v.m, seed: v.s }));
+  /* the places a player can know about. The late one counts from the day its room is open */
+  G.places = () => G.DEST.filter(d => !d.of || S().rooms[d.of] || d.cards.some((c, i) => F().cards[d.id + i]));
   G.cardList = () => G.DEST.flatMap(d => d.cards.map((c, i) => ({ d, i, k: d.id + i, c, got: F().cards[d.id + i] })));
 
   /* ---------- herbs: grow in real time, never wilt ---------- */
@@ -164,14 +166,14 @@
   const newWeek = () => {
     const f = F(), w = f.wk, n = weekNo(); if (w.w === n) return; if (w.w && w.w < n) { // unclaimed gifts come by post; three best places move up, nobody ever moves down
       w.g.forEach((g, i) => { if (g === 1) { f.tot.wgift++; mail({ k: 'week', i, give: GIFTS[i] }); } }); if (is('league') && w.p > 0) { const me = Math.round(w.p), pl = 1 + w.r.filter(r => r[1] > me).length, up = pl <= 3 && w.lg < G.LEAGUE.length - 1; if (up) w.lg++; if (w.lg >= 4) f.fits.medal = 1; mail({ k: 'league', pl, up, lg: w.lg, pts: me, give: { paws: up ? 12 + w.lg * 3 : 6 } }); } }
-    if (w.w > n) return; Object.assign(w, { w: n, p: 0, g: [0, 0, 0], cap: {} }); const names = [...G.RIVALS].sort(() => G.rnd() - .5).slice(0, 7); w.r = names.map((x, i) => [x, Math.round(TG[w.lg] * [1.25, 1, .85, .7, .55, .42, .3][i] * rnd(.88, 1.12)), rnd(.7, 1.5)]); G.emit('newweek');
+    if (w.w > n && w.w - n < 2) return; Object.assign(w, { w: n, p: 0, g: [0, 0, 0], cap: {} }); const names = [...G.RIVALS].sort(() => G.rnd() - .5).slice(0, 7); w.r = names.map((x, i) => [x, Math.round(TG[w.lg] * [1.25, 1, .85, .7, .55, .42, .3][i] * rnd(.88, 1.12)), rnd(.7, 1.5)]); G.emit('newweek');
   };
 
   /* ---------- Grandma's story ---------- */
   const val = k => { const s = S(), f = F(), t = s.stats; return { born: t.born, sold: t.sold, lvl: s.lvl, wish: f.tot.wish, trip: f.tot.trip, wgift: f.tot.wgift, orders: t.orders, cards: Object.keys(f.cards).length, friend: f.maxfr, mom: Object.keys(f.mom).length, wins: t.wins, dex: G.BREEDS.filter(b => s.dex[b.id]).length, nb3: Object.values(f.nb).filter(n => n.l >= 3).length, stars: G.starsAll(), gen: f.maxgen, souv: Object.keys(f.souv).length, mythic: t.mythic, city: s.showWins[1] }[k] || 0; };
   G.chapter = () => { const f = F(), c = G.STORY[f.st.ch]; if (!c) return null; const T = c.task.map(([t, k, n, a]) => { const v = Math.max(0, val(k) - (a || k === 'lvl' || !f.st.ch ? 0 : f.st.base[k] || 0)); return { t, n, p: Math.min(n, v), ok: v >= n }; }); return { ...c, i: f.st.ch, T, ok: T.every(x => x.ok) }; };
   const tellStory = () => { const f = F(), c = G.STORY[f.st.ch]; if (c && !f.mail.some(m => m.k === 'story')) mail({ k: 'story', ch: f.st.ch, t: c.l }); };
-  G.buildStory = () => { const f = F(), c = G.chapter(); if (!c || !c.ok || !G.pay(c.cost, 'Bero Lane')) return null; f.built[c.b] = 1; f.st.ch++; f.st.base = {}; for (const k of ['wish', 'trip', 'wgift', 'born', 'sold']) f.st.base[k] = val(k); f.st.on = 0; effects(); G.paws(c.paws); G.addXp(40 + G.xpNeed(S().lvl) * .25, 'Bero Lane'); S().rep = Math.min(100, S().rep + 5); G.emit('built', c); G.emit('house', 'garden'); L.later = 2; return c; };
+  G.buildStory = () => { const f = F(), c = G.chapter(); if (!c || !c.ok || !G.pay(c.cost, 'Bero Lane')) return null; f.built[c.b] = 1; f.st.ch++; f.st.step = 0; f.st.base = {}; for (const k of ['wish', 'trip', 'wgift', 'born', 'sold']) f.st.base[k] = val(k); f.st.on = 0; effects(); G.paws(c.paws); G.addXp(40 + G.xpNeed(S().lvl) * .25, 'Bero Lane'); S().rep = Math.min(100, S().rep + 5); G.emit('built', c); G.emit('house', 'garden'); L.later = 2; return c; };
   G.starCost = () => Math.round(400000 * Math.pow(1.15, F().stars) / 1000) * 1000;
   G.buyStar = () => { if (!F().built.dome || !G.pay(G.starCost(), 'Bero Lane')) return false; F().stars++; G.addXp(300, 'Bero Lane'); G.emit('sound', 'rare'); G.emit('star'); return true; };
 
@@ -195,7 +197,7 @@
   let tk = 0; L.later = 0;
   let sum = ''; const awards = () => { const f = F(), t = S().stats; Object.assign(t, { trips: f.tot.trip, wishes: f.tot.wish, post: Object.keys(f.cards).length, moms: Object.keys(f.mom).length, frmax: f.maxfr, mstar: G.starsAll(), lane: Object.keys(f.built).length }); const k = [t.trips, t.wishes, t.post, t.moms, t.frmax, t.mstar, t.lane].join(); if (k !== sum) { sum = k; G.ev('life'); } };
   L.tick = (dt, focus) => { // dt in real seconds
-    const s = S(); if (!s || !s.lf || !s.started) return; tk += dt; if (tk < 1) return; const d = tk; tk = 0; const f = F(); opening(d); today(); awards(); if (L.dreamTick) L.dreamTick(); if (is('week') && f.wk.w !== weekNo()) newWeek(); const now = G.clock(); for (const t of f.trips) if (!t.back && now >= t.till) home(t);
+    const s = S(); if (!s || !s.lf || !s.started) return; tk += dt; if (tk < 1) return; const d = tk; tk = 0; const f = F(); opening(d); today(); awards(); if (L.dreamTick) L.dreamTick(); if (is('week') && f.wk.w !== weekNo()) newWeek(); const now = G.clock(); for (const t of f.trips) if (!t.back && (now >= t.till || now < t.t0 - 36e5)) home(t);
     if (focus) { const c = G.cat(focus); if (c) { did('lap', c, d); befriend(c, .05 * d, 'play'); } } if (L.later > 0) { L.later -= d; if (L.later <= 0) if (f.st.ch < 8) tellStory(); }
     if (is('story') && !f.st.on && f.st.ch < 8 && L.later <= 0 && !f.mail.some(m => m.k === 'story')) tellStory();
   };

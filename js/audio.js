@@ -110,6 +110,8 @@
     shine9: () => { dip(.5, 1.6); home(['ting'], .4, { r: 1.1 }); [79, 84, 88, 91, 96].forEach((m, i) => ding('box', m, .04 + i * .085, .8)); ding('glo', 96, .42, .5); }, peel: () => home(['peel1', 'peel2', 'peel3'], .4), sew: () => home(['sew'], .3, { o: rnd(0, 2), d: .45 }), sand: () => home(['sand1', 'sand2', 'sand3'], .42), rip: () => home(['rip1', 'rip2'], .3), rip2: () => home(['rip3'], .42), clawf: () => hit('cats', pick(['claw', 'claw2']), { g: .4, r: rnd(.78, .92) }), towel: () => { home(['flap'], .3, { r: .9 }); home(['squish2', 'squish4'], .3, { r: 1.15, t: .06 }); },
     /* the bath: soft rain from a can, foam between the fingers */
     shower9: () => home(['rain'], .5, { o: rnd(0, 4.6), d: 1.15, r: 1.12 }), suds9: () => { home(['squish1', 'squish2', 'squish3', 'squish4'], .22, { r: rnd(1.2, 1.5), d: .3 }); noise(.09, 5200, .03, 0, .6, null, 'highpass', 3800, .02); },
+    /* a cat lands: two soft pads, shortly after one another */
+    soft: () => { chip(698, 0, .16, .045, 'sine'); chip(1047, .07, .22, .035, 'sine'); },
     clicker: () => { noise(.012, 3200, .3, 0, 3); noise(.012, 2400, .22, .07, 3); },
   };
   /* the mop on the floor: a real brush on wet boards, louder and brighter the faster it goes, with a squelch at every turn */
