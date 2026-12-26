@@ -161,7 +161,7 @@ input[type=text],textarea,select{width:100%;min-height:42px;padding:9px 12px;bor
 .tiles{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-top:4px}.tiles button{display:grid;justify-items:center;gap:7px;padding:18px 4px 14px;border-radius:19px;background:var(--well);font-size:15px}.tiles .ic{width:32px;height:32px;color:var(--cor)}
 @media(max-width:900px) and (min-height:481px){#panel{transition:transform .32s cubic-bezier(.3,1.2,.5,1)}body.petting #panel{transform:translateY(calc(100% - 78px - var(--sab)))}body.petting .toast{opacity:.25}}
 /* phones: messages sit beside the tools, never on top of the buttons */
-@media(max-width:600px){#toasts{top:auto;bottom:calc(80px + var(--sab));left:calc(50% + 30px);width:calc(100vw - 84px)}.toast{font-size:14px;padding:7px 13px}body.open #toasts{top:calc(53px + var(--sat));bottom:auto;left:50%;width:calc(100vw - 24px)}body:has(.build) #toasts{bottom:calc(86px + var(--sab))}}
+@media(max-width:600px){#toasts{top:auto;bottom:calc(80px + var(--sab));left:calc(50% + 30px);width:calc(100vw - 84px)}.toast{font-size:14px;padding:7px 13px}body.open #toasts,body.mopping #toasts{top:calc(53px + var(--sat));bottom:auto;left:50%;width:calc(100vw - 24px)}body:has(.build) #toasts{bottom:calc(86px + var(--sab))}}
 @media(max-width:380px){#dock button span{font-size:12px;letter-spacing:-.2px}.acts{grid-template-columns:repeat(5,1fr)}}
 @media(prefers-reduced-motion:reduce){:not(#boot .kl,#boot .kl *,#boot .kw,#boot .kw *){animation:none!important;transition:none!important}}
 @media (min-width:1181px){#dock{transition:left .22s}body.open #dock{left:calc((100vw - 420px)/2 + 20px)}body.open #panel{bottom:calc(14px + var(--sab))}}
@@ -536,3 +536,8 @@ body.polling :is(#coach,#toasts,#tools,#turn,#hint){visibility:hidden}
 .gl9{flex:none;display:grid;place-items:center;width:44px;height:56px;border-radius:9px;border:3px solid #c79a45;color:#b9a088;box-shadow:inset 0 6px 14px rgba(255,255,255,.6),inset 0 -8px 14px rgba(60,20,40,.12)}.gl9.xl{width:92px;height:118px;border-radius:14px;border-width:4px;margin:0 auto 12px;animation:pop .5s both}.lt9{text-align:center}.lt9t{font:500 17px/1.5 Fredoka,sans-serif;color:#6b4256;background:#fff8e6;border-radius:16px;padding:14px 16px;margin:10px 0}
 /* the page about play numbers: two answers of the same size */
 .pl9{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin-top:12px}.pl9 .b{width:100%;min-height:52px;white-space:normal}.lk9{display:inline-flex;align-items:center;min-height:44px;color:var(--teald);font-weight:700;text-decoration:underline;text-underline-offset:3px}
+
+/* pale buttons on the lilac boxes: white, otherwise nobody sees that they are buttons */
+#panel .box .b.g:not(:disabled){background:#fff}
+@media(max-width:600px){.ph:has(.xb~.xb~.xb) h2{font-size:19px}}
+.tdc .rd .gr{min-width:0;overflow-wrap:break-word;hyphens:auto;-webkit-hyphens:auto;hyphenate-limit-chars:11 5 4}

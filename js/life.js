@@ -41,7 +41,7 @@
   /* opening a letter or a parcel: hands out what is inside and says what it was */
   G.openMail = m => {
     const f = F(); f.mail = f.mail.filter(x => x !== m); const g = m.give || {}, out = [], unit = 20 + S().lvl * 14;
-    if (g.big) { const free = G.FITS.filter(x => !f.fits[x.id] && x.cost && (!x.sea || f.sea[x.sea])), fit = free.length ? free.sort((a, b) => a.cost - b.cost)[ri(0, Math.min(5, free.length - 1))] : null; G.paws(30); bag('dust', 1); out.push(['paw', '30 paw prints'], ['star', 'Star dust']); if (fit) { f.fits[fit.id] = 1; out.push(['hat', fit.n, fit.id]); } else { G.paws(20); out.push(['paw', '20 more paw prints']); } }
+    if (g.big) { const free = G.FITS.filter(x => !f.fits[x.id] && x.cost && !((x.lvl || 1) > S().lvl) && (!x.sea || f.sea[x.sea])), fit = free.length ? free.sort((a, b) => a.cost - b.cost)[ri(0, Math.min(5, free.length - 1))] : null; G.paws(30); bag('dust', 1); out.push(['paw', '30 paw prints'], ['star', 'Star dust']); if (fit) { f.fits[fit.id] = 1; out.push(['hat', fit.n, fit.id]); } else { G.paws(20); out.push(['paw', '20 more paw prints']); } }
     if (g.coins) { const n = Math.round(g.coins * unit); G.earn(n, 'Post'); out.push(['coin', G.money(n) + ' coins']); } if (g.cash) { G.earn(g.cash, 'Post'); out.push(['coin', G.money(g.cash) + ' coins']); }
     if (g.paws) { G.paws(g.paws); out.push(['paw', `${g.paws} paw prints`]); } if (g.herb) { f.herb += g.herb; out.push(['leaf', `${g.herb} herbs`]); }
     for (const k of ['treat', 'vitamin', 'milk', 'coatoil', 'dust']) if (g[k]) { bag(k, g[k]); out.push([{ treat: 'fish', vitamin: 'health', milk: 'drop', coatoil: 'brush', dust: 'star' }[k], g[k] > 1 ? `${g[k]} ${G.SUP[k].n.toLowerCase()}` : G.SUP[k].n]); }

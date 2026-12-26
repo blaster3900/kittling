@@ -122,6 +122,7 @@
     wriggle: (e, t) => { e.bend = s(t * 7) * .75; e.c2 = s(t * 13) * .13; e.d2 = -s(t * 13) * .13; e.c1 = s(t * 13 + 1) * .05; e.d1 = -s(t * 13 + 1) * .05; e.a1 = s(t * 11) * .08; e.b1 = -s(t * 11) * .08; e.sway = s(t * 7 + 1) * .12; e.hy = s(t * 5) * .4; e.mouth = Math.max(0, s(t * 2)) * .5; },
   };
   for (const k of WASH) { MO[k + 'R'] = (e, t, u) => { MO[k](e, t, u); for (const [x, y] of LR) for (const n of [1, 2]) { const v = e[x + n]; e[x + n] = e[y + n]; e[y + n] = v; } { const v = e.c0; e.c0 = -e.d0; e.d0 = -v; } for (const f of ODD) if (e[f]) e[f] = -e[f]; }; RATE[k + 'R'] = RATE[k]; SEATED[k] = SEATED[k + 'R'] = 1; }
+  G.POSEFX = { ZP, MO, RATE, SEATED, FLAT, AIR }; /* js/school.js adds the tricks */
   const EX0 = { a1: 0, b1: 0, a2: 0, b2: 0, c0: 0, d0: 0, c1: 0, c2: 0, d1: 0, d2: 0, hp: 0, hy: 0, hr: 0, nk: 0, ch: 0, ph: 0, roll: 0, rh: 0, bend: 0, fr: 0, sway: 0, mouth: 0, lid: 0, mx: 0, my: 0, mz: 0, tg: 0, tu: 0 }, EXK = Object.keys(EX0);
 
   const LEGS = [['fl', B.fl, 'a', 1], ['fr', B.fr, 'b', 1], ['hl', B.hl, 'c', 0], ['hr', B.hr, 'd', 0]];
@@ -168,7 +169,7 @@
     /* lowest point of the skin above the plane (n, d) in skeleton space */
     lowest(n, d) {
       const M = this.mb, R = this.p.rest; for (let i = 0; i < B.N; i++) { const b = this.bones[i]; v5.copy(n).applyQuaternion(qi.copy(b.quaternion).conjugate()); const sx = v5.x * b.scale.x, sy = v5.y * b.scale.y, sz = v5.z * b.scale.z, r = R[i], j = i * 4; M[j] = sx; M[j + 1] = sy; M[j + 2] = sz; M[j + 3] = n.dot(b.position) - sx * r[0] - sy * r[1] - sz * r[2]; }
-      let lo = 9; for (const q of this.smp) { let h = d; for (let k = 3; k < 9; k += 2) { const w = q[k + 1]; if (w > 0) { const j = q[k] * 4; h += w * (M[j] * q[0] + M[j + 1] * q[1] + M[j + 2] * q[2] + M[j + 3]); } } if (h < lo) lo = h; } return lo;
+      let lo = 9, lh = 9, back = this.cur.back > .3; for (const q of this.smp) { const b0 = q[3], hd = b0 === B.head || b0 === B.neck; if (back && (b0 === B.earL || b0 === B.earR)) continue; let h = d; for (let k = 3; k < 9; k += 2) { const w = q[k + 1]; if (w > 0) { const j = q[k] * 4; h += w * (M[j] * q[0] + M[j + 1] * q[1] + M[j + 2] * q[2] + M[j + 3]); } } if (hd) { if (h < lh) lh = h; } else if (h < lo) lo = h; } this.gap = lo - lh; return Math.min(lo, lh);
     }
 
     /* o: pose, v speed, tr turning speed, look [yaw, pitch], swing/spin while carried, air 0..1 while jumping, pit body pitch, snap */
@@ -201,7 +202,9 @@
       /* ---- neck and head: a cat keeps its head level and still while the body works underneath ---- */
       const lk = o.look && !snooze ? o.look : null; let ty = 0, tp = 0; if (lk) { ty = clamp(lk[0], -1.3, 1.3); tp = clamp(lk[1], -.7, .8); } else if (P === 'stand' || P === 'sit' || P === 'peer' || P === 'sitlow' || P === 'sphinx' || P === 'lounge' || P === 'loaf' || P === 'wake') { this.gl -= dt; if (this.gl < 0) { this.gl = rnd(.9, 4.2); const calm = P === 'loaf' ? .5 : 1; this.gy = rnd(-.85, .85) * calm; this.gp = rnd(-.16, .2) * calm; } ty = this.gy; tp = this.gp; } else if (wk > .3) ty = clamp(tr * .16, -.4, .4);
       for (const [k, v, g] of [['hyaw', 'vyaw', ty], ['hpit', 'vpit', tp]]) { const w = 10, d = this[k] - g, j = (this[v] + w * d) * dt, e = Math.exp(-w * dt); this[v] = (this[v] - w * j) * e; this[k] = g + (d + j) * e; if (!Number.isFinite(this[k])) this[k] = this[v] = 0; }
-      const hyw = c.hy + ex.hy, nb = v1.set(J.neck[0] - J.chest[0], J.neck[1] - J.chest[1], J.neck[2] - J.chest[2]).applyQuaternion(chQ).add(bo[B.chest].position); Q(c.nk + ex.nk + this.bow * .5 + pit * .25 + this.hpit * .3 + wk * .08 * (1 - run), thC + this.hyaw * .45 + hyw * .5, roll * .6, q1); set(B.neck, nb, q1);
+      const hyw = c.hy + ex.hy, nb = v1.set(J.neck[0] - J.chest[0], J.neck[1] - J.chest[1], J.neck[2] - J.chest[2]).applyQuaternion(chQ).add(bo[B.chest].position); /* on its back a cat tucks its chin: the neck bends until back and head both rest on the floor */
+      if (c.back > .3 && !(c.hang > .2)) this.nb = clamp((this.nb || 0) + this.gap * 4.6 * (o.snap ? 1 : Math.min(1, dt * 9)), 0, 1.25); else if (this.nb) this.nb = this.nb < .004 ? 0 : this.nb * Math.exp(-dt * 9);
+      Q(c.nk + ex.nk + (this.nb || 0) + this.bow * .5 + pit * .25 + this.hpit * .3 + wk * .08 * (1 - run), thC + this.hyaw * .45 + hyw * .5, roll * .6, q1); set(B.neck, nb, q1);
       const hb = v2.set(J.head[0] - J.neck[0], J.head[1] - J.neck[1], J.head[2] - J.neck[2]).applyQuaternion(q1).add(nb); hb.y -= bob * s(W * 2 + 1.5) * .8; Q(c.hp + ex.hp + this.bow * .4 + this.hpit + s(t * 1.1) * .012, thC + hyw + this.hyaw, c.hr + ex.hr + (o.tilt || 0), q2);
       { const lift = v3.set(0, p.hr * .42, p.hr * .42).applyQuaternion(q2).y, rest = p.hr * lerp(.8, .86, Math.abs(s(c.hr))) - lift; hb.y = lerp(Math.max(lerp(hb.y, rest, c.hd), rest), hb.y, lo); }
 

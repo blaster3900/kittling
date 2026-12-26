@@ -43,7 +43,7 @@
   const tint = c => { const L = G.look(c); return Math.random() < .3 && L.belly ? L.belly : L.base; };
   const setFuzz = c => { const N = Math.min(64, Math.round(Cm.wool * 9)); if (!fuzz || N === fuzz.count) return; for (let i = fuzz.count; i < N; i++) { const u = Math.sqrt(((i * .618) % 1)), an = i * 2.4, r = .011 + .009 * ((i * 7) % 5) / 5 + .00012 * i; fuzz.setMatrixAt(i, m4.makeScale(r * 1.5, r * .8, r * 1.5).setPosition(Math.cos(an) * u * .046, .002 - .0002 * i, Math.sin(an) * u * .078)); fuzz.setColorAt(i, cc.set(tint(c)).lerp(FW, .25 + .25 * ((i * 3) % 4) / 4)); } fuzz.count = N; fuzz.instanceMatrix.needsUpdate = true; fuzz.instanceColor.needsUpdate = true; }, FW = new T.Color('#fff8ee');
   const find = e => { const x = e.clientX, y = e.clientY - (e.pointerType === 'touch' ? 22 : 0); if (Cm.c && !Cm.c.away) { const h = W.skinHit(Cm.c.id, x, y, .16); if (h) return { c: Cm.c, h }; } const c = W.catAt(x, y, 1.35); if (!c || !can(c)) return null; const h = W.skinHit(c.id, x, y, .2); return h && { c, h }; };
-  const can = c => { const a = G.agents.get(c.id); return a && !c.away && !['held', 'fall', 'boxed', 'tub', 'date'].includes(a.st) && !a.row && !a.bth && G.age(c) >= 1.5; };
+  const can = c => { const a = G.agents.get(c.id); return a && !c.away && !['held', 'fall', 'boxed', 'tub', 'date', 'scene'].includes(a.st) && !a.row && !a.bth && G.age(c) >= 1.5; };
   const calm = c => { const a = G.agents.get(c.id); G.calm(c); if (a.k === 'petted') { a.roll = 0; a.cmb = 1.2; a.butt = Cm.press && Cm.z === 3 ? 1 : 0; } };
   W.comb = {
     M: Cm, on: () => !!Cm.on,

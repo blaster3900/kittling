@@ -16,7 +16,7 @@
   B.level = v => v >= B.LV[2] ? 3 : v >= B.LV[1] ? 2 : v >= B.LV[0] ? 1 : 0;
   B.mood = c => B.level(B.eff(c)); B.word = c => B.WORD[B.level(B.trust(c))]; B.known = c => (c.bn || 0) > 0 || !!c.wk; B.breedy = c => (B.BREED[c.breed] || 0) >= 45;
   B.kit = c => G.age(c) < 9;
-  B.can = c => { const a = G.agents && G.agents.get(c.id); return c.away ? G.awayText(c) : G.age(c) < B.AGE ? `Still too small for a bath. In ${G.until(c, B.AGE)}` : c.pen ? 'Still in the kitten pen' : c.preg && c.preg.due - S().day < 1.2 ? 'Too close to the birth' : c.court ? 'On a date' : c.ill && c.ill.id !== 'tick' ? 'Not feeling well' : S().cats.some(k => k.mom === c.id && G.age(k) < 1.5) ? 'Nursing newborn kittens' : a && (['held', 'fall', 'boxed', 'date'].includes(a.st) || a.row || a.by || a.load || a.lab) ? 'Busy right now' : ''; };
+  B.can = c => { const a = G.agents && G.agents.get(c.id); return c.away ? G.awayText(c) : G.age(c) < B.AGE ? `Still too small for a bath. In ${G.until(c, B.AGE)}` : c.pen ? 'Still in the kitten pen' : c.preg && c.preg.due - S().day < 1.2 ? 'Too close to the birth' : c.court ? 'On a date' : c.ill && c.ill.id !== 'tick' ? 'Not feeling well' : S().cats.some(k => k.mom === c.id && G.age(k) < 1.5) ? 'Nursing newborn kittens' : a && (['held', 'fall', 'boxed', 'date', 'scene'].includes(a.st) || a.row || a.by || a.load || a.lab) ? 'Busy right now' : ''; };
   /* fear a second. A cat that loves water has next to none; the others need a quick hand, a pause or a treat */
   B.nerve = e => .1 + 4.2 * Math.pow(1 - e / 100, 1.55);
   B.start = e => e >= 70 ? 0 : e >= 45 ? 8 : e >= 22 ? 20 : 36;

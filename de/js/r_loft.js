@@ -227,7 +227,7 @@
     if (SP.n > 5 || SP.t > 26) SP.on = 0; SP.c -= dt; if (SP.c < 0 && SP.on) { SP.c = 1.5; R9.call('loft', c.x + SP.tx, c.z + SP.tz, 'paw', { n: 3, r0: .34, r: .55, run: 2, dur: [1.4, 2.6], face: [c.x + SP.tx, c.z + SP.tz], not: (k, a) => a.k === 'paw' && a.t < 1.2 || a.k === 'sleep' && k.n.energy < 60 }); }
   };
   const note = (m, g = .4) => { if (near2()) G.emit('play9', { v: 'kal', m: [m], g, d: 1.6 }); };
-  const riderOf = p => { if (p.it) for (const a of G.agents.values()) if (a.it === p.it && a.st === 'do' && a.y > .3) return a; return null; }, riders = () => { find(); return PL.map(p => { const a = riderOf(p); return [p, a && G.cat(a.id)]; }).filter(q => q[1]); };
+  const riderOf = p => { if (p.it) for (const a of G.agents.values()) if (a.it === p.it && a.st === 'do' && a.y > .3) { const c = G.cat(a.id); if (c && !c.away) return a; } return null; }, riders = () => { find(); return PL.map(p => { const a = riderOf(p); return [p, a && G.cat(a.id)]; }).filter(q => q[1]); };
 
   const tick = (dt, t, P, lvl) => {
     dt = Math.min(dt, .1); const c = at(), m = mem(); uC.value.set(c.x, 0, c.z); uT.value = t; ft -= dt; if (ft < 0) { ft = .5; find(); M = moon(); const d = new Date(G.clock()); year = (d.getMonth() * 30.4 + d.getDate()) / 365 * TAU; }

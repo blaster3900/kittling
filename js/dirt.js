@@ -93,7 +93,7 @@
   D.step = dt => {
     const st = S(); if (!st || !st.started) return; const d = D.of(), wet = G.wet(); if (wet > .05) d.w = Math.min(1, d.w + (1 - d.w) * wet * dt / 40); else if (d.w > 0) d.w = Math.max(0, d.w - dt / (G.DAY * .7) * (G.season() === 1 ? 1.7 : 1));
     for (const c of st.cats) {
-      const a = c.away ? null : A.get(c.id); if (!a || c.pen || a.by || ['held', 'fall', 'boxed'].includes(a.st)) continue; if (a.mud === undefined) { a.mud = 0; a.sd = 0; a.sf = 1; a.fu = G.rnd(); } const out = H.out(a.x, a.z);
+      const a = c.away ? null : A.get(c.id); if (!a || c.pen || a.by || ['held', 'fall', 'boxed', 'scene'].includes(a.st)) continue; if (a.mud === undefined) { a.mud = 0; a.sd = 0; a.sf = 1; a.fu = G.rnd(); } const out = H.out(a.x, a.z);
       if (a.outside && !out && a.z < 3.75) came(c, a);
       if (a.wipe !== undefined && (a.wipe -= dt) < 0 && !out) { a.wipe = undefined; if (a.st === 'go' && a.y < .02 && a.z < 3.3) D.sitWash(c, a); else if (a.st === 'go') a.wipe = .1; }
       if (a.k === 'groom' && a.st === 'do' && a.mud > 0) { a.mud = Math.max(0, a.mud - dt * .22); if (a.mud === 0 && a.washing) { a.washing = 0; c.pw = Math.min(8, (c.pw || 0) + .25); } }

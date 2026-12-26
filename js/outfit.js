@@ -71,6 +71,7 @@
     if (pack) { const a = p.rest[B.chest], b = p.rest[B.s2], z = a[2] * .5 + b[2] * .5, y = a[1] * .5 + b[1] * .5, r = girth(this, [0, y, z], [0, 0, 1], .04, 1) + fur * .4, g = grp(rucksack(r)); g.position.set(0, y + r - .012 - a[1], z - a[2]); put(this.bones[B.chest], g); }
     for (const o of this.worn) o.traverse(x => { if (x.isMesh) x.frustumCulled = false; });
   };
-  const ap = G.CatModel.prototype.apply; G.CatModel.prototype.apply = function (r) { ap.call(this, r); this.worn = []; if (this.fit || this.pack) this.wear(this.fit, this.pack); return this; };
+  const ap = G.CatModel.prototype.apply; G.CatModel.prototype.apply = function (r) { /* a new shape: what hung on the old bones has to go first, or an old collar stays on for good */ for (const o of this.worn || []) o.parent && o.parent.remove(o); this.worn = []; ap.call(this, r); if (this.fit || this.pack) this.wear(this.fit, this.pack); return this; };
+  G.fitParts = { HEAD, NECK, FACE, ON, rucksack, turn, girth }; /* js/wardrobe.js builds on these */
   G.fitKey = c => { const f = c.fit; return f ? [f.head, f.neck, f.face].map(x => x ? x + ((f.dye || {})[x] || '') : '').join('.') : ''; };
 }
