@@ -248,7 +248,7 @@
   };
 
   /* ---------- after the lesson ---------- */
-  SC.lesson = (c, id) => { const t = TR[id]; if (!t || !SC.open(t) || G.trainOk(c)) return false; return Y.stage(d => open(c, id, d), o => { const X = o.X; if (X.quit && !X.n) return; c.sf = [Math.round(X.f * 100) / 100, S().day]; const d = G.R9 ? G.R9.rday() : 0; c.sd = c.sd && c.sd[0] === d ? [d, c.sd[1] + 1] : [d, 1]; SC.sch().n++; if (X.bonus) { c.n.love = Math.min(100, c.n.love + 3); SC.sch().x += 2; } G.trainDone(c, clamp(X.good / 2, X.n ? .5 : 0, 3)); SC.last = { id, c: c.id }; G.emit('lesson', { c, id, X }); if (SC.after) SC.after(c, id, X); }, 'les9b'); };
-  SC.stage9 = (c, prog, cb, o = {}) => Y.stage(d => open(c, prog[0], d, { prog, ...o }), r => cb(r), 'les9b');
+  SC.lesson = (c, id) => { const t = TR[id]; if (!t || !SC.open(t) || G.trainOk(c)) return false; return Y.stage(d => open(c, id, d), o => { const X = o.X; if (X.quit && !X.n) return; c.sf = [Math.round(X.f * 100) / 100, S().day]; const d = G.R9 ? G.R9.rday() : 0; c.sd = c.sd && c.sd[0] === d ? [d, c.sd[1] + 1] : [d, 1]; SC.sch().n++; if (X.bonus) { c.n.love = Math.min(100, c.n.love + 3); SC.sch().x += 2; } G.trainDone(c, clamp(X.good / 2, X.n ? .5 : 0, 3)); SC.last = { id, c: c.id }; G.emit('lesson', { c, id, X }); if (SC.after) SC.after(c, id, X); }, 'les9b', { k: 'lesson', c }); };
+  SC.stage9 = (c, prog, cb, o = {}) => Y.stage(d => open(c, prog[0], d, { prog, ...o }), r => cb(r), 'les9b', { k: 'lesson', c });
   SC.openRaw = open;
 }

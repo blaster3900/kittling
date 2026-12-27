@@ -553,7 +553,8 @@
     const off = !A9 && !lane0 && Math.abs(ax - pathX(az)) < .7 && !B9 && !lane1 && Math.abs(az - bz) < 1.2; if (!off) o.push(...walkway(z0, z1)); if (lane1) o.push(...street(DX, 10.75, bx, bz)); else if (B9) { o.push([DX, 3.9]); if (bz > 3.1 && Math.abs(bx - DX) < .8) o.push([bx, bz]); else o.push(...(rooms(DX, 3.3, bx, bz) || [[DX, 3.3]])); } else o.push([bx, bz]); return o;
   };
   /* doors: who opens them. The front door only opens for somebody who has rung */
-  F.opens = d => { for (const p of folk) if (!p.car && hyp(p.x - d.x, p.z - d.z) < 1.55 && (!d.front || p.in1)) return true; if (!d.front) for (const s of live) for (const p of s.cats) if (p.on && p.way && hyp(p.a.x - d.x, p.a.z - d.z) < 1) return true; return false; };
+  const passing = p => !p.car && p.in1 && Math.abs(p.x - DX) < 1.1 && p.z > 2.95 && p.z < 5.3; F.passing = () => [...folk].some(passing);
+  F.opens = d => { for (const p of folk) if (d.front ? passing(p) : !p.car && (e => e < .8 || e < 1.55 && p.way)(hyp(p.x - d.x, p.z - d.z))) return true; for (const s of live) for (const p of s.cats) if (p.on && p.way && hyp(p.a.x - d.x, p.a.z - d.z) < 1) return true; return false; };
   F.atGate = () => { for (const p of folk) if (!p.car && Math.abs(p.z - 10.2) < 1.25 && Math.abs(p.x - DX) < 1.2) return true; return false; };
 
   /* ======================================================================== a cat that plays a part in a scene */
@@ -629,13 +630,18 @@
     /* things into the car and out of it */
     *stow(th, i = 0) { const { car, P } = this; if (!car) return; const q = car.at('back'), l = car.loadAt(i); yield P.go(q[0], q[1]); yield [P.face(l[0], l[2]), car.back(1)]; yield P.put(l[0], l[2], car.h, l[1], P.hold[0] === th ? 'L' : 'R'); car.hold(th, i); yield .15; yield car.back(0); }
     *unload(th, i = 0, side = 'R') { const { car, P } = this; if (!car) return; const q = car.at('back'), l = car.loadAt(i); yield P.go(q[0], q[1], { v: P.vm9 }); yield [P.face(l[0], l[2]), car.back(1)]; yield P.take(th, side); yield car.back(0); }
-    *leave() { const { car, P, M: M9 } = this; if (car) { const q = car.at('drv'); let m = null; if (M9) { const s = car.at('side') || q; m = M9.go(s[0], 11.05); } yield P.go(q[0], q[1]); if (m) { yield m; M9.sit(car, 'mate'); } yield P.face(car.x, car.z); yield P.enter(car); P.wheel(1); yield .35; yield car.go(); } else { const m = M9 && M9.go((this.o.from ?? -9.5) - .9, 11.05); yield P.go(this.o.from ?? -9.5, 10.95); } }
+    *leave() { const { car, P, M: M9 } = this; this.lv9 = 1; if (car) { const q = car.at('drv'); let m = null; if (M9) { const s = car.at('side') || q; m = M9.go(s[0], 11.05); } yield P.go(q[0], q[1]); if (m) { yield m; M9.sit(car, 'mate'); } yield P.face(car.x, car.z); yield P.enter(car); P.wheel(1); yield .35; yield car.go(); } else { const m = M9 && M9.go((this.o.from ?? -9.5) - .9, 11.05); yield P.go(this.o.from ?? -9.5, 10.95); } }
+    /* the front door: it closes behind visitors by itself, so that no cat slips out while they are in the house. It opens again when they leave, and then it stays open until the player closes it */
+    door9() {
+      if (!H.yard()) return; let ins = 0, way = 0; for (const p of this.people) if (!p.gone && p.in1 && !p.car) p.z < 2.95 ? ins++ : p.z < 4.6 && way++; const k = 'living|yard';
+      if (!this.dv9) { if (ins && !way && !this.lv9) { this.dv9 = { was: S().doors[k] ? 1 : 0 }; H.setDoor(k, 1, { quiet: 1 }); } } else if (this.lv9 && !ins && !way) { const w = this.dv9.was; this.dv9 = null; if (!live.some(s => s !== this && s.dv9)) { H.setDoor(k, 0, { quiet: 1 }); if (w && G.bell9) G.bell9.left(); } }
+    }
     step(dt) {
-      if (this.S !== S()) { this.stop(1); return; } this.t += dt; if (this.in9) { const z = this.P.z; if (this.in9 === 1 && z < 3.9) this.in9 = 2; else if (this.in9 === 2 && z > 5.8) this.in9 = 0; } for (const p of this.cats) if (!p.gone) p.step(dt); if (this.t > (this.o.max || 170)) { this.stop(1); return; }
+      if (this.S !== S()) { this.stop(1); return; } this.t += dt; this.door9(); if (this.in9) { const z = this.P.z; if (this.in9 === 1 && z < 3.9) this.in9 = 2; else if (this.in9 === 2 && z > 5.8) this.in9 = 0; } for (const p of this.cats) if (!p.gone) p.step(dt); if (this.t > (this.o.max || 170)) { this.stop(1); return; }
       for (let k = 0; k < 40; k++) { if (this.w) { this.wt += dt; let ok = 0; try { ok = this.w(k ? 0 : dt); } catch (e) { console.error(e); ok = 1; } if (!ok && this.wt < (this.o.wait || 30)) return; if (F.slow) F.slow.push([this.id, +this.t.toFixed(1), +this.wt.toFixed(1)]); this.w = null; } let r; try { r = this.g.next(); } catch (e) { console.error(e); this.stop(1); return; } if (r.done) { this.stop(0); return; } this.w = waitOf(r.value); this.wt = 0; if (!this.w) return; }
     }
     stop(cut) {
-      if (this.over) return; this.over = 1; const i = live.indexOf(this); if (i >= 0) live.splice(i, 1); try { this.g.return(); } catch (e) { console.error(e); } try { this.o.end && this.o.end(this, cut); } catch (e) { console.error(e); } if (this.S === S()) for (const p of this.cats) p.free(); for (const t of this.things) t.free(); for (const p of this.people) if (!p.gone) p.free(); if (this.car && !this.car.gone) this.car.free(); chip();
+      if (this.over) return; this.over = 1; const i = live.indexOf(this); if (i >= 0) live.splice(i, 1); try { this.g.return(); } catch (e) { console.error(e); } try { this.o.end && this.o.end(this, cut); } catch (e) { console.error(e); } if (this.S === S() && this.dv9) { const w = this.dv9.was; this.dv9 = null; H.setDoor('living|yard', w, { quiet: 1 }); } if (this.S === S()) for (const p of this.cats) p.free(); for (const t of this.things) t.free(); for (const p of this.people) if (!p.gone) p.free(); if (this.car && !this.car.gone) this.car.free(); chip();
     }
   }
   F.play = o => { if (!o.id) o.id = 's' + ++uid; if (F.busy(o.id)) return false; o.prio = o.prio || 0; let i = queue.findIndex(q => q.prio < o.prio); if (i < 0) i = queue.length; queue.splice(i, 0, o); while (queue.length > 4) { const q = queue.pop(); try { q.skip ? q.skip() : q.end && q.end(null, 1); } catch (e) { console.error(e); } } return true; };

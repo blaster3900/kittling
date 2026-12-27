@@ -8,9 +8,9 @@
     if (Y.trip && Y.trip()) { G.toast('First bring the cat in the travel box home.', 'info'); return; } if (UI.busy) UI.shut(); UI.coach();
     Y.stage(d => G.store9.open(d, bay), r => {
       if (!r) return; const n = r.dry + r.cold, u = r.cold > r.dry ? G.unit('cold') : G.unit('dry') || G.unit('cold'); UI.close(); if (!n) { G.toast('Your shopping is put away. You find the treats under the treat tool.', 'good'); return; }
-      if (u && S().items.includes(u)) { const g = G.house.gy(u.x, u.z); W.goto(u.x, u.z, small() ? 6.8 : 6); setTimeout(() => { for (const q of ['dry', 'cold']) if (r[q]) { const i = G.unit(q); if (i) G.larderOpen(i.uid, 3); } snd('pop'); W.burst('spark', u.x, 1 + g, u.z + .3, 14, { s: .16, g: .3 }); }, 750); setTimeout(() => { snd('kib'); W.burst('spark', u.x, .8 + g, u.z + .3, 10, { s: .14, g: .3 }); }, 1500); }
-      setTimeout(() => G.toast(r.dry && r.cold ? `${r.dry} meals in the cupboard, ${r.cold} fresh ones in the fridge.` : r.dry ? `${r.dry} meals are in the cupboard now.` : `${r.cold} fresh meals are in the fridge now.`, 'good'), 900);
-    });
+      if (u && S().items.includes(u)) { const g = G.house.gy(u.x, u.z); W.goto(u.x, u.z, small() ? 6.8 : 6); G.travel.then(() => { for (const q of ['dry', 'cold']) if (r[q]) { const i = G.unit(q); if (i) G.larderOpen(i.uid, 3); } snd('pop'); W.burst('spark', u.x, 1 + g, u.z + .3, 14, { s: .16, g: .3 }); }, 750); G.travel.then(() => { snd('kib'); W.burst('spark', u.x, .8 + g, u.z + .3, 10, { s: .14, g: .3 }); }, 1500); }
+      G.travel.then(() => G.toast(r.dry && r.cold ? `${r.dry} meals in the cupboard, ${r.cold} fresh ones in the fridge.` : r.dry ? `${r.dry} meals are in the cupboard now.` : `${r.cold} fresh meals are in the fridge now.`, 'good'), 900);
+    }, '', { k: 'shop' });
   };
 
   /* ---------- the page behind the cupboard ---------- */

@@ -16,7 +16,7 @@
     tree: { t: 'Das Baumhaus bauen', s: [{ h: 'Nagle die Bretter fest.', i: 'hammer', k: 2, fx: 'nail', g: 1, up: 2, cam: [25.8, -3, 10.5, .4, .3], p: [[24.7, 2.4, -1.5], [25.8, 2.4, -1.3], [26.9, 2.4, -1.6], [25.1, 3.7, -1.8], [26.6, 3.7, -1.8]] }] },
     band: { t: 'Den Pavillon reparieren', s: [{ h: 'Reparier das Geländer und das Dach.', i: 'hammer', k: 2, fx: 'nail', g: 1, up: 1.1, cam: [-9.6, 6.75, 7.5, -.15, .34], p: [[-10.6, .5, 7.9], [-9.6, .3, 8.2], [-8.6, .5, 7.9], [-10.3, 1.8, 7.7], [-8.9, 1.8, 7.7]] }] },
     cherry: { t: 'Den Kirschbaum wecken', s: [{ h: 'Gieß die Wurzeln ringsherum.', i: 'can', fx: 'water', g: 1, up: 1.8, cam: [25.6, 6, 10, .25, .36], p: [[24.1, 0, 6.6], [25.6, 0, 7.5], [27.1, 0, 6.6]] }] },
-    dome: { t: 'Die Sternwarte putzen', s: [{ h: 'Wisch den Staub weg.', i: 'wipe9', k: 2, fx: 'wipe', up: 1.8, cam: [8, -29, 13, .1, .27], p: [[6.9, 3.2, -27.6], [8, 4, -28], [9.1, 3.2, -27.6], [7.3, 1.8, -27.3], [8.8, 1.8, -27.3]] }] },
+    dome: { t: 'Die Sternwarte putzen', s: [{ h: 'Wisch den Staub weg.', i: 'wipe9', k: 2, fx: 'wipe', up: 1.8, cam: [8, -34, 13, .1, .27], p: [[6.9, 3.2, -32.6], [8, 4, -33], [9.1, 3.2, -32.6], [7.3, 1.8, -32.3], [8.8, 1.8, -32.3]] }] },
   };
 
   let J = null; const el = document.createElement('div'); el.id = 'job'; el.hidden = true; document.body.append(el);

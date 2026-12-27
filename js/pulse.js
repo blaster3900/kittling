@@ -14,7 +14,7 @@
      room  room, level, seconds played       roomup room, stage, level      bug   how often an error came back
      see   page, seconds                     story ach birth opn            Every key and short text: letters, numbers and _ : . + - only.
      game  game, stars, seconds              gameoff game, seconds
-     broke what for, price, coins            rage  where                    err   message without anything in quotes, place in the code       gl  picture lost or back */
+     broke what for, price, coins            rage  where                    err   message without anything in quotes, place in the code       gl  picture lost or back; nap: the device had closed the page, and where */
 {
   /* THE ONE PLACE. The address of the store with its public key, the steps are in the README next to setup.sql. Empty: nothing is asked and nothing is sent, the numbers stay on this device and only leave it inside a report the player copies. On a test computer it is always empty, unless 'pulse-to' in the browser storage holds an address */
   const STORE = 'https://eyqmxpdkyrfwsbuhvkyb.supabase.co/rest/v1/rpc/kittling_in?apikey=sb_publishable_rvq3rcHNx8BS6XnjuOc5YA_Dl9ZvooU';
@@ -44,7 +44,7 @@
   const begin = () => {
     if (!UI.live || X) return; const s = S(), at = now(), gap = R.last ? Math.max(0, r0((at - R.last) / 36e4) / 10) : away > 0 ? r0(away / 36e4) / 10 : -1; R.n++; X = { s: rnd(8), n: R.n, i: 0, at, m: 0, e: [], c: {} }; act = 0; lastAct = at; trail = []; first = []; pan = null; errs = tm = 0; fr = []; seenErr = new Set();
     add('in', gap, { ...state(), v: cl(build()), g: cl(s.gid || ''), la: G.lang || 'en', dv: kind(), os, w: about(innerWidth), h: about(innerHeight), dp: r0((devicePixelRatio || 1) * 10) / 10, app: app(), ld: L.dayNo(), hr: new Date().getHours(), wd: new Date().getDay(), sp: cl(s.set.pace), gq: cl(s.set.q), mu: s.set.mute ? 1 : 0, op: Object.keys(s.lf && s.lf.open || {}).map(cl).join(' '), fr: /[?#]gift|[?#]p=/.test(location.href) ? 'parcel' : document.referrer ? 'link' : 'direct' });
-    if (!booted) { booted = 1; add('boot', r0(boot), r0(G.warmMs || 0)); } for (const e of pre) bug(...e); pre = []; keep();
+    if (!booted) { booted = 1; add('boot', r0(boot), r0(G.warmMs || 0)); } for (const e of pre) bug(...e); pre = []; if (G.napped) { add('gl', G.napped.hid ? 'woken' : 'nap', cl(G.napped.g || 'house')); G.napped = 0; } keep();
   };
   /* what is in hand becomes a small packet: it waits in line until it has been sent */
   const pack = () => {

@@ -194,7 +194,7 @@
   G.on('birth', () => setTimeout(P.warm, 300)); { const ls = UI.lifeStep; let t = 0; UI.lifeStep = dt => { ls(dt); if (t < 0 || !UI.live) return; t += dt; if (t > 4) { t = -1; if (S().births.length) P.warm(); } }; }
   const old = P.old = UI.reveal; UI.reveal = () => {
     const s = S(), b = s.births[0]; if (!b) return; const kits = b.box ? [b.k] : b.kits.map(G.cat).filter(Boolean); if (!kits.length) { s.births.shift(); return; } if (b.box) UI.coach(); if (UI.busy || !b.box && s.set.quickkits || kits.every(k => G.grow(k) > .9)) return b.box ? takeIn(b) : old(); kits.forEach(k => G.portrait(k));
-    if (!Y.stage(d => P.open({ b, kits, who: P.who }, d), r => { if (b.box) return takeIn(b); old(kits.map(k => k.id)); }, 'peeking') && !b.box) old();
+    if (!Y.stage(d => P.open({ b, kits, who: P.who }, d), r => { if (b.box) return takeIn(b); old(kits.map(k => k.id)); }, 'peeking', { k: 'peek' }) && !b.box) old();
   };
 
   /* ---------- the box on the step ---------- */

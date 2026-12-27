@@ -235,6 +235,7 @@ G.lang = 'en'; G.loc = 'en-US'; G.low = s => s.toLowerCase().replace(/\bbero\b/g
   };
   G.FLOORS = {
     worn: { n: 'Alte Dielen', c: ['#a98462', '#97745a'], cost: 0, pat: 'wood' },
+    hall9: { n: 'Flurfliesen', c: ['#f0e6d3', '#5f9a94'], cost: 0, pat: '', rough: .34, env: .6, draw: (c, w, R) => { const n = 16, h = w / n, k = h * .24; c.fillStyle = '#cdbfa8'; c.fillRect(0, 0, w, w); for (let i = 0; i < n; i++) for (let j = 0; j < n; j++) { const x = i * h, y = j * h, v = 236 + R() * 12; c.fillStyle = `rgb(${v},${v - 9},${v - 27})`; c.beginPath(); c.moveTo(x + k, y + 1); c.lineTo(x + h - k, y + 1); c.lineTo(x + h - 1, y + k); c.lineTo(x + h - 1, y + h - k); c.lineTo(x + h - k, y + h - 1); c.lineTo(x + k, y + h - 1); c.lineTo(x + 1, y + h - k); c.lineTo(x + 1, y + k); c.fill(); } for (let i = 0; i <= n; i++) for (let j = 0; j <= n; j++) { c.fillStyle = (i + j) % 2 ? '#4f8a85' : '#c9705c'; c.beginPath(); const x = i * h, y = j * h, r = k - 2; c.moveTo(x, y - r); c.lineTo(x + r, y); c.lineTo(x, y + r); c.lineTo(x - r, y); c.fill(); } } },
     oak: { n: 'Honigeiche', c: ['#d09a5d', '#bf864a'], cost: 110, pat: 'wood' },
     birch: { n: 'Helle Birke', c: ['#e6cfae', '#d9be98'], cost: 180, pat: 'wood' },
     check: { n: 'Schachbrett', c: ['#f3efe7', '#7fb3b0'], cost: 240, pat: 'check' },

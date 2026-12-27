@@ -235,7 +235,7 @@
       if (it.id === 'paint_paper') { if (fly || roll < 1 || !onPaper(x, z, .12)) return true; if (count() > MAX - 8) { G.toast('Auf diesem Papier ist kein Platz mehr. Das nächste rollt sich heute Abend ab.', 'info'); return true; } const k = lastK(); add(Math.random() < .5 ? 4 : 3, k, x, z, rnd(0, 6.28), rnd(.34, .5), .95, { g: .3 }); wetAt(x, z, k, .16); snd('drop9'); if (Math.random() < .45) curious(x, z); return true; }
       if (it.id === 'paint_wall') { throw9(x, p.y > .1 ? p.y : 1); return true; } return false;
     },
-    news: { t: 'Im Malzimmer ist ein Bild trocken', ic: 'brush9', take: () => { const m = mem(), n = m.l[0].o === undefined && count() < 60 ? 0 : count() >= 24 ? finish() : 0, p = n || m.l[0]; show(p, 1); } },
+    news: { t: 'Im Mal­zimmer ist ein Bild trocken', ic: 'brush9', take: () => { const m = mem(), n = m.l[0].o === undefined && count() < 60 ? 0 : count() >= 24 ? finish() : 0, p = n || m.l[0]; show(p, 1); } },
     open: () => { mem(); },
     page: () => {
       const m = mem(), s = R9.star(), l = S().cats.filter(c => !c.away && G.age(c) >= 3).sort((a, b) => G.value(b) - G.value(a)).slice(0, 24), v = R9.v('paint'), n = count(), own = [...m.l, ...m.b];

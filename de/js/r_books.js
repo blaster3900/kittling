@@ -313,10 +313,10 @@
   };
   /* two pictures: the open pages, and the ones that come next. ink: how much of it has already been written */
   const s9 = () => G.S(); /* another saved game: draw the open page again */
-  const leafM = [0, 1].map(() => { const c = document.createElement('canvas'); c.width = PW; c.height = PH; const t = new T.CanvasTexture(c); t.colorSpace = T.SRGBColorSpace; t.anisotropy = 8; const m = new T.MeshStandardMaterial({ map: t, roughness: .92, envMapIntensity: .5 }), ink = { value: 1 }; m.userData = { c, t, i: -1, ink };
+  const leafM = [0, 1].map(() => { const c = document.createElement('canvas'); c.width = c.height = 8; /* it gets its real size with the first page */ const t = new T.CanvasTexture(c); t.colorSpace = T.SRGBColorSpace; t.anisotropy = 8; const m = new T.MeshStandardMaterial({ map: t, roughness: .92, envMapIntensity: .5 }), ink = { value: 1 }; m.userData = { c, t, i: -1, ink };
     m.onBeforeCompile = s => { s.uniforms.ink9 = ink; s.fragmentShader = 'uniform float ink9;\n' + s.fragmentShader.replace('#include <map_fragment>', `#include <map_fragment>
       if(ink9<1.){vec2 q=vMapUv;float n=${NL}.,r;if(q.x>.5){float l=(.93-q.y)/.83*n;r=(floor(max(0.,l))+clamp((q.x-.55)/.41,0.,1.))/n;}else r=(1.-q.y)*.42+.03*sin(q.x*40.);if(r>ink9)diffuseColor.rgb=texture2D(map,vec2(q.x,.03)).rgb;}`); }; m.customProgramCacheKey = () => 'page9'; return m; });
-  const paint = (m, i, force) => { const u = m.userData; if (u.i === i && !force) return; u.i = i; drawSpread(u.c.getContext('2d'), i); u.t.needsUpdate = true; };
+  const paint = (m, i, force) => { const u = m.userData; if (u.i === i && !force) return; u.i = i; if (u.c.width !== PW) { u.c.width = PW; u.c.height = PH; u.t.dispose(); } drawSpread(u.c.getContext('2d'), i); u.t.needsUpdate = true; };
 
   /* the shape of the open pages: from the middle up, and down again to the edge */
   const PX = .76, PZ = .52, prof = u => .062 * Math.pow(Math.sin(Math.min(1, u * 1.5 + .02) * PI / 2), .7) - .03 * u * u;
