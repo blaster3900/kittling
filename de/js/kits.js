@@ -61,7 +61,7 @@
   /* what a game tells the body beyond the pose (a.kx9): turned over by how much, tipped forward, in the air, how thick the tail */
   { const P = G.CatModel.prototype, u0 = P.update, ROLL = { kover: 1, kside: 1, kunder: 1, kbelly: 1 }; P.update = function (dt, o) {
     const a = this.ka9, k = a && a.kx9; if (!k) { if (this.br9) { this.br9 = 0; for (let i = 0; i < 7; i++) this.bones[B9.tail + i].scale.setScalar(1); } return u0.call(this, dt, o); }
-    if (k.air) o.air = 1; o.pit = k.pit; const f = ROLL[o.pose] ? k.fr : 0; this.ex.fr = f + wrap(this.ex.fr - f); cur = k; u0.call(this, dt, o); cur = null;
+    if (k.air) o.air = 1; o.pit = k.pit; if (k.air && k.hop) o.hop = k.hop; const f = ROLL[o.pose] ? k.fr : 0; this.ex.fr = f + wrap(this.ex.fr - f); cur = k; u0.call(this, dt, o); cur = null;
     this.br9 = (this.br9 || 0) + ((k.brush || 0) - (this.br9 || 0)) * Math.min(1, dt * 11); if (this.br9 > .004) for (let i = 0; i < 7; i++) { const q = 1 + this.br9 * (.55 + .5 * sin((i + .6) / 7 * PI)); this.bones[B9.tail + i].scale.set(q, q, 1); }
   }; }
 
@@ -91,7 +91,8 @@
   };
   const halt = (a, dt) => { a.v = Math.max(0, (a.v || 0) - dt * 6); a.path = null; a.kx9.to = null; };
   /* a leap in an arc: height and tip of the body. u goes 0 to 1 */
-  const arc = (a, u, hgt) => { const k = a.kx9; k.air = u < 1 ? 1 : 0; k.h = sin(clamp(u) * PI) * hgt; k.pit = u < 1 ? -cos(clamp(u) * PI) * .55 : 0; };
+  /* a leap: u how much of it is over, hgt how high, D how far. The hind paws push off from where it began and the front paws land first (js/catrig.js) */
+  const arc = (a, u, hgt, D = 0) => { const k = a.kx9, v = clamp(u); k.air = u < 1 ? 1 : 0; k.h = sin(v * PI) * hgt; k.pit = u < 1 ? -cos(v * PI) * .55 * Math.min(1, v / .14) : 0; k.hop = u < 1 ? [k.h, D * v, k.h, D * (1 - v), v] : null; };
   const mew = (a, kind = 'mew', v = .4, gap = 2.4) => { const g = a.kp9; if (g && now - (g.sd ?? -9) < gap || !close(a) || (W.simSpeed || 1) > 1 || !G.audio || !G.audio.say) return; if (g) g.sd = now; G.audio.say(G.cat(a.id), kind, v); };
   const thud = (a, h = .3) => { if (close(a)) G.emit('alight', { c: G.cat(a.id), h }); };
 
@@ -142,7 +143,7 @@
     /* a leap onto the other one, at most a good body length or two */
     jumpOn(g, a) { const b = other(g, a); g.a = a; g.f = [a.x, a.z, dist(a, b)]; g.b9 = G.rnd(); set(g, 'leap', clamp(.24 + dist(a, b) * .12, .27, .5)); tell(g, 'pounce'); },
     leap(g, dt, p, q, kp, kq, s) {
-      const a = g.a, b = other(g, a), u = clamp(g.u / g.d), miss = g.b9 < .16 && !g.young; a.look = null; b.look = a.id; a.v = 0; b.v = 0; face(a, b, dt, 12); a.pose = 'kpounce'; const n = g.f[2] || 1, e = u * (miss ? 1 : 1 - .12 * s / n), px = miss ? .55 * s : 0, dx = (b.x - g.f[0]) / n, dz = (b.z - g.f[1]) / n; put(a, g.f[0] + (b.x - g.f[0]) * e + dz * px * u, g.f[1] + (b.z - g.f[1]) * e - dx * px * u); arc(a, u, .13 + .16 * s);
+      const a = g.a, b = other(g, a), u = clamp(g.u / g.d), miss = g.b9 < .16 && !g.young; a.look = null; b.look = a.id; a.v = 0; b.v = 0; face(a, b, dt, 12); a.pose = 'kpounce'; const n = g.f[2] || 1, e = u * (miss ? 1 : 1 - .12 * s / n), px = miss ? .55 * s : 0, dx = (b.x - g.f[0]) / n, dz = (b.z - g.f[1]) / n; put(a, g.f[0] + (b.x - g.f[0]) * e + dz * px * u, g.f[1] + (b.z - g.f[1]) * e - dx * px * u); arc(a, u, .13 + .16 * s, n * (miss ? 1 : 1 - .12 * s / n));
       if (miss) { const kb = b.kx9; kb.h = sin(clamp(u * 1.1 - .1) * PI) * .4 * s; kb.air = kb.h > .01 ? 1 : 0; kb.brush = 1; b.pose = 'kstart'; } else if (u > .5) b.pose = 'kouch';
       if (u >= 1) { thud(a, .1); if (miss) set(g, 'oops', 1.5); else F.tumble(g, a); }
     },

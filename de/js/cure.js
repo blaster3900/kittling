@@ -76,7 +76,7 @@
   const give = (c, love, xp) => { const i = c.ill; if (!i || !i.v) return; i.n--; i.t = S().day + GAP; i.r = 0; c.hp = Math.min(100, c.hp + 10); c.n.love = Math.min(100, c.n.love + love); if (xp) G.addXp(xp, 'Care', c); S().stats.meds = (S().stats.meds || 0) + 1; G.ev('med'); if (i.n <= 0) X.well(c); else G.toast(`Gut gemacht, ${c.name}. ${again(c)}`, 'good', c.id); if (UI.p) UI.render(); };
   X.well = c => {
     const id = c.ill && c.ill.id; c.ill = null; c.well = S().day; c.hp = Math.max(c.hp, 88); c.happy = Math.min(100, c.happy + 12); c.n.energy = Math.max(c.n.energy, 60); G.log(c, `Wieder gesund nach ${low(G.ILLS[id] ? G.ILLS[id].n : 'einer Krankheit')}`); S().stats.cured = (S().stats.cured || 0) + 1; G.addXp(14, 'Care', c); snd('wishok');
-    G.toast(pick([`${c.name} ist wieder gesund, und sehr hungrig.`, `${c.name} ist wieder gesund. Der Schwanz steht wieder!`, `${c.name} ist wieder gesund und will wissen, was so los war.`]), 'love', c.id); G.emit('hearts', c); const a = G.agents.get(c.id); if (a && !c.away && !M9.busy(a) && a.st === 'do' && !a.load && a.y < .3) { a.q = [['stretch', 1.7], ['shake', .9]]; a.t = a.dur; a.gw9 = 1; }
+    G.toast(pick([`${c.name} ist wieder gesund, und sehr hungrig.`, `${c.name} ist wieder gesund. Der Schwanz steht wieder!`, `${c.name} ist wieder gesund und will wissen, was so los war.`]), 'love', c.id); G.emit('hearts', c); const a = G.agents.get(c.id); if (a && !c.away && !M9.busy(a) && a.st === 'do' && !a.load && a.y < .3) { a.q = [['stretch', 4.2], ['shake', .9]]; a.t = a.dur; a.gw9 = 1; }
   };
   /* does it work, hidden in the food? A cat that likes to eat or trusts you takes it, a clever one eats around it */
   const odds = c => clamp(.42 + (c.traits.includes('greedy') ? .4 : 0) + c.n.love / 260 + (c.n.food < 45 ? .12 : 0) + (c.ill && c.ill.r || 0) * .15, .3, .96);
@@ -105,7 +105,7 @@
   });
   Object.assign(FX.MO, {
     illoaf: (e, t) => { e.ph = sin(t * 1.9) * .012; const k = tw(t, .19); e.roll = sin(t * 33) * .02 * k; e.lid = .3 * sm(clamp(sin(t * .42) * 1.4)); e.nk = .06 * sm(clamp(sin(t * .42) * 1.4)); }, illsit: (e, t) => { e.nk = sin(t * .7) * .05; e.lid = .28 * sm(clamp(sin(t * .5) * 1.5)); e.roll = sin(t * .45) * .02; },
-    illwalk: (e, t) => { e.hp = sin(t * 2.2) * .05; }, limp: (e, t) => { const k = Math.abs(sin(t * 4.2)); e.ch = -.05 + k * .07; e.nk = -.1 * k; e.hp = .06 * k; },
+    illwalk: (e, t) => { e.hp = sin(t * 2.2) * .05; }, limp: (e, t, u, m) => { /* the sore paw is held up: with every step onto the good one the head dips, then it is thrown up to help the body on */ const k = m ? (.5 - .5 * Math.cos((m.ph + .1) * 6.2832)) * m.wk : 0; e.ch = -.05 + k * .07; e.nk = -.1 * k; e.hp = .06 * k; },
     /* in, in, in, and out */
     sneeze: (e, t, u) => { const v = u % 2.3, inn = sm(clamp(v / .75)) * (v < .8 ? 1 : 0), out = bump(v, .78, .42); e.hp = -.32 * inn + .62 * out; e.nk = -.16 * inn + .34 * out; e.lid = .55 * inn + .7 * out; e.mouth = .18 * inn + .5 * out; e.ch = -.12 * out; e.hr = v > 1.25 && v < 1.8 ? sin(v * 40) * .22 * bump(v, 1.25, .55) : 0; },
     earscr: (e, t, u) => { const q = u % 2.4, on = sm(clamp(q / .22)) * (1 - sm(clamp((q - 1.6) / .26))), w = sin(t * 27) * on; e.d1 = w * .05 - (1 - on) * .25; e.d2 = w * .035; e.hr = w * .05; e.hp = sin(t * 13) * .03 * on; e.ph = w * .008; }, illsniff: (e, t, u) => { const s1 = 1 - sm(clamp((u - 1.5) / .5)), o = sm(clamp((u - 1.6) / .5)); e.hp = sin(t * 7) * .035 * s1 - .3 * o; e.nk = -.4 * o; e.hy = .75 * o; e.lid = .3 * o; e.ch = .1 * o; },

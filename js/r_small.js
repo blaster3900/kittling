@@ -208,7 +208,7 @@
     TR.v += clamp(vt - TR.v, -dt * (TR.hold !== null ? 9 : vt < TR.v ? .5 : acc), dt * acc); if (vt === 0 && Math.abs(TR.v) < .004) TR.v = 0; TR.s += TR.v * dt; TR.moved += Math.abs(TR.v) * dt;
     if (TR.s >= LEN[TR.r]) { TR.s -= LEN[TR.r]; TR.p = TR.r; TR.r = TR.nx = lvl >= 4 ? TR.r === 'A' ? 'B' : 'A' : 'A'; TR.st = 0; TR.lap++; if (TR.hold !== null) TR.hold -= LEN[TR.p]; } else if (TR.s < 0) { TR.s += LEN[TR.p]; TR.r = TR.p; if (TR.hold !== null) TR.hold += LEN[TR.p]; } if (TR.s < STOP - 1.3) TR.st = 0; if (TR.s > STOP + .05) TR.st = 1; TR.wob = Math.max(0, TR.wob - dt * .8);
   };
-  const up = a => { if (['nurse', 'suckle', 'eat', 'litter'].includes(a.k)) return; a.q = [['stretch', 1.7]]; a.dur = Math.min(a.dur, a.t + .3); a.tr9 = performance.now() + 9e4; TR.tries = 0; };
+  const up = a => { if (['nurse', 'suckle', 'eat', 'litter'].includes(a.k)) return; a.q = [['stretch', 4.2]]; a.dur = Math.min(a.dur, a.t + .3); a.tr9 = performance.now() + 9e4; TR.tries = 0; };
   /* a push by a cat’s paw or a finger */
   const jolt = v => { TR.wob = Math.min(1, TR.wob + v); };
 

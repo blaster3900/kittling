@@ -116,7 +116,7 @@
   /* ---------- bed time: one after the other walks home ---------- */
   const EASY = { idle: 1, loaf: 1, lounge: 1, sleep: 1, doze: 1, perch: 1, window: 1, watch: 1, hide: 1, lurk: 1, groom: 1, bask: 1, graze: 1, roll: 1, meow: 1, tail: 1, sulk: 1, ball: 1, paw: 1, scratch: 1, peer: 1, greet: 1, yawn: 1, stretch: 1 };
   const loose = (c, a) => a && a.st === 'do' && EASY[a.k] && !m9.busy(a) && !a.load && !a.lab && !a.by && !a.date && !c.pen && !c.court && !c.away && !a.hide;
-  const nudge = a => { if (a.k === 'sleep' || a.k === 'doze') { a.k = 'wake'; a.t = 0; a.dur = 1; a.q = a.y < .05 ? [['stretch', 1.4]] : []; } else { a.q = []; a.dur = Math.min(a.dur, a.t + .15); } };
+  const nudge = a => { if (a.k === 'sleep' || a.k === 'doze') { a.k = 'wake'; a.t = 0; a.dur = 1; a.q = a.y < .05 ? [['stretch', 4.2]] : []; } else { a.q = []; a.dur = Math.min(a.dur, a.t + .15); } };
   let line = null, lineT = 0, eve = -1, last = null, t5 = 0, showT = 0;
   X.bedtime = () => { const l = []; if (S().hm) for (const c of S().cats) { const h = X.of(c), a = A(c); if (!h || !a || c.away || G.age(c) < 2 || isIn(a, h) || !can(a, h) || a.bed9 === nightNo()) continue; const o = mid(h); l.push([c.id, h, hyp(o.x - a.x, o.z - a.z)]); } if (!l.length) return; l.sort((p, q) => p[1] < q[1] ? -1 : p[1] > q[1] ? 1 : p[2] - q[2]); line = l.map(x => x[0]); lineT = 0; const UI = G.ui; if (l.length > 2 && UI && UI.live && !UI.busy && !G.world.play.scene) { [79, 76, 74, 72].forEach((m, i) => G.emit('play9', { v: 'kal', m: [m], g: .34, t: i * .42 })); const q = HM(); if (!q.bt) { q.bt = 1; G.toast('Bed time. Everybody walks home.', 'info'); } } };
   const step = d => { // d: seconds of the game

@@ -92,6 +92,39 @@
   const g9 = (e, b) => { e.g.add(b.me); e.o.push(b.me); if (b.mx.n()) { const m = b.mx.mesh(); if (b.tone) b.tone(m); m.receiveShadow = true; e.g.add(m); e.o.push(m); } };
 
   /* where a cat's claws meet the thing: [x, height, z, direction] in the thing's own space */
+  /* a thing cut through upright, like a cake: lines [forward, high, forward, high] where the cut goes through it. One pass over its shape does the work of many rays.
+     x, z: where the cut begins; dx, dz: which way it goes; us: how far to the side of it, one cut for each */
+  const TB = { v: new Float32Array(3e4) }, cut = (l, x, z, dx, dz, us) => {
+    const out = us.map(() => []), lo = us[0] - 1e-6, hi = us[us.length - 1] + 1e-6; for (const m of l) {
+      const P = m.geometry.attributes.position; if (!P) continue; const n = P.count, I = m.geometry.index, e = m.matrixWorld.elements; if (TB.v.length < n * 3) TB.v = new Float32Array(n * 3 + 3000); const V = TB.v, ar = P.isInterleavedBufferAttribute ? null : P.array;
+      for (let i = 0; i < n; i++) { const a = ar ? ar[i * 3] : P.getX(i), b = ar ? ar[i * 3 + 1] : P.getY(i), c = ar ? ar[i * 3 + 2] : P.getZ(i), wx = e[0] * a + e[4] * b + e[8] * c + e[12] - x, wz = e[2] * a + e[6] * b + e[10] * c + e[14] - z; V[i * 3] = wx * dx + wz * dz; V[i * 3 + 1] = e[1] * a + e[5] * b + e[9] * c + e[13]; V[i * 3 + 2] = wx * dz - wz * dx; }
+      const N = I ? I.count : n, ix = I && I.array; for (let i = 0; i < N; i += 3) {
+        const a = (ix ? ix[i] : i) * 3, b = (ix ? ix[i + 1] : i + 1) * 3, c = (ix ? ix[i + 2] : i + 2) * 3, A = V[a + 2], B9 = V[b + 2], D = V[c + 2], mn = Math.min(A, B9, D), mx = Math.max(A, B9, D); if (mn > hi || mx < lo) continue;
+        for (let q = 0; q < us.length; q++) { const u = us[q]; if (u < mn || u > mx || mn === mx) continue; const r = []; for (const [p, o] of [[a, b], [b, c], [c, a]]) { const f = V[p + 2] - u, h = V[o + 2] - u; if ((f < 0) === (h < 0)) continue; const w = f / (f - h); r.push(V[p] + (V[o] - V[p]) * w, V[p + 1] + (V[o + 1] - V[p + 1]) * w); } if (r.length === 4) out[q].push(r); }
+      } } return out; };
+  /* the first thing straight ahead at one height, the first above and the first below a place */
+  const ahead = (S9, y, t0 = -.1) => { let b = 9; for (const [t, h, t2, h2] of S9) if ((h > y) !== (h2 > y)) { const q = t + (t2 - t) * (y - h) / (h2 - h); if (q > t0 && q < b) b = q; } return b; };
+  const above = (S9, t, y0) => { let b = 9; for (const [a, h, c, h2] of S9) if ((a > t) !== (c > t)) { const y = h + (h2 - h) * (t - a) / (c - a); if (y > y0 && y < b) b = y; } return b; }, below = (S9, t, y0) => { let b = -9; for (const [a, h, c, h2] of S9) if ((a > t) !== (c > t)) { const y = h + (h2 - h) * (t - a) / (c - a); if (y < y0 && y > b) b = y; } return b; };
+  /* the food or the water in front of a cat: [how high, how far away]; the cat bends down until its mouth is there */
+  W.dish = (a, s, uid) => {
+    const g = uid && W.itemModels && W.itemModels.get(uid); if (!g) return null; g.updateMatrixWorld(true); const l = [], y0 = a.y || 0; g.traverse(m => { if (m.isMesh && m.visible && !m.isInstancedMesh) l.push(m); }); const S9 = cut(l, a.x, a.z, Math.sin(a.yaw), Math.cos(a.yaw), [0])[0]; let b = null, bs = 9;
+    for (let k = .3; k < .92; k += .06) { const f = k * s, y = below(S9, f, .42 + .1 * s); if (y < y0 + .025 || y > .36 + .1 * s) continue; const v = y * 1.6 + Math.abs(k - .52) * .22; if (v < bs) { bs = v; b = [y - y0, f]; } } return b;
+  };
+  /* looked up once, and again when the cat has turned towards the bowl */
+  W.dishOf = (c, a, s) => { const u = a.it ? a.it.uid : c.pen, d = a.dh9; return (d && d.u === u && Math.abs(a.yaw - d.yw) < .07 ? d : a.dh9 = { u, yw: a.yaw, p: W.dish(a, s, u) }).p; };
+  /* what a cat finds in front of its paws when it stands up to scratch: [how far away, how high the paws can hold on] */
+  C.face = (a, o, s) => {
+    if (!o || o.wall) return [.33 * s, 1.15 * s]; const g = W.itemModels && W.itemModels.get(o.uid); if (!g) return null; g.updateMatrixWorld(true); const y0 = a.y || 0, S9 = cut(solids(g), a.x, a.z, Math.sin(a.yaw), Math.cos(a.yaw), [0])[0], R = [];
+    for (let k = .3; k < 1.22; k += .05) { const q = ahead(S9, y0 + k * s); R.push(q > 1.2 ? 9 : q); }
+    const V = R.filter(v => v > .1 * s && v <= .92 * s).sort((p, q) => p - q); if (!V.length) return null; const deep = ahead(S9, y0 + .36 * s);
+    /* the side that most of it is made of (a post, not the wider lid on top), how far up it goes, and whether a board or a lid hangs above the paws: how high, and where it begins, so that the head stays under it or outside */
+    const hold = d => { let b = -1, cap = 9, ed = 9; R.forEach((v, i) => { if (Math.abs(v - d) < .06 * s) b = i; }); const r = R[b], h = (.28 + b * .05) * s; for (const f of [.94, .8, .66, .5, .36]) { const t = r * f - (f > .9 ? .02 * s : 0); if (t > deep) continue; const q = above(S9, t, y0 + .36 * s) - y0; if (q < 1.31 * s) { cap = Math.min(cap, q); ed = t; } }
+      if (cap < 9) R.forEach((v, i) => { if (i > b && v < ed && v > .05 * s) ed = v; }); return cap > 8 || r - ed < .05 * s ? [r, h] : [r, Math.min(h, Math.max(cap - .3 * s, Math.min(cap - .06 * s, .38 * s))), cap, ed]; };
+    const q = hold(V[V.length >> 1]); return q[2] < .74 * s ? hold(V[0]).slice(0, 2) : q; };
+  /* where a post or a tree has something upright to hold on to: [side x, side z, how far along that side, how far in from the edge, less liked because of a board above]. Never where a low board is in the way. Looked up once for each kind */
+  const TR = new Map(); C.trunks = (o, w, d) => { const key = o.id + '|' + (o.st || 0) + '|' + (o.r || 0), had = TR.get(key); if (had) return had; const g = W.itemModels && W.itemModels.get(o.uid); if (!g) return []; g.updateMatrixWorld(true); const l = solids(g), out = [];
+    for (const [nx, nz] of [[0, 1], [1, 0], [-1, 0], [0, -1]]) { const us = [], k = (nx ? d : w) * .1; for (let i = -8; i < 9; i++) us.push(i * k); cut(l, o.x + nx * w, o.z + nz * d, -nx, -nz, us).forEach((S9, i) => { const R = [.42, .52, .62, .72, .82].map(y => ahead(S9, y, -.05)).filter(v => v < .7).sort((p, q) => p - q), m = R[R.length >> 1]; if (R.length < 3 || R.filter(v => Math.abs(v - m) < .05).length < 3) return; let cap = 9; for (let t = -.55; t < m - .04; t += .09) cap = Math.min(cap, above(S9, t, .2)); if (cap > .78) out.push([nx, nz, nx ? us[i] * nx : -us[i] * nz, m, cap < 1.25 ? .8 : 0]); }); }
+    TR.set(key, out); return out; };
   C.touch = (o, x, h, z, sn, cs) => { const g = W.itemModels.get(o.uid); if (!g) return; g.updateMatrixWorld(true); const l = solids(g).slice(); v4.set(sn, 0, cs); for (const k of [h, h * .8, h * 1.15, h * .6, h * .4]) for (const u of [0, .1, -.1]) { v3.set(x - sn * .1 + cs * u, k, z - cs * .1 - sn * u); const q = cast(v3, v4, .95, l); if (!q) continue; v1.copy(q.face.normal).transformDirection(q.object.matrixWorld); if (v1.dot(v4) > 0) v1.negate(); if (Math.abs(v1.y) > .72) continue; const p = g.worldToLocal(q.point.clone()); m4.copy(g.matrixWorld).invert(); v1.y = 0; v1.normalize().transformDirection(m4); return [p.x, p.y, p.z, v1.x, v1.z]; } return 0; };
 
   /* ---------- broken things lean: a leg has gone, or the filling ---------- */

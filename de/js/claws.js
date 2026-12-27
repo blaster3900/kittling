@@ -33,6 +33,8 @@
   /* a place to stand in front of a thing: [x, z, look x, look z] */
   C.stand = (a, i, s) => {
     const [w, d] = H.ext(i.id, i.r), l = [], D = H.doors(); for (const [nx, nz] of [[0, 1], [1, 0], [-1, 0], [0, -1]]) for (let k = 0; k < 3; k++) { const far = .29 * s, u = rnd(-.78, .78), x = i.x + nx * (w + far) + (nx ? 0 : u * w), z = i.z + nz * (d + far) + (nz ? 0 : u * d); if (!H.isOpen(x, z) || !H.free(x, z) || H.zone(x, z) !== H.zone(a.x, a.z) || H.roomAt(x, z) !== H.roomAt(i.x, i.z) || H.hit(x, z, .1 * s)) continue; l.push([x, z, x - nx, z - nz, hyp(x - a.x, z - a.z) + rnd(0, 1.4) - (nz === 1 ? 1.2 : 0) + (D.some(q => hyp(q.x - x, q.z - z) < 1.15) ? 4 : 0)]); } /* not under an open door leaf if there is another side */
+    /* at a post or a tree the cat stands in front of the trunk, not beside it */
+    if (POST[i.id] && C.trunks) { const t = [], far = Math.max(.33, .29 * s); const Q9 = C.trunks(i, w, d); for (const [nx, nz, u, r, low] of Q9) { const x = i.x + nx * (w + far) + (nx ? 0 : u), z = i.z + nz * (d + far) + (nz ? 0 : u); if (r + far > .95 * s || !H.isOpen(x, z) || !H.free(x, z) || H.zone(x, z) !== H.zone(a.x, a.z) || H.roomAt(x, z) !== H.roomAt(i.x, i.z) || H.hit(x, z, .1 * s)) continue; t.push([x, z, x - nx, z - nz, r * 6 + low + hyp(x - a.x, z - a.z) * .5 + rnd(0, .3)]); } if (t.length) return t.sort((p, q) => p[4] - q[4])[0]; }
     return l.sort((p, q) => p[4] - q[4])[0] || null;
   };
   /* sides that lead into the next room have no wallpaper */
@@ -51,18 +53,18 @@
   };
   C.want = (c, a, add, { enjoy }) => {
     if (a.cn === undefined) a.cn = rnd(0, .7); const age = G.age(c); if (age < 7 || c.ill || S().lvl < 3 && !S().stats.sold && !C.force || a.cn < .5) return;
-    add(110 * (a.cn - .42), () => { const s = G.bulk(c), o = C.odds(c, a); if (!o.bad.length && !o.good.length) return false; if (G.rnd() >= o.p && o.good.length) { const i = wpick(o.good); a.cn = 0; if (G.I[i.id].use === 'scratch') return enjoy(c, a, i); const p = C.stand(a, i, s); return !!p && X.go(a, p[0], p[1], 'scratch', { dur: rnd(5, 8), face: [p[2], p[3]] }); } return o.bad.length ? C.bad(c, a, wpick(o.bad)) : false; });
+    add(110 * (a.cn - .42), () => { const s = G.bulk(c), o = C.odds(c, a); if (!o.bad.length && !o.good.length) return false; if (G.rnd() >= o.p && o.good.length) { const i = wpick(o.good); a.cn = 0; if (G.I[i.id].use === 'scratch') return enjoy(c, a, i); const p = C.stand(a, i, s); return !!p && X.go(a, p[0], p[1], 'scratch', { dur: rnd(5, 8), face: [p[2], p[3]] }) && (a.po = i, true); } return o.bad.length ? C.bad(c, a, wpick(o.bad)) : false; });
   };
   C.bad = (c, a, i) => { const s = G.bulk(c); let p; if (i === 'wall') { p = C.standWall(a, s); if (!p) return false; } else { p = C.stand(a, i, s); if (!p) return false; } if (!X.go(a, p[0], p[1], 'claw', { dur: rnd(4.5, 7.5), face: [p[2], p[3]] })) return false; a.cn = 0; a.cw = i === 'wall' ? { o: p[4], u: p[5] } : { o: i }; a.cwn = 0; return true; };
 
   /* ---------- while it happens ---------- */
-  const mark = (c, a) => { const o = a.cw.o, s = G.bulk(c), h = r3(clamp(rnd(.4, .58) * s, .12, .62)), sn = Math.sin(a.yaw), cs = Math.cos(a.yaw), side = rnd(-.09, .09) * s; if (o.wall) return [r3(a.cw.u + side), h, 0, 0, 0, .55, Math.floor(rnd(0, 100))]; const q = C.touch && C.touch(o, a.x + cs * side, h, a.z - sn * side, sn, cs); if (q === 0) return null; if (q) return [r3(q[0]), r3(q[1]), r3(q[2]), r3(q[3]), r3(q[4]), .55, Math.floor(rnd(0, 100))]; const [w, d] = H.ext(o.id, o.r), nx = Math.abs(sn) > Math.abs(cs) ? -Math.sign(sn) : 0, nz = nx ? 0 : -Math.sign(cs), wx = nx ? o.x + nx * w : a.x + side, wz = nz ? o.z + nz * d : a.z + side, l = H.inv(o, wx, wz), r = o.r * Math.PI / 2; return [r3(l[0]), h, r3(l[1]), r3(nx * Math.cos(r) - nz * Math.sin(r)), r3(nx * Math.sin(r) + nz * Math.cos(r)), .55, Math.floor(rnd(0, 100))]; };
+  const mark = (c, a) => { const o = a.cw.o, s = G.bulk(c), h = r3(clamp((a.sc9 ? a.sc9[1] : .7 * s) - rnd(.04, .26) * s, .12, .98)), sn = Math.sin(a.yaw), cs = Math.cos(a.yaw), side = rnd(-.09, .09) * s; if (o.wall) return [r3(a.cw.u + side), h, 0, 0, 0, .55, Math.floor(rnd(0, 100))]; const q = C.touch && C.touch(o, a.x + cs * side, h, a.z - sn * side, sn, cs); if (q === 0) return null; if (q) return [r3(q[0]), r3(q[1]), r3(q[2]), r3(q[3]), r3(q[4]), .55, Math.floor(rnd(0, 100))]; const [w, d] = H.ext(o.id, o.r), nx = Math.abs(sn) > Math.abs(cs) ? -Math.sign(sn) : 0, nz = nx ? 0 : -Math.sign(cs), wx = nx ? o.x + nx * w : a.x + side, wz = nz ? o.z + nz * d : a.z + side, l = H.inv(o, wx, wz), r = o.r * Math.PI / 2; return [r3(l[0]), h, r3(l[1]), r3(nx * Math.cos(r) - nz * Math.sin(r)), r3(nx * Math.sin(r) + nz * Math.cos(r)), .55, Math.floor(rnd(0, 100))]; };
   C.step = dt => {
     const st = S(); if (!st || !st.started) return; const dd = dt / G.DAY;
     for (const c of st.cats) {
       const a = c.away || c.pen ? null : A.get(c.id); if (!a) continue; if (a.cn === undefined) a.cn = rnd(0, .7); if (a.k === 'sleep' && a.st === 'do') a.slp = 1; else if (a.slp) { a.slp = 0; a.cn += .35; } const age = G.age(c); if (age > 7) a.cn = Math.min(1.4, a.cn + dd * 1.45 * (age < 24 ? 1.25 : G.stage(c) === 'senior' ? .6 : 1) * (c.traits.includes('playful') ? 1.2 : c.traits.includes('lazy') ? .75 : 1));
       if (a.cue && a.cue !== 'mud' && (a.st !== 'do' || a.k !== 'claw' && a.k !== 'scratch')) a.cue = null;
-      if (a.st !== 'do') continue;
+      if (a.k !== 'claw' && a.k !== 'scratch') a.sc9 = a.po = null; if (a.st !== 'do') continue; if (!a.sc9 && (a.k === 'claw' || a.k === 'scratch') && a.t > 0) a.sc9 = C.face && C.face(a, a.k === 'claw' ? a.cw && a.cw.o : a.it || a.po, G.bulk(c)) || [.29 * G.bulk(c), .95 * G.bulk(c)];
       if (a.k === 'claw') {
         const w = a.cw && a.cw.o; if (!w || !w.wall && !st.items.includes(w)) { a.t = a.dur; continue; } if (!a.cue) { a.cue = 'claw'; G.emit('clawing', { c, a, o: w }); } const k = C.mat(w), at = [.9, 2.6, 4.4]; if (w === C.mending) a.t = a.dur; else if (a.cwn < 3 && a.t > at[a.cwn]) { a.cwn++; C.hurt(w, WEAR[k] / 3 * rnd(.8, 1.2) * (G.stage(c) === 'kitten' ? .5 : 1) * (.8 + .2 * G.bulk(c)), a.cwn < 3 ? mark(c, a) : null); G.emit('clawed', { c, a, o: w, k }); if (a.cwn === 1) C.skill(c); if (a.cwn === 2 && C.broken(w)) a.t = a.dur; }
       } else if (a.k === 'scratch' && !H.out(a.x, a.z)) { if (!a.good) { a.good = 1; a.pr = 0; if (C.skill(c) < 95 && age >= 7 && !(c.prT > st.day) && st.lvl >= 2) { a.cue = 'praise'; a.cueT = 0; G.emit('goodclaw', { c, a }); } else C.learn(c, .8); a.cn = Math.min(a.cn, .1); } if (a.cue === 'praise' && (a.cueT += dt) > 6) { a.cue = null; C.learn(c, .8); } }
@@ -77,7 +79,7 @@
   /* no shouting: the cat is led to a post, and a stopped bout teaches a little */
   C.lead = (c, a) => {
     if (a.k !== 'claw' || a.st !== 'do') return ''; const o = a.cw.o, s = G.bulk(c); a.cue = null; C.learn(c, 4); S().stats.led = (S().stats.led || 0) + 1; const l = S().items.filter(i => POST[i.id] && H.zone(i.x, i.z) === H.zone(a.x, a.z) && !H.out(i.x, i.z)).sort((p, q) => hyp(p.x - a.x, p.z - a.z) - hyp(q.x - a.x, q.z - a.z)); X.release(a); a.it = null; a.q = []; a.cw = null;
-    for (const i of l.slice(0, 3)) { const p = C.stand(a, i, s); if (p && X.go(a, p[0], p[1], 'scratch', { dur: rnd(6, 8), face: [p[2], p[3]], gait: 'happy' })) { G.emit('led', { c, i, o }); c.prT = 0; return i; } } X.wander(a, 2.5, {}); G.emit('led', { c, i: null, o }); return '';
+    for (const i of l.slice(0, 3)) { const p = C.stand(a, i, s); if (p && X.go(a, p[0], p[1], 'scratch', { dur: rnd(6, 8), face: [p[2], p[3]], gait: 'happy' })) { a.po = i; G.emit('led', { c, i, o }); c.prT = 0; return i; } } X.wander(a, 2.5, {}); G.emit('led', { c, i: null, o }); return '';
   };
   /* things that were bought new or got a new stage start without a scratch */
   G.on('upgraded', ({ it }) => { if (it && it.wr) { it.wr = 0; it.cw = []; C.rev++; } });
