@@ -604,7 +604,7 @@
 
   /* ---------- a date: they walk up to each other, touch noses, circle, she rolls over, and then a tent drops down on them ---------- */
   /* ---------- dates: two cats that can really get to each other, on a spot with room for both ---------- */
-  const aslp = a => !!a.asleep || a.st !== 'go' && (a.k === 'sleep' || a.k === 'land' && !!a.q && !!a.q[0] && a.q[0][0] === 'sleep'), inRoom = a => H.roomAt(a.x, a.z) || G.R.living, the = r => `${G.low(r.n.charAt(0)) + r.n.slice(1)}`;
+  const aslp = a => !!a.asleep || a.st !== 'go' && (a.k === 'sleep' || a.k === 'land' && !!a.q && !!a.q[0] && a.q[0][0] === 'sleep'), inRoom = a => H.roomAt(a.x, a.z) || G.R.living, the = r => /^Bero/.test(r.n) ? r.n : `${G.low(r.n.charAt(0)) + r.n.slice(1)}`;
   G.isAsleep = c => { const a = A.get(c.id); return !!a && aslp(a); };
   /* the closed doors on the easiest way from one room to another; null when no way exists. The cat flap always lets cats in */
   H.between = (r0, r1) => { const D = H.doors(), B = { [r0.id]: { n: 0, w: 0, l: [] } }; for (let go = 1, k = 0; go && k < 12; k++) { go = 0; for (const d of D) for (const [u, v] of [[d.a, d.b], [d.b, d.a]]) { const p = B[u.id]; if (!p) continue; const s = d.shut && !(d.front && u.out) ? 1 : 0, n = p.n + s, w = p.w + 1, q = B[v.id]; if (!q || n < q.n || n === q.n && w < q.w) { B[v.id] = { n, w, l: s ? [...p.l, d] : p.l }; go = 1; } } } return B[r1.id] ? B[r1.id].l : null; };
