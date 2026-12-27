@@ -26,7 +26,9 @@
   const RB = G.robots = {}, BODY = .25, C = .25, NX = 160, NZ = 96, X0 = -20, Z0 = -20;
   /* rooms with water under the glass, with tiny houses or with planets, and things on the floor that no wheel belongs on */
   const NEVER = { brook: 'There is water under this floor, and the robot knows it. It stays where it is.', small: 'The little lane is closed to traffic of this size. The robot stays where it is.', loft: 'Planets have the right of way up here. The robot stays where it is.' }, SOFT = { marble_ring: 1, paint_paper: 1, paint_bowls: 1, sunny_quilt: 1, hours_row: 1 }; RB.NEVER = NEVER;
-  const fine = R => !!(R && !R.out && S().rooms[R.id] && !NEVER[R.id]);
+  /* as soon as the water, the lane or the planets are put away, the floor is a floor like any other */
+  const KEY9 = { brook: 'brook_glass', small: 'small_land', loft: 'loft_sun' }, no9 = id => NEVER[id] && (!G.R9 || G.R9.on(KEY9[id]));
+  const fine = R => !!(R && !R.out && S().rooms[R.id] && !no9(R.id));
   let softs = null, rev = 1; const soft = (x, z) => { if (!softs) softs = S().items.filter(i => SOFT[i.id]).map(i => [i.x, i.z, ...H.ext(i.id, i.r)]); for (const [u, v, w, d] of softs) if (Math.abs(x - u) < w + BODY && Math.abs(z - v) < d + BODY) return true; return false; };
   const free = (x, z, r = BODY - .05) => fine(H.roomAt(x, z)) && !H.hit(x, z, r) && !soft(x, z);
   /* from here to there without a wall or a closed door in between */
@@ -60,12 +62,12 @@
   /* somebody has put it down somewhere, or an old save knows nothing about stations yet */
   let old = 1; { const o = G.resetAgents; G.resetAgents = () => { old = 1; o(); }; }
   const place = (i, v, mine) => {
-    let R = H.roomAt(i.x, i.z), bad = !R || !S().rooms[R.id] || R.out ? 'out' : NEVER[R.id] ? R.id : ''; v.path = null; v.st = 'work'; v.legs = 0; v.back = 0;
+    let R = H.roomAt(i.x, i.z), bad = !R || !S().rooms[R.id] || R.out ? 'out' : no9(R.id) ? R.id : ''; v.path = null; v.st = 'work'; v.legs = 0; v.back = 0;
     if (bad && !mine) { const c = H.center(G.R.living), p = H.near(c.x, c.z + 1, 8) || c; i.x = p.x; i.z = p.z; bad = ''; v.st = 'home'; }
     if (bad) { i.dk = [r2(i.x), r2(i.z), r2(v.yaw)]; v.off = bad; v.st = 'off'; G.toast(bad === 'out' ? 'The robot only drives indoors. Out here it will just watch the butterflies.' : NEVER[bad], 'info'); return; }
     if (v.off) v.off = ''; i.dk = station(i, i.x, i.z); if (mine) v.st = 'home';
   };
-  const born = i => { const v = { yaw: i.dk ? i.dk[2] : 0, path: null, pi: 0, t: rnd(1, 5), x: i.x, z: i.z, hold: 0, st: 'work', sp: 0, legs: 0, off: '', bump: 0, w: 0, q: 0, lx: i.x, lz: i.z, bt: 0 }; if (i.dk) { const R = H.roomAt(i.x, i.z); if (!fine(R)) { if (fine(H.roomAt(i.dk[0], i.dk[1]))) { i.x = i.dk[0]; i.z = i.dk[1]; } else v.off = !R || R.out ? 'out' : NEVER[R.id] ? R.id : 'out'; v.st = v.off ? 'off' : 'dock'; } else if (hyp(i.x - i.dk[0], i.z - i.dk[1]) < .1) v.st = 'dock'; } v.x = i.x; v.z = i.z; return v; };
+  const born = i => { const v = { yaw: i.dk ? i.dk[2] : 0, path: null, pi: 0, t: rnd(1, 5), x: i.x, z: i.z, hold: 0, st: 'work', sp: 0, legs: 0, off: '', bump: 0, w: 0, q: 0, lx: i.x, lz: i.z, bt: 0 }; if (i.dk) { const R = H.roomAt(i.x, i.z); if (!fine(R)) { if (fine(H.roomAt(i.dk[0], i.dk[1]))) { i.x = i.dk[0]; i.z = i.dk[1]; } else v.off = !R || R.out ? 'out' : no9(R.id) ? R.id : 'out'; v.st = v.off ? 'off' : 'dock'; } else if (hyp(i.x - i.dk[0], i.z - i.dk[1]) < .1) v.st = 'dock'; } v.x = i.x; v.z = i.z; return v; };
 
   /* ---------- one small step ---------- */
   const loud = (i, k, v) => { if (v && G.shared && G.shared.time.value - (v.sd || -9) < .9) return; if (v) v.sd = G.shared.time.value; if ((W.simSpeed || 1) < 2 && W.cam && hyp(W.cam.x - i.x, W.cam.z - i.z) < 5.5 && W.cam.d < 15) G.emit('sound', k); };

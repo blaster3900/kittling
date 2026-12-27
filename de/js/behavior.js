@@ -48,7 +48,7 @@
     const c = H.rect(R), B = H.box(id, r), [hw, hd] = H.ext(id, r), E = .012; if (x + B[0] < c.x0 + .07 || x + B[1] > c.x1 - .07 || z + B[2] < c.z0 + .07 || z + B[3] > c.z1 - .07) return R.out ? 'Das ragt aus dem Garten heraus.' : 'Das ragt in die Wand.';
     if (R.out && !I.flat) for (const q of H.holes()) if (Math.abs(q[0] - x) < hw + (Math.abs(q[2]) > .1 ? .34 : .2) && Math.abs(q[1] - z) < hd + (Math.abs(q[2]) > .1 ? .2 : .34)) return 'Dort wohnt eine Maus. Lass die kleine Tür frei.'; if (R.out && !I.flat) for (const q of H.blocks()) if (!q[5] && Math.abs(q[0] - x) < hw + q[2] && Math.abs(q[1] - z) < hd + q[3]) return `Da steht schon etwas: ${q[4]}.`;
     if (solid(id) && inDoor(x - hw, x + hw, z - hd, z + hd, R)) return R.out ? 'Bitte halte den Weg frei.' : 'Bitte halte die Tür frei.'; if (loose(id)) return '';
-    for (const o of G.S().items) { if (o === skip || loose(o.id) || !!G.I[o.id].flat !== !!I.flat) continue; const [ow, od] = H.ext(o.id, o.r); if (Math.abs(o.x - x) < hw + ow - E && Math.abs(o.z - z) < hd + od - E) return `Hier ist etwas im Weg: ${G.low(G.I[o.id].n)}.`; }
+    for (const o of G.S().items) { if (o === skip || loose(o.id) || !!G.I[o.id].flat !== !!I.flat) continue; const [ow, od] = H.ext(o.id, o.r); if (Math.abs(o.x - x) < hw + ow - E && Math.abs(o.z - z) < hd + od - E) return `Hier ist etwas im Weg: ${G.low(G.I[o.id].n).replace(/^the /, "")}.`; }
     return '';
   };
   H.canPlace = (id, x, z, r, skip) => !H.whyNot(id, x, z, r, skip);

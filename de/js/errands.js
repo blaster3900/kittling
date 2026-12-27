@@ -36,7 +36,7 @@
   E.send = (l, w) => {
     l = l.filter(c => c && !c.away); if (!l.length) return false; if (!G.pay(E.price(l, w), 'Vet')) return false; const who = WHO(w), sc = show();
     for (const c of l) { G.unlist(c); if (c.pen && !sc) c.pen = 0; G.ev('vet'); if (sc) { c.away = { till: S().day + .5, what: w, wait: 1 }; const a = G.agents.get(c.id); if (a && !c.pen) { const k = c.away; c.away = null; G.callCat(c, 2.3 + rnd(-.8, .8), 1.4 + rnd(-.5, .4)); c.away = k; } } else go(c, w); }
-    const n = l.map(c => c.name), nm = n.length > 1 ? n.slice(0, -1).join(', ') + ' and ' + n.at(-1) : n[0]; G.toast(sc ? `${who} ist unterwegs und holt ${nm} ab.` : w === 'phys' ? `${nm}: mit dem Taxi unterwegs zu Splash Paws.` : `${nm}: mit dem Taxi unterwegs zum Tierarzt.`, 'info');
+    const n = l.map(c => c.name), nm = n.length > 1 ? n.slice(0, -1).join/* i18n:off */(', ') + ' und ' + n.at(-1)/* i18n:on */ : n[0]; G.toast(sc ? `${who} ist unterwegs und holt ${nm} ab.` : w === 'phys' ? `${nm}: mit dem Taxi unterwegs zu Splash Paws.` : `${nm}: mit dem Taxi unterwegs zum Tierarzt.`, 'info');
     if (sc) while (l.length) { const p = l.splice(0, 4); if (F.queue.length > 2) { p.forEach(c => go(c, w)); continue; } fetch(p, w); } return true;
   };
   { const v0 = G.vet; G.vet = (c, w) => c.away ? false : w === 'dna' ? v0(c, w) : E.send([c], w); }
@@ -50,7 +50,7 @@
   /* what the visit did, without words */
   const effect = c => { if (!c.away) return 'phys'; const w = c.away.what, f0 = c.w > 1.14, j0 = c.ill && c.ill.id === 'joints'; if (!c.away.done) { c.away.done = 1; if (w === 'phys') G.physDone(c, 0); else G.vetDone(c, w); } return w !== 'phys' ? w : j0 && !c.ill ? 'joint' : f0 && c.w <= 1.14 ? 'ideal' : f0 && rnd() < .6 ? 'fat' : 'phys'; };
 
-  const nameChip = (who, l, b) => { const n = l.map(c => c.name).join(' and '); return b ? `${who} bringt ${n} nach Hause` : `${who} ist da für ${n}`; };
+  const nameChip = (who, l, b) => { const n = l.map(c => c.name)./* i18n:off */join(' und ')/* i18n:on */; return b ? `${who} bringt ${n} nach Hause` : `${who} ist da für ${n}`; };
   const cam = who => { if (!first(who) || UI.p || UI.busy || W.tool !== 'hand') return; W.goto(3, 7.4, innerWidth < 900 ? 12.5 : 11.5); };
   const shy = c => c.traits && c.traits.includes('shy') || c.n.love < 38, dist = (a, x, z) => Math.hypot(a.x - x, a.z - z);
   const two = (P, s) => ({ x: P.x + .8, z: P.z + .12 });
