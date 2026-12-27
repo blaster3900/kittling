@@ -30,7 +30,7 @@
   /* a cat that comes in with wet paws often sits down and licks them clean first; with practice more and more often */
   D.washes = c => clamp(.3 + (c.pw || 0) * .055 + (c.traits.includes('elegant') ? .22 : 0) - (c.traits.includes('lazy') ? .1 : 0) - (G.age(c) < 16 ? .14 : 0) - (G.mudHurry ? .1 : 0), .06, .92);
   function came(c, a) { a.outside = 0; if (a.mud < .13) return; c.n.clean = Math.max(0, c.n.clean - 7 * a.mud); G.emit('mudin', { c, a }); if (a.prey || a.load || a.st !== 'go' || a.run > 1) return; if (G.rnd() < D.washes(c)) a.wipe = rnd(.05, .5); }
-  D.sitWash = (c, a) => { X.release(a); a.it = null; a.q = [['groom', rnd(2, 3.4), G.rnd() < .5 ? 'washleg' : ''], ['shake', .9]]; a.wr = G.rnd() < .5 ? 'R' : ''; X.here(a, 'groom', rnd(2.6, 3.8)); a.washing = 1; };
+  D.sitWash = (c, a) => { X.release(a); a.it = null; { const lg = G.rnd() < .5; a.q = [['groom', lg ? rnd(4.6, 7) : rnd(2, 3.4), lg ? 'washleg' : ''], ['shake', .9]]; } a.wr = G.rnd() < .5 ? 'R' : ''; X.here(a, 'groom', rnd(2.6, 3.8)); a.washing = 1; };
 
   /* ---------- fur ---------- */
   /* spring is the big one, autumn the second. Long and thick coats lose more, curly ones little, bald ones none */

@@ -6,14 +6,19 @@
 
   /* ---------- the four movements ---------- */
   /* where on the floor does a point of the screen lie, once the view has arrived where it is going? */
-  V.floor = (px, py) => {
+  V.floor = (px, py, up = 0) => { /* up: the same for a point that high above the floor, on a wall */
     const o = W.to, C = W.C, w = innerWidth, h = innerHeight, t = Math.tan(C.fov * Math.PI / 360), nx = ((px + (W.vx || 0)) / w * 2 - 1) * t * C.aspect, ny = -((py + (W.vy || 0)) / h * 2 - 1) * t, sa = Math.sin(o.az), ca = Math.cos(o.az), se = Math.sin(o.el), ce = Math.cos(o.el);
-    const dy = Math.min(-se + ce * ny, -Math.max(.08, se * .45)), dx = -sa * ce + ca * nx - sa * se * ny, dz = -ca * ce - sa * nx - ca * se * ny, k = -(.3 + se * o.d) / dy; return [o.x + sa * ce * o.d + dx * k, o.z + ca * ce * o.d + dz * k];
+    const dy = Math.min(-se + ce * ny, -Math.max(.08, se * .45)), dx = -sa * ce + ca * nx - sa * se * ny, dz = -ca * ce - sa * nx - ca * se * ny, k = -(.3 - up + se * o.d) / dy; return [o.x + sa * ce * o.d + dx * k, o.z + ca * ce * o.d + dz * k];
+  };
+  /* a finger on a standing wall holds on to the wall, not to the floor far behind it. How high it touches, 0: no wall there */
+  const high = (px, py) => {
+    const o = W.to, [fx, fz] = V.floor(px, py), sa = Math.sin(o.az), ca = Math.cos(o.az), ce = Math.cos(o.el), cy = .3 + Math.sin(o.el) * o.d, cx = o.x + sa * ce * o.d, cz = o.z + ca * ce * o.d; let u = 1; for (const w of V.wl || []) { if (!(w.k > .5)) continue; const a = (cx - w.x) * w.nx + (cz - w.z) * w.nz, b = (fx - w.x) * w.nx + (fz - w.z) * w.nz; if (a <= 0 || b >= 0) continue; const t = a / (a - b), x = cx + (fx - cx) * t - w.x, z = cz + (fz - cz) * t - w.z; if (t < u && cy * (1 - t) < 2.6 && Math.abs(x * w.nz - z * w.nx) < 4.1) u = t; }
+    return u < 1 ? Math.min(cy * (1 - u), (.3 + Math.sin(o.el) * 2.6) * .55) : 0;
   };
   const shift = (dx, dz) => { const o = W.to, x = o.x + dx, z = o.z + dz, q = G.house.span; o.x = clamp(x, Math.min(-15.5, q.x0 - 2.5), Math.max(15.5, q.x1 + 2.5)); o.z = clamp(z, Math.min(-14, q.z0 - 1.5), Z1); return o.x === x && o.z === z; };
   /* the point that was taken hold of stays under the finger */
-  V.shift = shift; V.hold = (px, py) => { grab = V.floor(px, py); };
-  const follow = (px, py) => { if (!grab) { V.hold(px, py); return; } const g = V.floor(px, py); if (!shift(grab[0] - g[0], grab[1] - g[1])) V.hold(px, py); };
+  V.shift = shift; V.hold = (px, py) => { const h = high(px, py); grab = V.floor(px, py, h); grab.h = h; };
+  const follow = (px, py) => { if (!grab) { V.hold(px, py); return; } const g = V.floor(px, py, grab.h); if (!shift(grab[0] - g[0], grab[1] - g[1])) V.hold(px, py); };
   V.pan = (px, py) => { hot = now(); if (W.free) W.tourEnd(0); follow(px, py); note(); };
   /* never so far ahead of the picture that the way back would be the shorter one */
   V.turn = da => { const o = W.to, c = W.cam; o.az = clamp(o.az + da, c.az - 2.6, c.az + 2.6); };
@@ -21,7 +26,7 @@
   V.orbit = (dx, dy, k = .006) => { hot = now(); if (Math.abs(dx) > 2) V.used = 1; V.turn(-dx * k); V.tilt(dy * .005); note(); };
   /* a bigger house may be looked at from further away */
   V.far = () => { const q = G.house.span; return clamp(Math.max((q.x1 - q.x0) * .95, (q.z1 - q.z0) * 1.25) + 4, 27, 42); };
-  V.zoom = (f, px, py) => { const o = W.to, fix = px !== undefined && !W.focus && !W.free && !(V.lock && V.lock()), g = fix && V.floor(px, py); o.d = clamp(o.d * f, 2.6, V.far()); if (fix) { const n = V.floor(px, py); shift(g[0] - n[0], g[1] - n[1]); } };
+  V.zoom = (f, px, py) => { const o = W.to, fix = px !== undefined && !W.focus && !W.free && !(V.lock && V.lock()), h = fix ? high(px, py) : 0, g = fix && V.floor(px, py, h); o.d = clamp(o.d * f, 2.6, V.far()); if (fix) { const n = V.floor(px, py, h); shift(g[0] - n[0], g[1] - n[1]); } };
   V.wheel = e => { const u = e.deltaMode === 1 ? 18 : e.deltaMode === 2 ? 300 : 1, dx = e.deltaX * u, dy = e.deltaY * u; if (Math.abs(dx) > Math.abs(dy) * 1.4 && !e.shiftKey) { V.turn(dx * .0032); return; } V.zoom(Math.exp(clamp(dy || dx, -400, 400) * (e.ctrlKey ? .009 : .0011)), e.clientX, e.clientY); };
 
   /* letting go in the middle of a movement: the view rolls out softly */
@@ -51,15 +56,18 @@
   /* ---------- once a frame, before the picture is placed ---------- */
   V.pre = (ptr, dt) => {
     const o = W.to, c = W.cam, K = W.keys, n = o.az - c.az; if (Math.abs(n) > Math.PI) c.az += TAU * Math.round(n / TAU); if (K.q) V.turn(-dt * 1.7); if (K.e) V.turn(dt * 1.7);
-    if (ptr.size === 2 && !G.rt.held && !(W.play && (W.play.boxHeld || W.play.scene))) { const p = [...ptr.values()]; V.two(p[0], p[1]); } else if (two) V.twoEnd();
+    if (ptr.size === 2 && !G.rt.held && !(W.play && (W.play.boxHeld || W.play.scene))) { const p = [...ptr.values()]; V.two(p[0], p[1]); } else if (two) V.twoEnd(); V.infront();
   };
 
   /* ---------- walls: full height behind the rooms, a low edge wherever you look in ---------- */
+  /* the wall that is being mended stays, and the view stays in front of it */
+  const pinned = () => { const M = W.mend, o = M && M.on() && M.M.o; if (!o || !o.wall) return null; const [id, sd] = o.wall.split('|'); return (V.wl || []).find(w => w.rm === id && w.side === sd) || null; };
+  V.infront = () => { const w = pinned(); if (!w) return; const o = W.to, q = (o.x - w.x) * w.nx + (o.z - w.z) * w.nz, k = clamp(q, .08, 1.5) - q, u = (o.x - w.x) * w.nz - (o.z - w.z) * w.nx, l = clamp(u, -3.9, 3.9) - u; o.x += w.nx * k + w.nz * l; o.z += w.nz * k - w.nx * l; const a = Math.atan2(w.nx, w.nz), da = wrap(o.az - a); if (Math.abs(da) > 1.15) o.az -= (da - Math.sign(da) * 1.15) * .35; };
   V.walls = (walls, dt) => {
-    V.wl = walls;
+    V.wl = walls; const pin = pinned();
     const c = W.cam, P = W.C.position, fx = -Math.sin(c.az), fz = -Math.cos(c.az), st = calm.matches ? 1 : dt * 6.5;
     for (const w of walls) {
-      let v = (P.x - w.x) * w.nx + (P.z - w.z) * w.nz > .3; if (v && (c.x - w.x) * w.nx + (c.z - w.z) * w.nz < -.3 && fx * w.nx + fz * w.nz < -.5) v = false; /* looking at something behind it */
+      let v = w === pin || (P.x - w.x) * w.nx + (P.z - w.z) * w.nz > .3; if (v && w !== pin && (c.x - w.x) * w.nx + (c.z - w.z) * w.nz < (w.k > .5 ? -.35 - .8 * clamp((11 - c.d) / 4) : -.3) && fx * w.nx + fz * w.nz < -.5) v = false; /* looking at something behind it; seen from close by a standing wall waits longer before it gives way */
       if (w.k === undefined) w.k = v ? 1 : 0; else if (w.k === (v ? 1 : 0) && w.d) continue; else w.k = clamp(w.k + (v ? st : -st)); w.d = 1; const e = w.k * w.k * (3 - 2 * w.k); w.full.visible = w.k > .01; w.full.scale.y = Math.max(.01, e); w.low.visible = e < .14; if (w.up) w.up(e);
     }
   };

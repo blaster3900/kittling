@@ -19,7 +19,7 @@
   G.on('lump', ({ c }) => { if (!W.comb.on()) return; const M = W.comb.M; UI.pf(M.p.x, M.p.y + .12, M.p.z, c.mt.length ? 'Loose!' : 'That was the last one', 'ok'); });
 
   /* stroked until the heart is full: over it goes */
-  G.on('lovefull', c => { const a = G.agents.get(c.id); if (!a || c.away) return; const b = G.bulk(c); if (!c.pen && a.k === 'petted') { a.roll = 1; a.pose = 'roll'; } W.burst('heart', a.x, a.y + .55 * b, a.z, 13, { g: .07, s: .2 }); UI.pf(a.x, a.y + 1.05 * b, a.z, `${ic('heartf', 's')} Happy and loved`, 'ok'); snd('chime9'); });
+  G.on('lovefull', c => { const a = G.agents.get(c.id); if (!a || c.away) return; const b = G.bulk(c); if (!c.pen && a.k === 'petted') a.roll = 1; W.burst('heart', a.x, a.y + .55 * b, a.z, 13, { g: .07, s: .2 }); UI.pf(a.x, a.y + 1.05 * b, a.z, `${ic('heartf', 's')} Happy and loved`, 'ok'); snd('chime9'); });
 
   /* ---------- the bath ---------- */
   const fear = () => `<span class="fe9" title="How nervous">${ic('cat')}<i><u></u></i></span>`, treatB = () => { const n = S().bag.treat || 0, M = W.tub.M; return M.treats < 3 ? `<button class="b y sm tr9" data-a="bathtreat" aria-label="Give a treat">${ic('fish', 's')}${n ? n : ''}</button>` : ''; };
