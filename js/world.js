@@ -212,6 +212,8 @@
   /* how finely a cat is modelled follows its height on the screen: one that is 100 dots high looks the same with a third of the points. It gets finer at once, but coarser only when the view rests, one cat per picture, and never while it is held, petted or looked at */
   let calm = 0; const ready = [], cp9 = new T.Vector3(), cq9 = new T.Quaternion(), LV = [.55, .76, 1];
   const fine = (c, e, pxH) => { const a = G.agent(c), h = pxH * scaleOf(G.grow(c)) * G.sizeOf(c) / Math.max(.5, Math.hypot(C.position.x - a.x, C.position.y - a.y - .4, C.position.z - a.z)), o = e.lv ?? -1, busy = c.id === G.rt.held || W.petId === c.id && W.petT > 0; let v = h > 190 ? 2 : h > 90 ? 1 : 0; if (o > v && h > [90, 190][o - 1] / 1.2) v = o; if (c.id === W.focus) v = 2; else { if (W.many && !busy) v = Math.min(v, 1); if (o >= 0 && (busy || v < o && (calm < .5 || W.tool !== 'hand'))) v = o; } return LV[e.lv = v]; };
+  /* a cat that got a new star is modelled again */
+  G.on('newlook', c => { const e = models.get(c.id); if (!e) return; S.remove(e.m.o); if (e.sp) { S.remove(e.sp); e.sp.material.dispose(); } e.m.dispose(); models.delete(c.id); });
   const keyOf = (c, d) => { const g = Math.round(G.grow(c) * 18) / 18, w = Math.round(c.w * 18) / 18, p = c.preg ? Math.round(6 * Math.pow(G.pregK(c), 1.35)) / 6 : 0; return [g, w, p, d]; };
   const fru = new T.Frustum(), ball = new T.Sphere(new T.Vector3(), 1.5), ball2 = new T.Sphere(), pvm = new T.Matrix4();
   let half9 = 0; function syncCats(dt, camD) { half9 ^= 1; fru.setFromProjectionMatrix(pvm.multiplyMatrices(C.projectionMatrix, C.matrixWorldInverse)); const pxH = canvas.height / (2 * Math.tan(C.fov * Math.PI / 360)) * .6; /* how many points of the screen a cat is high */
@@ -232,7 +234,7 @@
 
   /* ---------- portraits: photographs of any cat for cards and lists ---------- */
   const pc = new Map(), due = new Set(), pq = []; let studio, scam, pbusy = false, pnow = '';
-  const pkey = (c, st) => c.id + '|' + (st || (c.pg ?? Math.round(G.grow(c) * 6))) + '|' + Math.round(c.w * 5) + '|' + (G.fitKey ? G.fitKey(c) : '') + (c.view || '') + '|' + c.seed[0].toFixed(2);
+  const pkey = (c, st) => c.id + '|' + (st || (c.pg ?? Math.round(G.grow(c) * 6))) + '|' + Math.round(c.w * 5) + '|' + (G.fitKey ? G.fitKey(c) : '') + (c.view || '') + '|s' + G.lit(c).join('') + '|' + c.seed[0].toFixed(2);
   G.portrait = (c, first) => { const k = pkey(c), v = pc.get(k); if (v) return { k, url: v }; const at = pq.findIndex(p => p.k === k); if (first && at > 0) pq.unshift(pq.splice(at, 1)[0]); if (k !== pnow && at < 0 && !due.has(k)) pq[first ? 'unshift' : 'push']({ k, c, L: G.look(c), g: Math.max(.14, G.grow(c)), w: c.w, t: c.vt || G.tier(c) }); let alt = ''; for (const [q, u] of pc) if (q.startsWith(c.id + '|') && q.endsWith(c.seed[0].toFixed(2))) alt = u; return { k, url: alt }; };
   const iq = []; G.itemPic = id => { const k = 'item:' + id, v = pc.get(k); if (!v && !iq.includes(id)) iq.push(id); return { k, url: v || '' }; };
   const done = (k, u) => document.querySelectorAll('img[data-p]').forEach(i => { if (i.dataset.p === k) { i.src = u; i.classList.remove('wait'); } });

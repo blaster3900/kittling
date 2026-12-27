@@ -45,25 +45,13 @@
     if (q.s) o.d = clamp(o.d / Math.exp(dz), 2.6, V.far()); if (q.r) V.turn(da); if (!W.focus && !W.free) follow(mx, my); note();
   };
 
-  /* ---------- the turn button: a small roof seen from above, with the front door on it ---------- */
-  let dial = null, roof = null, D = null, shown = 9; const quarter = dir => { const o = W.to, u = (o.az - FRONT) / QT, n = dir > 0 ? Math.floor(u + .3) + 1 : Math.ceil(u - .3) - 1; V.turn(FRONT + n * QT - o.az); slow = now(); if (calm.matches) W.cam.az = o.az; V.used = 1; G.emit('sound', 'tap'); G.emit('turned'); }; V.quarter = quarter;
-  V.dial = () => {
-    if (dial) return dial; dial = document.createElement('button'); dial.id = 'turn'; dial.type = 'button'; dial.setAttribute('aria-label', 'Ansicht drehen. Ziehen dreht sie frei'); dial.title = 'Ansicht drehen. Ziehen dreht sie frei';
-    dial.innerHTML = '<svg viewBox="3 4 46 44" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" class="ar"><path d="M8.600 33.500a19.200 19.200 0 0 1 2.700-20.200M43.400 33.500a19.200 19.200 0 0 0-2.700-20.200"/><path d="M6.200 27.600l2.500 6 5.700-3.200M45.800 27.600l-2.500 6-5.700-3.200"/></g><g class="rf"><rect x="26.500" y="32" width="6" height="9" rx="2.200" fill="#23857e"/><path d="M15 18h22l-5.500 8h-11z" fill="#c8503f"/><path d="M15 34h22l-5.500-8h-11z" fill="#f58d7c"/><path d="M15 18v16l5.500-8zM37 18v16l-5.500-8z" fill="#e06a59"/><rect x="15" y="18" width="22" height="16" rx="1.800" fill="none" stroke="currentColor" stroke-width="2.600" stroke-linejoin="round"/><rect x="18.800" y="19.800" width="4" height="4" rx="1" fill="#fff"/></g></svg>'; roof = dial.querySelector('.rf'); document.body.append(dial);
-    dial.addEventListener('pointerdown', e => { if (e.button) return; D = { id: e.pointerId, x: e.clientX, y: e.clientY, x0: e.clientX, y0: e.clientY, mv: 0 }; try { dial.setPointerCapture(e.pointerId); } catch (x) { } G.emit('gesture'); });
-    dial.addEventListener('pointermove', e => { if (!D || e.pointerId !== D.id) return; if (!D.mv && hyp(e.clientX - D.x0, e.clientY - D.y0) < 7) return; if (!D.mv) { D.mv = 1; D.x = e.clientX; D.y = e.clientY; dial.classList.add('on'); V.used = 1; } V.orbit(e.clientX - D.x, e.clientY - D.y, clamp(5 / innerWidth, .008, .013)); D.x = e.clientX; D.y = e.clientY; });
-    const up = e => { if (!D || e.pointerId !== D.id) return; dial.classList.remove('on'); if (D.mv) { V.skip = now(); V.release(); G.emit('turned'); } D = null; }; dial.addEventListener('pointerup', up); dial.addEventListener('pointercancel', up); dial.addEventListener('contextmenu', e => e.preventDefault());
-    dial.addEventListener('click', () => { if (now() - (V.skip || -999) < 350) return; if (W.free && W.tourEnd) W.tourEnd(0); quarter(1); }); dial.addEventListener('keydown', e => { if (e.key === 'ArrowLeft' || e.key === 'ArrowRight') { e.preventDefault(); quarter(e.key === 'ArrowRight' ? 1 : -1); } }); return dial;
-  };
-
-  /* once all the way round, to show how it works */
-  V.show = () => { dial && dial.classList.remove('hl'); if (calm.matches) { quarter(1); return; } let n = 0; const go = () => { if (n++ < 4 && !W.play.scene) { quarter(1); setTimeout(go, 950); } }; go(); }; V.hint = on => dial && dial.classList.toggle('hl', !!on); G.on('turned', () => V.hint(0));
+  /* once all the way round, to show that it can be done */
+  V.show = () => { let n = 0; const go = () => { if (n++ < 4 && !W.play.scene) { const o = W.to, u = (o.az - FRONT) / QT; V.turn(FRONT + (Math.floor(u + .3) + 1) * QT - o.az); slow = now(); if (calm.matches) { W.cam.az = o.az; n = 9; } G.emit('sound', 'tap'); setTimeout(go, 950); } }; go(); };
 
   /* ---------- once a frame, before the picture is placed ---------- */
   V.pre = (ptr, dt) => {
     const o = W.to, c = W.cam, K = W.keys, n = o.az - c.az; if (Math.abs(n) > Math.PI) c.az += TAU * Math.round(n / TAU); if (K.q) V.turn(-dt * 1.7); if (K.e) V.turn(dt * 1.7);
     if (ptr.size === 2 && !G.rt.held && !(W.play && (W.play.boxHeld || W.play.scene))) { const p = [...ptr.values()]; V.two(p[0], p[1]); } else if (two) V.twoEnd();
-    if (roof) { const a = Math.round(c.az * 573) / 10; if (a !== shown) { shown = a; roof.setAttribute('transform', `rotate(${a} 26 26)`); } }
   };
 
   /* ---------- walls: full height behind the rooms, a low edge wherever you look in ---------- */

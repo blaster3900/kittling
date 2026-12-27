@@ -35,7 +35,7 @@
       ['fount4', 'Kristallbrunnen', 18, 3300, 8, 'Blaues Licht hält das Wasser makellos.', 'Weniger Bauchweh', { pow: 16, com: 14, check: .8, light: 1 }],
       ['fount5', 'Koi-Quelle', 27, 7200, 14, 'Glas, Licht, Lotusblumen und drei kleine Kois, die ihre Runden drehen.', 'Das beste Wasser von allen', { pow: 20, com: 24, check: .7, light: 1 }]]),
     L('vac', 'Putzroboter', 'broom', 'care', 1, 1, { roam: 1 }, [
-      ['vac', 'Saugroboter', 7, 750, 0, 'Fährt durchs Haus und macht alles weg.', 'Macht alles sauber', { com: 1, sp: 1 }],
+      ['vac', 'Saugroboter', 8, 750, 0, 'Fährt durchs Haus und macht alles weg.', 'Macht alles sauber', { com: 1, sp: 1 }],
       ['vac2', 'Kartenroboter', 11, 1500, 2, 'Merkt sich jeden Raum und fährt direkt zum Dreck.', 'Anderthalbmal so schnell', { com: 2, sp: 1.5 }],
       ['vac3', 'Wischroboter', 17, 3000, 4, 'Wischt beim Fahren. Das Fell bleibt länger sauber.', 'Katzen bleiben länger sauber', { com: 5, sp: 1.6, mop: .75 }],
       ['vac4', 'Schatzroboter', 24, 5600, 8, 'Findet Münzen unter den Möbeln und holt sie heraus.', 'Findet alle paar Minuten Münzen', { com: 8, sp: 1.7, mop: .7, find: 1 }],
@@ -47,7 +47,7 @@
       ['groom4', 'Glanztunnel', 21, 4300, 8, 'Bürsten, Sprühnebel und warmes Licht, eins nach dem anderen.', 'Größerer Show-Bonus', { pow: 2.7, com: 13, gloss: 2, light: 1 }],
       ['groom5', 'Schönheitssalon', 31, 9000, 14, 'Eine goldene Muschel, ringsum Glühbirnen und immer nur ein sehr wichtiger Gast.', 'Der größte Show-Bonus', { pow: 3.6, com: 22, gloss: 3, light: 1 }]]),
     L('warm', 'Warmes Bett', 'moon', 'rest', 2, 2, { use: 'sleep', spots: 1 }, [
-      ['warm1', 'Heizkissen', 3, 140, 0, 'Ein flaches Kissen, immer so warm wie ein Schoß.', 'Warm: Katzen erholen sich schneller', { pow: 1.4, com: 2 }],
+      ['warm1', 'Heizkissen', 4, 140, 0, 'Ein flaches Kissen, immer so warm wie ein Schoß.', 'Warm: Katzen erholen sich schneller', { pow: 1.4, com: 2 }],
       ['warm2', 'Warmer Donut', 6, 420, 2, 'Tief, rund und von unten beheizt.', 'Tieferer Schlaf', { pow: 1.8, com: 5 }],
       ['warm3', 'Schnurrbett', 11, 1300, 4, 'Schnurrt ganz leise mit. Katzen wachen auf und mögen alle ein bisschen mehr.', 'Katzen wachen anhänglicher auf', { pow: 2.2, com: 8, purr: 1 }],
       ['warm4', 'Massagekapsel', 17, 3400, 8, 'Ein weiches Ei mit warmer Massage. Gut für alte Knochen.', 'Heilt im Schlaf', { pow: 2.7, com: 13, purr: 1.3, heal: 1, hide: 1 }],
@@ -59,7 +59,7 @@
       ['nest4', 'Wurfkiste mit Schlaflied', 14, 2400, 8, 'Filzsterne drehen sich darüber zu einer ganz leisen Melodie.', 'Glücklichere Mütter, munterere Kätzchen', { pow: 2, com: 12, care: 3, light: 1 }],
       ['nest5', 'Mondwiege', 21, 5800, 14, 'Eine Mondsichel, ein paar Wolken und die kleinsten Katzen der Welt.', 'Der beste Start, den ein Kätzchen haben kann', { pow: 2.3, com: 22, care: 4, light: 1 }]]),
     L('tower', 'Wachsender Kratzbaum', 'room', 'toy', 3, 3, { use: 'climb' }, [
-      ['tower1', 'Kleiner Ausguck', 2, 130, 0, 'Zwei Plattformen und ein Kratzstamm. Er wächst mit deinen Katzen.', 'Zwei Sitzplätze', { pow: 1.4, spots: 2, com: 3 }],
+      ['tower1', 'Kleiner Ausguck', 3, 130, 0, 'Zwei Plattformen und ein Kratzstamm. Er wächst mit deinen Katzen.', 'Zwei Sitzplätze', { pow: 1.4, spots: 2, com: 3 }],
       ['tower2', 'Kratzbaum mit Höhle', 5, 420, 2, 'Eine Etage mehr und unten eine Höhle.', 'Drei Sitzplätze', { pow: 1.7, spots: 3, com: 6 }],
       ['tower3', 'Kratzbaum mit Hängematte', 9, 1100, 4, 'Eine Hängematte mit Aussicht und Blätter bis ganz nach oben.', 'Vier Sitzplätze', { pow: 2, spots: 4, com: 10 }],
       ['tower4', 'Kratzbaum mit Glasnest', 15, 2800, 8, 'Ganz oben eine Glaskugel. Pfoten von unten inklusive.', 'Fünf Plätze, einer davon aus Glas', { pow: 2.4, spots: 5, com: 16 }],

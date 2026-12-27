@@ -35,7 +35,7 @@
       ['fount4', 'Crystal fountain', 18, 3300, 8, 'Blue light keeps the water spotless.', 'Fewer tummy aches', { pow: 16, com: 14, check: .8, light: 1 }],
       ['fount5', 'Koi spring', 27, 7200, 14, 'Glass, light, lotus flowers and three small koi going round.', 'The strongest water of all', { pow: 20, com: 24, check: .7, light: 1 }]]),
     L('vac', 'Cleaning robot', 'broom', 'care', 1, 1, { roam: 1 }, [
-      ['vac', 'Robot vacuum', 7, 750, 0, 'Patrols the house and cleans up every mess.', 'Cleans up every mess', { com: 1, sp: 1 }],
+      ['vac', 'Robot vacuum', 8, 750, 0, 'Patrols the house and cleans up every mess.', 'Cleans up every mess', { com: 1, sp: 1 }],
       ['vac2', 'Map robot', 11, 1500, 2, 'Remembers every room and drives straight to the mess.', 'Half as fast again', { com: 2, sp: 1.5 }],
       ['vac3', 'Mop robot', 17, 3000, 4, 'Wipes while it drives. Fur stays clean for longer.', 'Cats stay clean for longer', { com: 5, sp: 1.6, mop: .75 }],
       ['vac4', 'Treasure robot', 24, 5600, 8, 'Finds coins under the furniture and brings them out.', 'Finds coins every few minutes', { com: 8, sp: 1.7, mop: .7, find: 1 }],
@@ -47,7 +47,7 @@
       ['groom4', 'Shine tunnel', 21, 4300, 8, 'Brushes, mist and warm light, one after the other.', 'A bigger show bonus', { pow: 2.7, com: 13, gloss: 2, light: 1 }],
       ['groom5', 'Beauty parlour', 31, 9000, 14, 'A golden shell, light bulbs all around and one very important customer at a time.', 'The biggest show bonus', { pow: 3.6, com: 22, gloss: 3, light: 1 }]]),
     L('warm', 'Warm bed', 'moon', 'rest', 2, 2, { use: 'sleep', spots: 1 }, [
-      ['warm1', 'Heating pad', 3, 140, 0, 'A flat pad that is always as warm as a lap.', 'Warm: cats rest faster', { pow: 1.4, com: 2 }],
+      ['warm1', 'Heating pad', 4, 140, 0, 'A flat pad that is always as warm as a lap.', 'Warm: cats rest faster', { pow: 1.4, com: 2 }],
       ['warm2', 'Warm donut', 6, 420, 2, 'Deep, round and heated from below.', 'Deeper sleep', { pow: 1.8, com: 5 }],
       ['warm3', 'Purr bed', 11, 1300, 4, 'Purrs along very quietly. Cats wake up fonder of everybody.', 'Cats wake up more affectionate', { pow: 2.2, com: 8, purr: 1 }],
       ['warm4', 'Massage capsule', 17, 3400, 8, 'A soft egg with a warm massage. Good for old bones.', 'Heals while they sleep', { pow: 2.7, com: 13, purr: 1.3, heal: 1, hide: 1 }],
@@ -59,7 +59,7 @@
       ['nest4', 'Lullaby nest', 14, 2400, 8, 'Felt stars turn above it to a very quiet tune.', 'Happier mothers, livelier kittens', { pow: 2, com: 12, care: 3, light: 1 }],
       ['nest5', 'Moon cradle', 21, 5800, 14, 'A crescent moon, a few clouds, and the smallest cats in the world.', 'The best start a kitten can have', { pow: 2.3, com: 22, care: 4, light: 1 }]]),
     L('tower', 'Growing tower', 'room', 'toy', 3, 3, { use: 'climb' }, [
-      ['tower1', 'Little lookout', 2, 130, 0, 'Two platforms and a scratching post. It grows with your cats.', 'Two places to sit', { pow: 1.4, spots: 2, com: 3 }],
+      ['tower1', 'Little lookout', 3, 130, 0, 'Two platforms and a scratching post. It grows with your cats.', 'Two places to sit', { pow: 1.4, spots: 2, com: 3 }],
       ['tower2', 'Tower with a cave', 5, 420, 2, 'One floor more, and a cave at the bottom.', 'Three places to sit', { pow: 1.7, spots: 3, com: 6 }],
       ['tower3', 'Tower with a hammock', 9, 1100, 4, 'A hammock with a view, and leaves all the way up.', 'Four places to sit', { pow: 2, spots: 4, com: 10 }],
       ['tower4', 'Tower with a glass nest', 15, 2800, 8, 'A glass bowl at the very top. Paws from below included.', 'Five places, one of them glass', { pow: 2.4, spots: 5, com: 16 }],

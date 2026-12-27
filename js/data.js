@@ -357,7 +357,7 @@ G.lang = 'en'; G.loc = 'en-US'; G.low = s => s.toLowerCase().replace(/\bbero\b/g
     { id: 'drops', n: 'Tick drops', cost: 24, qty: 1, lvl: 2, d: 'A few drops on the neck keep ticks and fleas away from one cat for 14 days.' },
     { id: 'vitamin', n: 'Mother’s vitamins', cost: 90, qty: 1, lvl: 3, d: 'Give when pairing: a bigger, healthier litter.' },
     { id: 'milk', n: 'Kitten formula', cost: 25, qty: 1, lvl: 2, d: 'A warm bottle for one kitten: fills its tummy and helps small ones to catch up.' },
-    { id: 'coatoil', n: 'Coat oil', cost: 120, qty: 1, lvl: 6, d: 'Use on a cat: permanently raises its show grade a little. Works three times.' },
+    { id: 'coatoil', n: 'Coat oil', cost: 120, qty: 1, lvl: 6, d: 'Brings a cat closer to its next star, for good. Works three times.' },
     { id: 'dust', n: 'Star dust', cost: 1500, qty: 1, lvl: 9, d: 'Give when pairing: mythic coats are ten times more likely.' },
   ];
   G.SUPIC = { vitamin: 'health', milk: 'drop', coatoil: 'brush', dust: 'star', drops: 'drop', slim: 'leaf', gain: 'jar' };
@@ -381,6 +381,8 @@ G.lang = 'en'; G.loc = 'en-US'; G.low = s => s.toLowerCase().replace(/\bbero\b/g
   /* unlocks are spread out: the first four levels stay quick, later ones have room to breathe */
   G.UPL = l => l <= 4 || l > 90 ? l : Math.round(4 + (l - 4) * 1.6);
   for (const L of [G.BREEDS, G.ROOMS, G.ITEMS, G.SUPPLIES, G.SHOWS]) for (const x of L) if (!x.at) x.lvl = G.UPL(x.lvl);
+  /* the first levels opened 15, 18 and 11 pieces at once, then 4 and 2: now it is about ten on each level from 2 to 9 */
+  for (const [l, t] of [[3, 'igloo table'], [4, 'arm mobile mirror'], [5, 'hammock bean shelf keys'], [6, 'sofa bunk clock cloud'], [7, 'pit gram tv'], [8, 'vac pen2 tree2']]) for (const k of t.split(' ')) G.I[k].lvl = l;
   for (const x of G.SUPPLIES) if (x.at) x.lvl = x.at; G.TREATS = G.SUPPLIES.filter(x => x.ic);
   G.ROOM_UP_LVL = G.ROOM_UP_LVL.map(G.UPL);
   G.MAX_LITTERS = 6; G.REST = 2.2; G.RESTED = 4; // days between litters: the least, and until she is fully rested

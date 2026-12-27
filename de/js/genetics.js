@@ -83,13 +83,27 @@
     }
     /* mythic mutation */
     if (R() < .006 * (o.mythic || 1)) c.g.X = [pick(Object.keys(G.MYTHIC).filter(k => !G.MYTHIC[k].one)), 'x'];
-    c.q = clamp((mom.q + dad.q) / 2 + gauss() * .13 + .015 + (o.q || 0), .03, 1);
-    c.seed = [rnd(100), rnd(100), rnd(100)];
+    gauss(); /* the throw that used to decide the grade: kept, so that no other throw changes */
+    c.seed = [rnd(100), rnd(100), rnd(100)]; G.inherit5(c, mom, dad, o.q || 0);
     c.odd = R() < (c.g.W.includes('W') ? .3 : c.g.S[0] === 'S' && c.g.S[1] === 'S' ? .12 : .004) || ((mom.odd || dad.odd) && R() < .18);
     const pool = Object.keys(G.TRAITS);
     while (c.traits.length < 2) { const t = R() < .62 ? pick(R() < .5 ? mom.traits : dad.traits) : pick(pool); if (!c.traits.includes(t)) c.traits.push(t); }
     c.w = 1; c.n = { food: 70, energy: 60, fun: 80, clean: 90, love: 70 };
     return G.coats.kitten(c, mom, dad, c.breed !== 'mix' && c.breed === rec);
+  };
+
+  /* ---------- the stars: five things that can be seen on a cat, one star for each ----------
+     c.q stays the grade that prices and shows count with, and its number of stars says how many of the five a cat has. Which ones, says c.sq: five numbers, the highest come first. Cats from before have none and get them out of their own seed, always the same ones */
+  const BAND = [0, .03, .25, .43, .61, .8, 1], h5 = (c, i) => { const s = c.seed || [1, 2, 3], v = Math.sin(Math.round(s[0] * 10) * .129898 * (i + 1) + Math.round(s[1] * 10) * .078233 * (i + 3) + Math.round(s[2] * 10) * .037719 + i * 4.71) * 43758.5453; return v - Math.floor(v); };
+  G.five = c => c.sq || [0, 1, 2, 3, 4].map(i => h5(c, i) * 98);
+  /* [eyes, shine, fur, colour, whiskers], 1 for each star the cat has */
+  G.lit = c => { const v = G.five(c), n = G.stars(c), o = [0, 1, 2, 3, 4].sort((a, b) => v[b] - v[a] || a - b), r = [0, 0, 0, 0, 0]; for (let k = 0; k < n; k++) r[o[k]] = 1; return r; };
+  G.star5 = c => { const L = G.look(c), b = L.bald; return [['Strahlende Augen', 'groß, klar und voller Licht'], ['Glänzendes Fell', b ? 'ein sanfter Schimmer auf dem Rücken' : 'ein seidiger Glanz auf dem Rücken'], b ? ['Samtige Haut', 'warm und weich wie ein Pfirsich'] : ['Dichtes Fell', 'überall plüschig, mit vollem Schwanz'], ['Satte Farben', 'tief, klar und voller Kontrast'], b ? ['Prächtige Ohren', 'groß und fein'] : ['Lange Schnurrhaare', 'weiß, lang und stolz']]; };
+  /* what both parents have, nearly every kitten gets. What one of them has, about every second. What neither has turns up now and then */
+  G.ODD5 = [.15, .55, .94];
+  G.inherit5 = (c, mom, dad, b = 0) => {
+    const M = G.lit(mom), D = G.lit(dad), v = M.map((m, i) => { const p = clamp(G.ODD5[m + D[i]] + b * 1.06, .02, .985), r = h5(c, i); return Math.round(r < p ? 99 - r / p * 49 : 49 - (r - p) / (1 - p) * 49); }), n = Math.max(1, v.filter(x => x >= 50).length), at = k => { const s = G.stars(k); return clamp((k.q - BAND[s]) / (BAND[s + 1] - BAND[s])); };
+    c.sq = v; c.q = BAND[n] + (BAND[n + 1] - BAND[n]) * clamp((at(mom) + at(dad)) / 2 + (h5(c, 7) - .5) * .7 + .04, .03, .97);
   };
 
   G.litterSize = (mom, dad, boost, rest = 1) => {
@@ -119,7 +133,7 @@
   const PAT = { Mc: [1, 'mackerel tabby'], mc: [2, 'classic tabby'], Sp: [3, 'spotted tabby'], Ro: [4, 'rosetted'], Ta: [5, 'ticked tabby'] }, MYN = { gx: 'Stardust', sk: 'Sakura', fr: 'Frostfire', em: 'Ember', au: 'Gilded', mo: 'Moonlit' }; /* i18n:on */
 
   G.look = c => {
-    if (c._look) return c._look;
+    const s5 = G.stars(c); if (c._look && c._look.s5 === s5) return c._look;
     const g = c.g, p = c.p, X = G.coats.of(c), q = {}, has = (l, a) => g[l][0] === a || g[l][1] === a, hom = (l, a) => g[l][0] === a && g[l][1] === a;
     const L = {}, dil = hom('D', 'd') ? 0 : 1, eb = dom('B', g.B), ry = g.O[1] === 'Y' ? g.O[0] === 'O' : g.O[0] === 'O' && g.O[1] === 'O'; let eu = EU[eb + dil], rd = RD[dil];
     if (X) { if (X.amber && eb === 'B' && !ry) { eu = AM[dil]; q.amb = 1; } if (X.caramel && !dil) { if (!q.amb) eu = CA[eb]; rd = CR; q.car = 1; } eu = tone(eu, X, 0); rd = tone(rd, X, 1); }
@@ -165,6 +179,8 @@
     L.bald = bald; L.long = long; L.curly = hom('R', 'r') || has('R', 'Se') || c.breed === 'rex'; L.fold = has('F', 'F'); L.munch = has('M', 'M'); L.notail = has('K', 'N'); L.bobl = !L.notail && has('K', 'Kb') ? 1 : 0; L.bob = !L.notail && (hom('K', 'K') || !!L.bobl); L.wire = has('R', 'Wh') && !L.curly && !bald ? 1 : 0; L.tiny = (g.M[0] === 'Tb') + (g.M[1] === 'Tb'); L.tuft = !bald && p.tuft > .28 ? p.tuft : 0; L.male = c.sex === 'm' ? 1 : 0; L.curl = has('U', 'U');
     L.fur = bald ? 0 : long ? .55 + p.fluff * .6 : .12 + p.fluff * .32; L.velv = bald && c.breed === 'msk' ? 1 : 0; if (L.velv) L.fur = .2; if (L.curly && !bald) L.fur = has('R', 'Se') ? .3 + p.fluff * (long ? .5 : .34) : .12 + p.fluff * .2;
     for (const k of ['size', 'cob', 'face', 'ear', 'earw', 'tail', 'eyes', 'leg', 'fluff']) L[k] = p[k];
+    /* the five stars, as they are drawn: only ever a bit more, so that no cat looks worse than before */
+    const V = L.five = G.lit(c); L.s5 = s5; if (V[0]) L.eyes = Math.min(1.25, L.eyes + .36); if (V[2]) { if (!bald) { L.fur += long ? .30 : .27; L.fluff = Math.min(1.5, L.fluff + .6); } } if (V[4] && bald) L.ear = Math.min(1.15, L.ear + .2); L.peach = bald && V[2] ? 1 : 0;
     L.stripe = p.stripe ?? .5; L.seed = c.seed; L.red_ = red; L.scruff = c.breed === 'lyk' ? 1 : 0;
     /* everything the shader needs to paint the marks: nine groups of four numbers */
     if (X) {
@@ -230,15 +246,16 @@
 
   /* what might this pairing produce? (samples the real genetics) */
   G.predict = (mom, dad, n = 240) => {
-    const save = nextId, br = {}, co = {}, tr = {}, mk = {}; let val = 0;
+    const save = nextId, br = {}, co = {}, tr = {}, mk = {}, f5 = [0, 0, 0, 0, 0], s5 = [0, 0, 0, 0, 0, 0]; let val = 0;
     for (let i = 0; i < n; i++) {
       const k = G.kitten(mom, dad, 0), l = G.look(k), b = G.breedName(k);
       br[b] = (br[b] || 0) + 1 / n; co[l.name] = (co[l.name] || 0) + 1 / n; for (const m of new Set(l.marks)) mk[m] = (mk[m] || 0) + 1 / n;
       for (const [t, on] of [['Langes Fell', l.long], ['Blaue Augen', l.eye === 'Blue'], ['Siamabzeichen', l.point === 2], ['Faltohren', l.fold], ['Kurze Beine', l.munch], ['Haarlos', l.bald], ['Rollohren', l.curl], ['Welliges Fell', l.curly], ['Drahtfell', !!l.wire], ['Zwergengröße', l.tiny > 1], ['Luchspinsel', l.tuft > .28], ['Stummelschwanz', l.bob], ['Kein Schwanz', l.notail], ['Weiße Abzeichen', l.white > 0 && l.white < 2], ['Zwei Augenfarben', k.odd], ['Mythisches Fell', !!l.fx]]) if (on) tr[t] = (tr[t] || 0) + 1 / n;
+      l.five.forEach((x, j) => { f5[j] += x / n; }); s5[l.s5] += 1 / n;
       val += G.basePrice(k) * l.rare * G.qualityMul(k.q) / n;
     }
     nextId = save;
     const s = o => Object.entries(o).sort((a, b) => b[1] - a[1]);
-    return { breeds: s(br), coats: s(co), traits: s(tr), marks: s(mk), value: val };
+    return { breeds: s(br), coats: s(co), traits: s(tr), marks: s(mk), five: f5, stars: s5, value: val };
   };
 }

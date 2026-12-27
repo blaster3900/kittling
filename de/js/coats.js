@@ -39,7 +39,7 @@
   };
   /* the plain old look: for known faces and for the riddle of the day */
   C.plain = c => { delete c.mk; delete c.xg; delete c._look; return c; };
-  C.copy = (to, c) => { delete to.mk; delete to.xg; if (c.mk) to.mk = c.mk; if (c.xg) to.xg = c.xg; return to; };
+  C.copy = (to, c) => { delete to.mk; delete to.xg; if (c.mk) to.mk = c.mk; if (c.xg) to.xg = c.xg; delete to.sq; if (c.sq) to.sq = [...c.sq]; return to; };
   /* for links: both strips are plain digits */
   C.ok = (mk, xg) => (mk === undefined || mk === 0 || typeof mk === 'string' && /^\d{40}$/.test(mk)) && (xg === undefined || xg === 0 || typeof xg === 'string' && /^[01]{12}$/.test(xg));
 

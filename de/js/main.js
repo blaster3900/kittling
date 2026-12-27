@@ -9,7 +9,7 @@
   const again = () => { const w = was; was = null; if (!w || w.out || !(Date.now() - w.at < 12e5) || G.keep.further) return null; return w; }, lean = () => { const d = Date.now(), l = (rdJ(NAPS) || []).filter(t => d - t < 2592e5); W.lean = l.filter(t => d - t < 864e5).length > 1 || l.length > 3 ? 1 : 0; return l; };
   const goOn = w => { G.boot.live(); if (Array.isArray(w.c) && w.c.every(Number.isFinite)) { const [x, z, d, az, el] = w.c; Object.assign(W.to, { x, z, d, az, el }); Object.assign(W.cam, { x, z, d, az, el }); } G.napped = w; if (!w.hid) setTimeout(() => { if (live) G.toast('Das war ein kurzes Nickerchen. Alles ist noch da, wo es war.', 'info'); }, 1900); };
   G.save = () => { if (!live) return; note(); G.put(G.pack()); };
-  const show = on => { if (on) G.world.view.dial(); for (const i of ['hud', 'side', 'tools', 'dock']) $(i).hidden = !on; };
+  const show = on => { for (const i of ['hud', 'side', 'tools', 'dock']) $(i).hidden = !on; };
   G.boot = {
     load: t => { G.unpack(t); G.relang(); G.resetAgents(); W.fresh(); W.setFocus(0); applyQ(); G.boot.live(); }, fresh: () => { G.keep.stash(); live = UI.live = false; show(false); G.newGame(); G.resetAgents(); W.fresh(); },
     live: () => { const at = G.S().at || 0; live = UI.live = true; G.keep.claim(); G.larderStart(); UI.q = []; $('modal').hidden = true; UI.busy = false; UI.stray = null; show(true); W.setTool('hand'); UI.speed = 1; UI.hud(); Object.assign(W.to, { x: -1.4, z: .1, d: innerWidth < 900 ? 15.5 : 16.5, az: .3, el: .8 }); const a = G.S().an; if (a) { a.ses = (a.ses || 0) + 1; if (a.l0 == null) a.l0 = G.S().lvl; } if (UI.runner9) UI.runner9(); if (UI.news) UI.news(); if (UI.wake) UI.wake(at ? G.clock() - at : 0); G.save(); },

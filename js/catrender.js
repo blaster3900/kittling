@@ -6,7 +6,7 @@
   const NOI = (() => { const n = 32, d = new Uint8Array(n * n * n); let h = 9781; for (let i = 0; i < d.length; i++) { h = Math.imul(h ^ (h >>> 15), 2246822519) + 0x9e3779b9 | 0; h ^= h >>> 13; d[i] = (h >>> 8) & 255; } const t = new T.Data3DTexture(d, n, n, n); t.format = T.RedFormat; t.type = T.UnsignedByteType; t.minFilter = t.magFilter = T.LinearFilter; t.wrapS = t.wrapT = t.wrapR = T.RepeatWrapping; t.unpackAlignment = 1; t.needsUpdate = true; return t; })();
 
   const COAT = /* glsl */`
-  uniform vec3 cBase,cDark,cBelly,cRed,cRedD,cRedB,cPoint,cSkin; uniform vec4 cP; /* pattern, contrast, tort, stripe */ uniform vec4 cW; /* white, point, smoke, gloves */ uniform vec3 cSeed; uniform float cFx,cBald,cScr,uTime,uLid,uKit,uMud; uniform vec4 uFw; uniform vec4 cM[9]; /* marks: 0 on,swirl,ring,break 1 size,rosette,shift,ghost 2 face 3 patches 4 body 5 socks 6 tail,tail,patch size,balance 7 split,chimera,tips,salmiak 8 roan,charcoal,fever */
+  uniform vec3 cBase,cDark,cBelly,cRed,cRedD,cRedB,cPoint,cSkin; uniform vec4 cP; /* pattern, contrast, tort, stripe */ uniform vec4 cW; /* white, point, smoke, gloves */ uniform vec3 cSeed; uniform float cFx,cBald,cScr,uTime,uLid,uKit,uMud; uniform vec4 uFw; uniform vec2 uStar; /* two of the five stars: shine, rich colour */ uniform vec4 cM[9]; /* marks: 0 on,swirl,ring,break 1 size,rosette,shift,ghost 2 face 3 patches 4 body 5 socks 6 tail,tail,patch size,balance 7 split,chimera,tips,salmiak 8 roan,charcoal,fever */
   varying vec3 vR; varying vec4 vA; varying vec4 vB;
   float h13(vec3 p){p=fract(p*.1031);p+=dot(p,p.zyx+31.32);return fract((p.x+p.y)*p.z);}
   float h12(vec2 p){vec3 q=fract(vec3(p.xyx)*.1031);q+=dot(q,q.yzx+33.33);return fract((q.x+q.y)*q.z);}
@@ -85,6 +85,7 @@
       w=smoothstep(.012,-.012,f+j*.46+(n2-.5)*.03-cW.x);}col=mix(col,vec3(.93,.915,.89)*(.95+.07*n),w);}
     if(cW.z>.01){float w=(1.-smoothstep(.0,.75,sh));col=mix(col,vec3(.86,.86,.87),w*cW.z*.75);}
     if(cScr>.5){col=mix(col,vec3(.75,.74,.76),step(.52,h13(floor(s*170.)))*.55);}
+    if(uStar.y>.5){float ly=dot(col,vec3(.3,.55,.15));col=max(mix(vec3(ly),col,1.30),0.)*mix(.80,1.10,smoothstep(.03,.55,ly));}
     if(cBald>.5){float wr=sin((s.y+s.z*.35+n*.10)*150.)*.5+.5;col=mix(col,cSkin,.50)*(.93+.09*wr);col=mix(col,cSkin*vec3(1.02,.8,.76),smoothstep(.75,1.,limb)*.4);}
     if(ear>.01){vec3 pk=cW.y>1.5||cBase.r<.03?mix(cSkin,cBase,.45):cSkin;col=mix(col,pk,ear*(cBald>.5?.5:.82)*(sh>.05?.0+.35*(1.-sh):1.));}
     if(head>.5&&isEar<.5){float rim=smoothstep(.055,.0,vB.w)*.92*(cFx>.5?.6:1.);if(vB.x<1.)rim*=1.-.8*uLid;col=mix(col,min(cDark*.35,vec3(.10,.07,.065)),rim);}
@@ -107,7 +108,7 @@
   const FURLEN = .064;
 
   function coatUniforms(L) {
-    const u = { cBase: { value: lin(L.base) }, cDark: { value: lin(L.dark) }, cBelly: { value: lin(L.belly) }, cRed: { value: lin(L.red) }, cRedD: { value: lin(L.redDark) }, cRedB: { value: lin(L.redBelly) }, cPoint: { value: lin(L.pointBase) }, cSkin: { value: lin(L.bald ? (L.white > .3 || L.red_ ? '#e8b7a4' : '#b98f84') : '#e3a39a') }, cP: { value: new T.Vector4(L.pattern, L.con, L.tort, L.stripe) }, cW: { value: new T.Vector4(L.white, L.point, L.smoke, L.gloves) }, cSeed: { value: V3(...L.seed) }, cFx: { value: FXI[L.fx] || 0 }, cBald: { value: L.bald ? 1 : 0 }, cScr: { value: L.scruff }, uTime: SH.time, uKit: { value: 0 }, uMud: { value: 0 }, uFz: { value: new T.Vector4(0, 0, 0, 0) }, uFw: { value: new T.Vector4(0, 0, 0, 0) }, cM: { value: Array.from({ length: 9 }, (_, i) => L.m ? new T.Vector4(...L.m.slice(i * 4, i * 4 + 4)) : new T.Vector4(0, 0, 0, 0)) }, uNoi: { value: NOI }, uLen: { value: 0 }, uPass: { value: 0 }, uCurl: { value: L.curly ? 1 : L.wire ? .62 : 0 }, uDens: { value: L.wire ? 168 : 215 }, uFar: { value: 0 }, uPuff: { value: 0 }, uWind: { value: V3(0, 0, 0) }, uLid: { value: 0 }, uGp: { value: new T.Vector4(0, 1, 0, 9) } };
+    const u = { cBase: { value: lin(L.base) }, cDark: { value: lin(L.dark) }, cBelly: { value: lin(L.belly) }, cRed: { value: lin(L.red) }, cRedD: { value: lin(L.redDark) }, cRedB: { value: lin(L.redBelly) }, cPoint: { value: lin(L.pointBase) }, cSkin: { value: lin(L.bald ? (L.white > .3 || L.red_ ? (L.peach ? '#f3b093' : '#e8b7a4') : L.peach ? '#c98e7c' : '#b98f84') : '#e3a39a') }, cP: { value: new T.Vector4(L.pattern, L.con, L.tort, L.stripe) }, cW: { value: new T.Vector4(L.white, L.point, L.smoke, L.gloves) }, cSeed: { value: V3(...L.seed) }, cFx: { value: FXI[L.fx] || 0 }, cBald: { value: L.bald ? 1 : 0 }, cScr: { value: L.scruff }, uTime: SH.time, uKit: { value: 0 }, uMud: { value: 0 }, uFz: { value: new T.Vector4(0, 0, 0, 0) }, uFw: { value: new T.Vector4(0, 0, 0, 0) }, uStar: { value: new T.Vector2(L.five ? L.five[1] : 0, L.five ? L.five[3] : 0) }, cM: { value: Array.from({ length: 9 }, (_, i) => L.m ? new T.Vector4(...L.m.slice(i * 4, i * 4 + 4)) : new T.Vector4(0, 0, 0, 0)) }, uNoi: { value: NOI }, uLen: { value: 0 }, uPass: { value: 0 }, uCurl: { value: L.curly ? 1 : L.wire ? .62 : 0 }, uDens: { value: L.wire ? 168 : 215 }, uFar: { value: 0 }, uPuff: { value: 0 }, uWind: { value: V3(0, 0, 0) }, uLid: { value: 0 }, uGp: { value: new T.Vector4(0, 1, 0, 9) } };
     return u;
   }
   /* z: the first of two passes over the same hair, sharing every value with the second (m) */
@@ -129,7 +130,7 @@
           diffuseColor.rgb=coat(mix(vSh,.6,uFar*.9))*mix(mix(.66,.93,uFar),mix(1.1,1.03,uFar),smoothstep(0.,.8,vSh))*(1.+(.18*hq-.09)*(1.-uFar*.85)); {float ky=dot(diffuseColor.rgb,vec3(.3,.55,.15)); diffuseColor.rgb=mix(diffuseColor.rgb,vec3(ky*1.02,ky*.95,ky*.86),vN0.w*.36)*(1.-.12*vN0.w)*vKl*mix(1.,.50+.12*vSh,uFw.x)*(1.+.10*uFw.z*vSh);}` : `diffuseColor.rgb=coat(uFar*.55)*${L.bald ? '1.' : 'mix(.72,.94,uFar)'}*mix(1.,.55,uFw.x);`)
         .replace('#include <roughnessmap_fragment>', '#include <roughnessmap_fragment>\n roughnessFactor*=1.-.66*uFw.x-.40*uFw.z;')
         .replace('#include <emissivemap_fragment>', `#include <emissivemap_fragment>\n totalEmissiveRadiance+=fxGlow(${fur ? 'vSh' : '.2'});`)
-        .replace('#include <opaque_fragment>', `{float rim=pow(1.-clamp(dot(normalize(vViewPosition),normal),0.,1.),2.6); outgoingLight+=rim*(diffuseColor.rgb*.55+.03)*${L.bald ? '.45' : fur ? '(.25+.6*vSh)' : '.3'}*uLight;}\n#include <opaque_fragment>`)
+        .replace('#include <opaque_fragment>', `if(uStar.x>.5){vec3 hv=normalize(normalize(vViewPosition)+normalize((viewMatrix*vec4(-.30,1.,.42,0.)).xyz));float sp=pow(max(dot(normalize(normal),hv),0.),7.);outgoingLight+=sp*(diffuseColor.rgb*1.7+vec3(.12,.135,.165))*${L.bald ? '.8' : fur ? '(.35+.75*vSh)' : '.45'}*(1.-.8*uFw.x)*uLight;}{float rim=pow(1.-clamp(dot(normalize(vViewPosition),normal),0.,1.),2.6); outgoingLight+=rim*(diffuseColor.rgb*.55+.03)*${L.bald ? '.45' : fur ? '(.25+.6*vSh)' : '.3'}*uLight;}\n#include <opaque_fragment>`)
         .replace('varying vec3 vP0;', 'varying vec3 vP0; uniform float uLight,uFar;'); s.uniforms.uLight = SH.light;
     };
     m.customProgramCacheKey = () => (fur ? 'fur' : 'coat') + (L.bald ? 'b' : ''); return m;
@@ -140,16 +141,16 @@
 
   /* ---- eyes ---- */
   const eyeMat = L => new T.ShaderMaterial({
-    uniforms: { cL: { value: lin(L.eyeL) }, cR: { value: lin(L.eyeR) }, gaze: { value: V3(0, 0, 1) }, dil: { value: .4 }, uLight: SH.light, uGlow: { value: L.fx ? .55 : 0 } },
+    uniforms: { cL: { value: lin(L.eyeL) }, cR: { value: lin(L.eyeR) }, gaze: { value: V3(0, 0, 1) }, dil: { value: .4 }, uLight: SH.light, uGlow: { value: L.fx ? .55 : 0 }, uBri: { value: L.five ? L.five[0] : 0 } },
     vertexShader: `attribute float aSide; varying vec3 vL,vN; varying float vS; void main(){vL=normal;vS=aSide;vN=normalize(normalMatrix*normal);gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}`,
-    fragmentShader: `uniform vec3 cL,cR,gaze; uniform float dil,uLight,uGlow; varying vec3 vL,vN; varying float vS;
+    fragmentShader: `uniform vec3 cL,cR,gaze; uniform float dil,uLight,uGlow,uBri; varying vec3 vL,vN; varying float vS;
       float h(float n){return fract(sin(n)*43758.5);}
       void main(){ vec3 p=normalize(vL),g=normalize(gaze+vec3(-vS*.05,0.,0.)),rt=normalize(cross(vec3(0,1,0),g)),up=cross(g,rt); vec2 q=vec2(dot(p,rt),dot(p,up)); float r=length(q); if(dot(p,g)<0.)r=1.5;
         vec3 c=vS>0.?cL:cR; float an=atan(q.y,q.x); float fib=.5+.5*sin(an*46.+sin(an*17.)*2.); float ir=smoothstep(.93,.87,r);
         vec3 ic=mix(c*1.5+.05,c*.42,smoothstep(.18,.92,r)); ic*=.86+.22*fib*smoothstep(.2,.7,r); ic+=c*1.1*smoothstep(.1,-.75,q.y)*smoothstep(.95,.5,r); ic=mix(ic,c*vec3(1.05,1.25,.7)*1.2,smoothstep(.45,.2,r)*.35);
         float pw=mix(.10,.60,dil),ph=mix(.70,.66,dil); float pu=length(q/vec2(pw,ph)); pu=max(pu,.0); float pup=smoothstep(1.06,.94,pu);
-        vec3 col=mix(vec3(.012,.008,.008),ic,ir)*uLight*1.15; col+=c*uGlow*ir; col=mix(col,vec3(.004),pup); col*=mix(.45,1.,smoothstep(.95,.1,vL.y*.9+.0)); 
-        vec3 n=normalize(vN); float s1=smoothstep(.945,.965,dot(n,normalize(vec3(-.34,.42,.84)))),s2=smoothstep(.985,.996,dot(n,normalize(vec3(.42,-.34,.84)))),sk=pow(max(0.,n.y*.6+.25),2.)*.22; col+=vec3(1.)*(s1*1.0+s2*.4)*mix(.7,1.,uLight)+vec3(.6,.75,1.)*sk*.35*uLight;
+        vec3 col=mix(vec3(.012,.008,.008),ic,ir)*uLight*1.15; col+=c*uGlow*ir; if(uBri>.5){float le=dot(col,vec3(.3,.55,.15));col=max(mix(vec3(le),col,1.22),0.)*1.34;} col=mix(col,vec3(.004),pup); col*=mix(.45,1.,smoothstep(.95,.1,vL.y*.9+.0)); 
+        vec3 n=normalize(vN); float s1=smoothstep(.945,.965,dot(n,normalize(vec3(-.34,.42,.84)))),s2=smoothstep(.985,.996,dot(n,normalize(vec3(.42,-.34,.84)))),s3=uBri*smoothstep(.988,.994,dot(n,normalize(vec3(-.02,.62,.78)))),sk=pow(max(0.,n.y*.6+.25),2.)*.22; s1=max(s1,uBri*smoothstep(.925,.95,dot(n,normalize(vec3(-.34,.42,.84))))); s2=max(s2,uBri*smoothstep(.972,.985,dot(n,normalize(vec3(.42,-.34,.84))))); col+=vec3(.8)*s3; col+=vec3(1.)*(s1*1.0+s2*.4)*mix(.7,1.,uLight)+vec3(.6,.75,1.)*sk*.35*uLight;
         gl_FragColor=vec4(col,1.);
         #include <tonemapping_fragment>
         #include <colorspace_fragment>
