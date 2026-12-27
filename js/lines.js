@@ -28,6 +28,18 @@
       ['fridge3', 'Family fridge', 13, 1500, 4, 'Leo rings, and the fresh food goes straight in. Room for 80 meals.', 'Room for 80 fresh meals, delivery in the morning', { hold: 80, com: 6, bring: 1 }],
       ['fridge4', 'Glass door fridge', 20, 3700, 8, 'You can look inside without letting the cold out. The cats do. For hours. Room for 150 meals.', 'Room for 150 fresh meals, fresh food 5% cheaper', { hold: 150, com: 12, bring: 1, off: .05, light: 1 }],
       ['fridge5', 'Polar fridge', 29, 8200, 14, 'Snow falls inside, and nobody knows why. Room for 280 meals.', 'Room for 280 fresh meals, fresh food 10% cheaper', { hold: 280, com: 22, bring: 1, off: .1, light: 1 }]]),
+    L('dish', 'Water bowl', 'drop', 'care', 1, 1, { use: 'drink' }, [
+      ['dish1', 'Water bowl', 1, 12, 0, 'Simple, shiny and always full. Cats drink best a few steps away from their food.', 'Fresh water for everybody', { pow: 4, com: 1, wk: 'still' }],
+      ['dish2', 'Enamel bowl on a stand', 3, 70, 0, 'A little higher, so nobody has to bend down so far.', 'Easier to drink from', { pow: 5, com: 2, wk: 'still' }],
+      ['dish3', 'Copper spring', 9, 420, 2, 'Tiny bubbles rise from between the pebbles.', 'For cats who like bubbling water', { pow: 8, com: 4, wk: 'bubble still' }],
+      ['dish4', 'Drop by drop', 16, 1400, 5, 'One drop, then a long pause, then another one. Some cats can watch it for an hour.', 'For cats who like single drops', { pow: 11, com: 8, wk: 'drop still' }],
+      ['dish5', 'Moon bowl', 24, 3600, 9, 'A ball of water hovers over the bowl. Nobody knows who taught it that.', 'Every drop is a small event', { pow: 15, com: 15, wk: 'drop still bubble', check: .85, light: 1 }]]),
+    L('wbar', 'Water bar', 'drop', 'care', 5, 2, { use: 'drink' }, [
+      ['wbar1', 'Water bar', 8, 520, 0, 'Four bowls in a row. Nobody has to wait, nobody has to share.', 'Four cats drink at the same time', { pow: 8, com: 4, wk: 'still' }],
+      ['wbar2', 'Bottle bar', 13, 1300, 3, 'Four big bottles, and every one of them says blub.', 'Bubbles for those who like them', { pow: 10, com: 7, wk: 'still bubble' }],
+      ['wbar3', 'Bamboo brook', 20, 3200, 6, 'The water runs down through bamboo, bowl after bowl.', 'Running water at every place', { pow: 13, com: 12, wk: 'stream still' }],
+      ['wbar4', 'The four springs', 28, 7200, 11, 'Still, running, bubbling and drop by drop. Everybody finds their own.', 'Every cat finds its favourite water', { pow: 17, com: 20, wk: 'still stream bubble drop', check: .75 }],
+      ['wbar5', 'Water organ', 36, 14500, 16, 'Tap it, and the water plays a little tune.', 'The favourite of every cat, with music', { pow: 21, com: 32, wk: 'still stream bubble drop', check: .65, light: 1 }]]),
     L('fount', 'Water fountain', 'drop', 'care', 2, 2, { use: 'drink' }, [
       ['fountain', 'Water fountain', 4, 240, 0, 'Fresh running water keeps every cat healthier.', 'Running water: healthier cats', { pow: 8, com: 3 }],
       ['fount2', 'Filter fountain', 7, 620, 2, 'You can watch the water run through three filters.', 'Cleaner water, stronger effect', { pow: 10, com: 5 }],

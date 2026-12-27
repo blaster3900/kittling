@@ -363,7 +363,7 @@
     ],
     /* the own house in small shows every room and its wall colour: a change there builds the lane again */
     sig9: r => r.lvl >= 5 ? G.ROOMS.filter(q => S().rooms[q.id] && !q.out).map(q => q.id + S().rooms[q.id].wall).join() : 0,
-    loose: [['small_sky', 'Clouds, balloon and stars']],
+    goes: { wall: ['small_sky'] }, hits: ['n', 's', 'w', 'e'].map(s => ['small_sky', s, -3.7, 3.7, 1.35, 2.6]), loose: [['small_sky', 'Clouds, balloon and stars']],
     put: p => { if (p === 'small_land') { fig = null; TR.hold = null; TR.v = 0; } },
     wallside: (full, side, lvl) => {
       if (!R9.on('small_sky')) return 0;

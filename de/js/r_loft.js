@@ -297,7 +297,7 @@
       ...[0, 1, 2].map(i => ({ id: 'loft_bench' + ['l', '', 'r'][i], fr: 1, n: 'Mondbank', d: 'Die besten Plätze im Haus, sobald der Mond auftritt.', at: [WX + (i - 1) * .84, -3.72], w: 2, h: 1, use: 'sleep', pow: 1.5, com: 4, e: [.42, .24], s: [[(1 - i) * .06, .44, 0, PI, .45, .42]], b: () => { const h = hitB(.86, .45, .5, 0, .22, 0); h.name = 'hit'; return grp(h, bake([[bench(i)]])); } })),
       { id: 'loft_window', n: 'Rundes Fenster', d: 'Zeigt den echten Mond von heute Nacht.', at: [WX, -3.9], from: 3, w: 1, h: 1, flat: 1, com: 6, e: [.1, .1], b: () => { const h = mesh(new T.CylinderGeometry(WR, WR, .1, 24), HIT, 0, WY, 0, PI / 2); h.name = 'hit'; return grp(h); } },
     ],
-    wallside, loose: [['loft_stars', 'Sternbilder auf dem Boden'], ['loft_wall', 'Lampen und Sternzeichen an den Wänden']],
+    goes: { wall: ['loft_wall'], floor: ['loft_stars'] }, hits: [['loft_wall', 'n', -3.5, -1.7, 1.55, 2.5], ['loft_wall', 'n', 1.5, 3.3, 1.7, 2.5], ['loft_wall', 'w', -2.6, 2.5, 1.45, 2.5], ['loft_wall', 'e', -2.6, 2.5, 1.45, 2.5], ['loft_wall', 's', -2.6, 2.5, 1.45, 2.5]], wallside, loose: [['loft_stars', 'Sternbilder auf dem Boden'], ['loft_wall', 'Lampen und Sternzeichen an den Wänden']],
     put: () => { MV.grab = 0; fig = null; HOT.t = 0; },
     deco: (g0, lvl) => {
       const g = R9.part(g0, 'loft_sun');

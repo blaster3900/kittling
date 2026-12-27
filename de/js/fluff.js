@@ -1,6 +1,6 @@
 /* The fur on sofas, beds and cushions: five gadgets from the lint roller to the whisper vacuum, seen from close by while you swipe. */
 {
-  const T = THREE, K = G.kit, { mat: M, box, cyl, sph, tor, grp } = K, H = G.house, W = G.world, D = G.dirt, C = G.claws, X = H.api, UI = G.ui, A = UI.A, Y = W.play, AU = G.audio, U9 = UI.bar9, S = () => G.S(), { rnd, clamp, pick } = G.util, ic = G.ic, low = G.low, hyp = Math.hypot, PI = Math.PI, lerp = (a, b, t) => a + (b - a) * t, ss = x => { x = clamp(x); return x * x * (3 - 2 * x); }, r2 = v => Math.round(v * 100) / 100, snd = k => G.emit('sound', k), calm = matchMedia('(prefers-reduced-motion:reduce)');
+  const T = THREE, K = G.kit, { mat: M, box, cyl, sph, tor, grp } = K, H = G.house, W = G.world, D = G.dirt, C = G.claws, X = H.api, UI = G.ui, A = UI.A, Y = W.play, AU = G.audio, U9 = UI.bar9, S = () => G.S(), { rnd, clamp, pick } = G.util, ic = G.ic, low = s => G.low(s).replace(/^the /, ''), hyp = Math.hypot, PI = Math.PI, lerp = (a, b, t) => a + (b - a) * t, ss = x => { x = clamp(x); return x * x * (3 - 2 * x); }, r2 = v => Math.round(v * 100) / 100, snd = k => G.emit('sound', k), calm = matchMedia('(prefers-reduced-motion:reduce)');
   const nameOf = i => G.I[i.id].n, roomOf = i => H.roomAt(i.x, i.z), v1 = new T.Vector3(), v2 = new T.Vector3(), v3 = new T.Vector3(), v4 = new T.Vector3(), q1 = new T.Quaternion(), m4 = new T.Matrix4(), cc = new T.Color(), UP = new T.Vector3(0, 1, 0), ray = new T.Raycaster(), nd = new T.Vector2(), flat = new T.Plane();
 
   Object.assign(G.ICONS, {

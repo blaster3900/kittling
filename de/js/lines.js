@@ -28,6 +28,18 @@
       ['fridge3', 'Familienkühlschrank', 13, 1500, 4, 'Leo klingelt, und das Frische wandert direkt hinein. Platz für 80 Portionen.', 'Platz für 80 frische Portionen, Lieferung am Morgen', { hold: 80, com: 6, bring: 1 }],
       ['fridge4', 'Kühlschrank mit Glastür', 20, 3700, 8, 'Man kann hineinschauen, ohne die Kälte herauszulassen. Die Katzen tun das. Stundenlang. Platz für 150 Portionen.', 'Platz für 150 frische Portionen, Frisches 5 % billiger', { hold: 150, com: 12, bring: 1, off: .05, light: 1 }],
       ['fridge5', 'Polarkühlschrank', 29, 8200, 14, 'Drinnen schneit es, und niemand weiß, warum. Platz für 280 Portionen.', 'Platz für 280 frische Portionen, Frisches 10 % billiger', { hold: 280, com: 22, bring: 1, off: .1, light: 1 }]]),
+    L('dish', 'Wassernapf', 'drop', 'care', 1, 1, { use: 'drink' }, [
+      ['dish1', 'Wassernapf', 1, 12, 0, 'Schlicht, glänzend und immer voll. Katzen trinken am liebsten ein paar Schritte weg vom Futter.', 'Frisches Wasser für alle', { pow: 4, com: 1, wk: 'still' }],
+      ['dish2', 'Emaillenapf auf Ständer', 3, 70, 0, 'Etwas höher, damit sich niemand so tief bücken muss.', 'Leichter zu trinken', { pow: 5, com: 2, wk: 'still' }],
+      ['dish3', 'Kupferquelle', 9, 420, 2, 'Zwischen den Kieseln steigen winzige Blasen auf.', 'Für Katzen, die sprudelndes Wasser mögen', { pow: 8, com: 4, wk: 'bubble still' }],
+      ['dish4', 'Tropfen für Tropfen', 16, 1400, 5, 'Ein Tropfen, dann eine lange Pause, dann noch einer. Manche Katzen schauen eine Stunde lang zu.', 'Für Katzen, die einzelne Tropfen mögen', { pow: 11, com: 8, wk: 'drop still' }],
+      ['dish5', 'Mondschale', 24, 3600, 9, 'Über der Schale schwebt eine Kugel aus Wasser. Niemand weiß, wer ihr das beigebracht hat.', 'Jeder Tropfen ist ein kleines Ereignis', { pow: 15, com: 15, wk: 'drop still bubble', check: .85, light: 1 }]]),
+    L('wbar', 'Wasserbar', 'drop', 'care', 5, 2, { use: 'drink' }, [
+      ['wbar1', 'Wasserbar', 8, 520, 0, 'Vier Näpfe nebeneinander. Niemand muss warten, niemand muss teilen.', 'Vier Katzen trinken gleichzeitig', { pow: 8, com: 4, wk: 'still' }],
+      ['wbar2', 'Flaschenbar', 13, 1300, 3, 'Vier große Flaschen, und jede sagt blubb.', 'Blasen für alle, die sie mögen', { pow: 10, com: 7, wk: 'still bubble' }],
+      ['wbar3', 'Bambusbach', 20, 3200, 6, 'Das Wasser läuft durch Bambus hinab, von Napf zu Napf.', 'Fließendes Wasser an jedem Platz', { pow: 13, com: 12, wk: 'stream still' }],
+      ['wbar4', 'Die vier Quellen', 28, 7200, 11, 'Still, fließend, sprudelnd und Tropfen für Tropfen. Jeder findet seins.', 'Jede Katze findet ihr Lieblingswasser', { pow: 17, com: 20, wk: 'still stream bubble drop', check: .75 }],
+      ['wbar5', 'Wasserorgel', 36, 14500, 16, 'Tippe sie an, und das Wasser spielt eine kleine Melodie.', 'Das Lieblingswasser jeder Katze, mit Musik', { pow: 21, com: 32, wk: 'still stream bubble drop', check: .65, light: 1 }]]),
     L('fount', 'Trinkbrunnen', 'drop', 'care', 2, 2, { use: 'drink' }, [
       ['fountain', 'Trinkbrunnen', 4, 240, 0, 'Frisches fließendes Wasser hält alle Katzen gesünder.', 'Fließendes Wasser: gesündere Katzen', { pow: 8, com: 3 }],
       ['fount2', 'Filterbrunnen', 7, 620, 2, 'Du kannst zusehen, wie das Wasser durch drei Filter läuft.', 'Saubereres Wasser, stärkere Wirkung', { pow: 10, com: 5 }],
