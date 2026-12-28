@@ -222,7 +222,7 @@
     twice(on, force) { on = on && !G.onePass ? 1 : 0; if (!this.matF || on === this.two9 && !force) return; this.two9 = on; const m = this.matF; m.depthFunc = on ? T.EqualDepth : T.LessEqualDepth; m.depthWrite = !on; if (this.furZ) this.furZ.visible = !!on; }
     setShells(n, force) { if (!this.g2 || (n === this.shells && !force)) return; this.shells = n; const a = new Float32Array(Math.max(n, 1)); for (let i = 0; i < n; i++) a[i] = Math.pow((i + 1) / n, .85); this.g2.deleteAttribute('aSh'); this.g2.setAttribute('aSh', new T.InstancedBufferAttribute(a, 1)); this.g2.instanceCount = n; this.g2._maxInstanceCount = undefined; this.fur.visible = n > 0; }
     free() { this.furZ = null; for (const k of ['body', 'fur', 'eyes', 'face']) if (this[k]) { this[k].geometry.dispose(); this[k].parent && this[k].parent.remove(this[k]); this[k] = null; } if (this.hd) this.hd.parent.remove(this.hd); }
-    dispose() { this.free(); for (const m of [this.matB, this.matF, this.matZ, this.matE]) m && m.dispose(); this.skel.dispose(); }
+    dispose() { this.free(); this.A = null; this.gone = 1; for (const m of [this.matB, this.matF, this.matZ, this.matE]) m && m.dispose(); this.skel.dispose(); }
 
     /* lowest point of the skin above the plane (n, d) in skeleton space */
     lowest(n, d) {
@@ -232,7 +232,7 @@
 
     /* o: pose, v speed, tr turning speed, look [yaw, pitch], swing/spin while carried, air 0..1 while jumping, pit body pitch, snap */
     update(dt, o) {
-      const p = this.p, c = this.cur, cv = this.vel, L = this.L; if (!p) return; dt = Math.min(dt, .12); this.t += dt; const t = this.t, P = PO[o.pose] ? o.pose : 'stand'; let tgt = PO[P];
+      const p = this.p, c = this.cur, cv = this.vel, L = this.L; if (!p || this.gone) return; dt = Math.min(dt, .12); this.t += dt; const t = this.t, P = PO[o.pose] ? o.pose : 'stand'; let tgt = PO[P];
       const swap = this.pose !== P; if (swap) { this.was = this.pose; this.pose = P; this.pt = 0; this.flat = TRK[P] && P !== 'stretch' && P !== 'arch' && FLAT[this.was] ? 1 : 0; if (this.flat && P[4] !== 'u') this.pt = .16; } if (swap) this.up = /^(roll|sleepback)/.test(this.was) && c.back > .5 && !TRK[P] && !AIR[P] ? c.fr < 0 ? 'rollupR' : 'rollup' : ''; if (o.snap && TRK[P]) this.pt = P === 'sleepback' ? 9 : P === 'arch' ? 1.4 : 1.6; else this.pt += dt; if (TRK[P]) { tgt = TRK[P](this.pt); if (this.flat) { tgt.ph = Math.min(tgt.ph, .27); tgt.ch = Math.min(tgt.ch, .29); } /* one that lies already does not get up first */ } else if (this.up) { /* from the back onto the belly before anything else */ if (this.pt > .95 || o.v > .1 || o.snap) this.up = ''; else { tgt = TRK[this.up](this.pt); if (ASLEEP[P]) tgt.lid = 1; } } const snooze = !!ASLEEP[P];
       /* lying down: the bottom goes down first, then the front legs slide forward. Getting up: the front first, then the bottom */
       if (swap) this.via = o.snap || o.v > .1 || c.back > .1 || this.up ? 0 : VIA[P] && ONFEET[this.was] ? .42 : VIA[this.was] && ONFEET[P] && !(c.roll > .5) ? .3 : 0; if (this.via) { if (o.v > .1 || this.pt > this.via) this.via = 0; else tgt = VIA[P] ? PO.sit : { ...PO.sit, ph: .4 }; }

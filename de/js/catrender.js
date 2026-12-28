@@ -167,7 +167,9 @@
   G.catParts = { coatMaterial, eyeMat, eyeGeo, mouthOf, tongueOf, faceMat, lin, FURLEN };
 
   /* sculpting runs in a worker when the browser allows it, so growing kittens never stutter the game */
-  let wk = null, jobs = new Map(), jid = 0;
-  try { wk = new Worker('js/catworker.js' + (((document.currentScript || {}).src || '').match(/\?.*$/) || [''])[0]); wk.onmessage = e => { const j = jobs.get(e.data.id); jobs.delete(e.data.id); if (j) j(e.data.r); }; wk.onerror = () => { wk = null; for (const [, j] of jobs) j(null); jobs.clear(); }; } catch (e) { wk = null; }
-  G.sculptAsync = (L, g, w, preg, d) => new Promise(ok => { if (!wk) return ok(G.sculptAll(L, g, w, preg, d)); const id = ++jid; jobs.set(id, r => ok(r || G.sculptAll(L, g, w, preg, d))); wk.postMessage({ id, L, g, w, preg, d }); });
+  let wk = null, jobs = new Map(), jid = 0, rest = 0, sick = 0; const WS = 'js/catworker.js' + (((document.currentScript || {}).src || '').match(/\?.*$/) || [''])[0];
+  /* the sculptor needs about 80 MB just for being there. When there was nothing to do for a while it goes home; the next kitten that grows calls it back */
+  const home = () => { clearTimeout(rest); rest = setTimeout(() => { if (wk && !jobs.size) { wk.terminate(); wk = null; } }, G.world && G.world.lean ? 3000 : 12000); };
+  const call = () => { if (wk || performance.now() < sick) return; try { wk = new Worker(WS); wk.onmessage = e => { const j = jobs.get(e.data.id); jobs.delete(e.data.id); if (j) j(e.data.r); if (!jobs.size) home(); }; wk.onerror = () => { wk = null; sick = performance.now() + 6e4; for (const [, j] of jobs) j(null); jobs.clear(); }; } catch (e) { wk = null; sick = performance.now() + 6e4; } }; call(); home(); G.sculptor9 = () => !!wk;
+  G.sculptAsync = (L, g, w, preg, d) => new Promise(ok => { call(); if (!wk) return ok(G.sculptAll(L, g, w, preg, d)); const id = ++jid; jobs.set(id, r => ok(r || G.sculptAll(L, g, w, preg, d))); wk.postMessage({ id, L, g, w, preg, d }); });
 }

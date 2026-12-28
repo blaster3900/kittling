@@ -35,7 +35,7 @@
   let MS, MC; const PIC = A.PIC = new Map();
   const booth = () => {
     if (MS) return; MS = new T.Scene(); const h = new T.HemisphereLight('#ffffff', '#c9a88f', 1.9), d = new T.DirectionalLight('#fff4e2', 2.5), r = new T.DirectionalLight('#dcecff', .8); d.position.set(-2.5, 5, 4.5); r.position.set(4, 2.5, -4); MS.add(h, d, r);
-    const p = new T.PMREMGenerator(W.R), rs = new T.Scene(); rs.background = new T.Color('#b9b2bd'); for (const [x, y, z, s, c] of [[0, 6, 2, 5, '#ffffff'], [-6, 2, 3, 3.4, '#fff3e0'], [6, 1, 2, 2.6, '#d9e6ff'], [0, -5, 0, 7, '#a98a78']]) { const m = new T.Mesh(new T.BoxGeometry(s, s * .5, s), new T.MeshBasicMaterial({ color: c })); m.position.set(x, y, z); rs.add(m); } MS.environment = p.fromScene(rs, .04).texture; p.dispose(); MS.environmentIntensity = .5; MC = new T.OrthographicCamera(-1, 1, 1, -1, .01, 60);
+    MS.environment = W.env9(() => { const rs = new T.Scene(); rs.background = new T.Color('#b9b2bd'); for (const [x, y, z, s, c] of [[0, 6, 2, 5, '#ffffff'], [-6, 2, 3, 3.4, '#fff3e0'], [6, 1, 2, 2.6, '#d9e6ff'], [0, -5, 0, 7, '#a98a78']]) { const m = new T.Mesh(new T.BoxGeometry(s, s * .5, s), new T.MeshBasicMaterial({ color: c })); m.position.set(x, y, z); rs.add(m); } return rs; }); MS.environmentIntensity = .5; MC = new T.OrthographicCamera(-1, 1, 1, -1, .01, 60);
   };
   const V = new T.Vector3();
   /* o: az, el (camera), pad, roll. The object fills the square exactly. Returns a canvas with .fx,.fy = share of the square that is filled */
