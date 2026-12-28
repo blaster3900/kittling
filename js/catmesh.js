@@ -134,5 +134,34 @@
     return { P, N, K, I };
   };
 
+  /* ---------- a lighter net over the same points ----------
+     The hair is up to 24 layers of the whole cat, so every triangle counts 24 times (an iPad 9 had to draw three million in one picture). Points are taken away where the shape is flat and their colour regions and bones lie evenly between the neighbours; the ones that stay are not moved. The hair hides the rest.
+     Gives a list of triangles like V.idx with about `keep` of them */
+  G.thin = (V, keep) => {
+    const P = V.pos instanceof Float32Array ? V.pos : new Float32Array(V.pos), n = P.length / 3, Q = new Float64Array(n * 10), lock = new Uint8Array(n), own = new Uint32Array(n), ex = new Float32Array(n), S = new Float64Array(n), hash = new Map(); let T = new Uint32Array(V.idx), nt = T.length / 3; const goal = Math.round(nt * keep);
+    /* two points in one place are a seam: they stay */
+    for (let i = 0; i < n; i++) { const x = Math.round(P[i * 3] * 2e4) + 65536, y = Math.round(P[i * 3 + 1] * 2e4) + 65536, z = Math.round(P[i * 3 + 2] * 2e4) + 65536, k = (x * 131072 + y) * 131072 + z, o = hash.get(k); if (o === undefined) { hash.set(k, i); own[i] = i; } else { own[i] = o; lock[i] = lock[o] = 1; } }
+    /* around a point in the middle of the skin every neighbour comes once from the left and once from the right: the sum is nothing. At an edge something is left over */
+    const r = i => { let h = Math.imul(i + 1, 2654435761); h ^= h >>> 15; h = Math.imul(h, 2246822519); return (h ^ h >>> 13) | 0; };
+    let ax = 0, ay = 0, az = 0; const nor = (a, b, c) => { a *= 3; b *= 3; c *= 3; const x = P[b] - P[a], y = P[b + 1] - P[a + 1], z = P[b + 2] - P[a + 2], u = P[c] - P[a], v = P[c + 1] - P[a + 1], w = P[c + 2] - P[a + 2]; ax = y * w - z * v; ay = z * u - x * w; az = x * v - y * u; const l = Math.sqrt(ax * ax + ay * ay + az * az) || 1e-12; ax /= l; ay /= l; az /= l; return l; };
+    for (let t = 0; t < nt; t++) { const a = T[t * 3], b = T[t * 3 + 1], c = T[t * 3 + 2], ra = r(own[a]), rb = r(own[b]), rc = r(own[c]); S[own[a]] += rb - rc; S[own[b]] += rc - ra; S[own[c]] += ra - rb; const l = nor(a, b, c), d = -(ax * P[a * 3] + ay * P[a * 3 + 1] + az * P[a * 3 + 2]); for (let e = 0; e < 3; e++) { const v = T[t * 3 + e] * 10; Q[v] += ax * ax * l; Q[v + 1] += ax * ay * l; Q[v + 2] += ax * az * l; Q[v + 3] += ax * d * l; Q[v + 4] += ay * ay * l; Q[v + 5] += ay * az * l; Q[v + 6] += ay * d * l; Q[v + 7] += az * az * l; Q[v + 8] += az * d * l; Q[v + 9] += d * d * l; } }
+    for (let i = 0; i < n; i++) if (S[own[i]] !== 0 || lock[own[i]]) lock[i] = 1;
+    const err = (v, u) => { const x = P[u * 3], y = P[u * 3 + 1], z = P[u * 3 + 2], a = v * 10, b = u * 10; return (Q[a] + Q[b]) * x * x + (Q[a + 4] + Q[b + 4]) * y * y + (Q[a + 7] + Q[b + 7]) * z * z + 2 * ((Q[a + 1] + Q[b + 1]) * x * y + (Q[a + 2] + Q[b + 2]) * x * z + (Q[a + 5] + Q[b + 5]) * y * z + (Q[a + 3] + Q[b + 3]) * x + (Q[a + 6] + Q[b + 6]) * y + (Q[a + 8] + Q[b + 8]) * z) + Q[a + 9] + Q[b + 9]; };
+    const best = new Int32Array(n), cost = new Float64Array(n), todo = new Uint8Array(n).fill(1), ring = new Uint32Array(24), head = new Uint32Array(n + 2), list = new Uint32Array(nt * 3), A = V.a, B = V.b, N = V.nor, W = V.sw;
+    for (let round = 0; round < 12 && nt > goal; round++) {
+      head.fill(0); for (let i = 0; i < nt * 3; i++) head[T[i] + 2]++; for (let i = 2; i < n + 2; i++) head[i] += head[i - 1]; for (let i = 0; i < nt * 3; i++) list[head[T[i] + 1]++] = i / 3 | 0; const cand = [];
+      for (let v = 0; v < n; v++) { const h0 = head[v], h1 = head[v + 1], d = h1 - h0; if (!d || lock[v] || d > 9) continue; if (!todo[v]) { if (best[v] >= 0) cand.push(v); continue; } todo[v] = 0; best[v] = -1; let m = 0;
+        for (let i = h0; i < h1; i++) { const t = list[i] * 3; for (let e = 0; e < 3; e++) { const u = T[t + e]; if (u === v) continue; let k = 0; while (k < m && ring[k] !== u) k++; if (k === m) ring[m++] = u; } } let L2 = 0; const v3 = v * 3, v4 = v * 4; for (let k = 0; k < m; k++) { const u = ring[k] * 3, x = P[u] - P[v3], y = P[u + 1] - P[v3 + 1], z = P[u + 2] - P[v3 + 2]; L2 += x * x + y * y + z * z; } L2 /= m;
+        /* what the neighbours would show in this place, against what is there: colour regions, light, bones */
+        if (!round) { let q = 0; for (let k = 0; k < 4; k++) { let a = 0, b = 0, w = 0; for (let j = 0; j < m; j++) { const u = ring[j] * 4 + k; a += A[u]; b += B[u]; w += W[u]; } a = a / m - A[v4 + k]; b = b / m - B[v4 + k]; w = w / m - W[v4 + k]; q += 1.2 * (a * a + b * b) + .4 * w * w; } for (let k = 0; k < 3; k++) { let a = 0; for (let j = 0; j < m; j++) a += N[ring[j] * 3 + k]; a = a / m - N[v3 + k]; q += .5 * a * a; } ex[v] = q; }
+        let be = 1e9; for (let k = 0; k < m; k++) { const u = ring[k], e = err(v, u); if (e >= be) continue; let c = 0; for (let i = h0; i < h1; i++) { const t = list[i] * 3; if (T[t] === u || T[t + 1] === u || T[t + 2] === u) c++; } if (c !== 2) continue; let bad = 0; for (let i = h0; i < h1 && !bad; i++) { const t = list[i] * 3, a = T[t], b = T[t + 1], g = T[t + 2]; if (a === u || b === u || g === u) continue; const s1 = nor(a, b, g), x = ax, y = ay, z = az, s2 = nor(a === v ? u : a, b === v ? u : b, g === v ? u : g); if (x * ax + y * ay + z * az < .6 || s2 < s1 * .02) bad = 1; } if (bad) continue; be = e; best[v] = u; }
+        if (best[v] < 0) continue; cost[v] = Math.max(0, be) + (ex[v] * 2 + .02) * L2 * L2; cand.push(v); }
+      const c9 = new Float64Array(cand.length); for (let i = 0; i < cand.length; i++) c9[i] = cost[cand[i]]; const top = c9.sort()[Math.min(cand.length - 1, Math.ceil(cand.length * .5))]; cand.sort((a, b) => cost[a] - cost[b]);
+      const busy = new Uint8Array(n), to = new Int32Array(n).fill(-1); let gone = 0; for (const v of cand) { if (cost[v] > top || nt - gone * 2 <= goal) break; const u = best[v]; if (busy[v] || busy[u]) continue; to[v] = u; gone++; for (let k = 0; k < 10; k++) Q[u * 10 + k] += Q[v * 10 + k]; for (let j = head[v]; j < head[v + 1]; j++) { const t = list[j] * 3; for (let e = 0; e < 3; e++) busy[T[t + e]] = todo[T[t + e]] = 1; } for (let j = head[u]; j < head[u + 1]; j++) { const t = list[j] * 3; for (let e = 0; e < 3; e++) todo[T[t + e]] = 1; } }
+      if (!gone) break; let o = 0; for (let t = 0; t < nt; t++) { let a = T[t * 3], b = T[t * 3 + 1], c = T[t * 3 + 2]; if (to[a] >= 0) a = to[a]; if (to[b] >= 0) b = to[b]; if (to[c] >= 0) c = to[c]; if (a !== b && b !== c && a !== c) { T[o++] = a; T[o++] = b; T[o++] = c; } } nt = o / 3;
+    }
+    return T.slice(0, nt * 3);
+  };
+
   G.sculptAll = (L, g, w, preg, d) => { const p = G.props(L, g, w, preg), V = G.sculptCat(L, p, d), F = G.sculptFace(L, p); p.mz = p.surf(0, -.47); delete p.surf; return { p, V, F }; };
 }

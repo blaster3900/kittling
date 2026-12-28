@@ -170,9 +170,11 @@
   G.catParts = { tufts, coatMaterial, eyeMat, eyeGeo, mouthOf, tongueOf, faceMat, lin, FURLEN };
 
   /* sculpting runs in a worker when the browser allows it, so growing kittens never stutter the game */
-  let wk = null, jobs = new Map(), jid = 0, rest = 0, sick = 0; const WS = 'js/catworker.js' + (((document.currentScript || {}).src || '').match(/\?.*$/) || [''])[0];
+  let wk = null, jobs = new Map(), nets = new Map(), jid = 0, rest = 0, sick = 0; const WS = 'js/catworker.js' + (((document.currentScript || {}).src || '').match(/\?.*$/) || [''])[0];
   /* the sculptor needs about 80 MB just for being there. When there was nothing to do for a while it goes home; the next kitten that grows calls it back */
-  const home = () => { clearTimeout(rest); rest = setTimeout(() => { if (wk && !jobs.size) { wk.terminate(); wk = null; } }, G.world && G.world.lean ? 3000 : 12000); };
-  const call = () => { if (wk || performance.now() < sick) return; try { wk = new Worker(WS); wk.onmessage = e => { const j = jobs.get(e.data.id); jobs.delete(e.data.id); if (j) j(e.data.r); if (!jobs.size) home(); }; wk.onerror = () => { wk = null; sick = performance.now() + 6e4; for (const [, j] of jobs) j(null); jobs.clear(); }; } catch (e) { wk = null; sick = performance.now() + 6e4; } }; call(); home(); G.sculptor9 = () => !!wk;
+  const home = () => { clearTimeout(rest); rest = setTimeout(() => { if (wk && !jobs.size) { wk.terminate(); wk = null; nets.clear(); } }, G.world && G.world.lean ? 3000 : 12000); };
+  const call = () => { if (wk || performance.now() < sick) return; try { wk = new Worker(WS); wk.onmessage = e => { const { id, r, thin, hair } = e.data, j = jobs.get(id); if (thin !== undefined) { const n = nets.get(id); nets.delete(id); if (n && thin) { n.I = thin; if (n.f) n.f(thin); } if (!jobs.size) home(); return; } jobs.delete(id); if (hair) nets.set(id, r.net = { I: null, f: null }); /* the lighter net for the hair comes a moment later */ if (j) j(r); if (!jobs.size) home(); }; wk.onerror = () => { wk = null; sick = performance.now() + 6e4; for (const [, j] of jobs) j(null); jobs.clear(); nets.clear(); }; } catch (e) { wk = null; sick = performance.now() + 6e4; } }; call(); home(); G.sculptor9 = () => !!wk;
+  /* a cat that was built right here, for a game or a visit, gets its lighter net afterwards */
+  G.thinLater = (A, idx) => { call(); if (!wk) return null; const id = ++jid, net = { I: null, f: null }; nets.set(id, net); wk.postMessage({ id, V: { pos: A.position.array, nor: A.normal.array, a: A.aA.array, b: A.aB.array, sw: A.skinWeight.array, idx: ArrayBuffer.isView(idx) ? idx : Uint32Array.from(idx) } }); if (!jobs.size) home(); return net; };
   G.sculptAsync = (L, g, w, preg, d) => new Promise(ok => { call(); if (!wk) return ok(G.sculptAll(L, g, w, preg, d)); const id = ++jid; jobs.set(id, r => ok(r || G.sculptAll(L, g, w, preg, d))); wk.postMessage({ id, L, g, w, preg, d }); });
 }
