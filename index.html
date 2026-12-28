@@ -22,7 +22,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <link rel="preload" href="font/fredoka-latin.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="font/nunito-latin.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="css/style.css?v=20261228d">
+<link rel="stylesheet" href="css/style.css?v=20261228e">
 </head>
 <body>
 <canvas id="view" aria-label="Your cat house in 3D"></canvas>
@@ -39,7 +39,7 @@
 <script>
 /* German has its own copy of every script in de/js. The player's choice counts; the first time the device decides, but a game that is already running keeps its language */
 (() => {
-  const V = '?v=20261228d', K = 'kittling-lang', q = new URLSearchParams(location.search), get = k => { try { return localStorage.getItem(k); } catch (e) { return null; } };
+  const V = '?v=20261228e', K = 'kittling-lang', q = new URLSearchParams(location.search), get = k => { try { return localStorage.getItem(k); } catch (e) { return null; } };
   let l = q.get('lang'); if (l === 'de' || l === 'en') { let ok = 0; try { localStorage.setItem(K, l); ok = get(K) === l; } catch (e) { } if (ok) { q.delete('lang'); try { history.replaceState(null, '', location.pathname + (String(q) ? '?' + q : '') + location.hash); } catch (e) { } } }
   else { l = get(K); if (l !== 'de' && l !== 'en') l = !get('purrfect-pedigree-1') && /^de\b/i.test((navigator.languages || [])[0] || navigator.language || '') ? 'de' : 'en'; }
   if (l === 'de') { document.documentElement.lang = 'de'; document.getElementById('view').setAttribute('aria-label', 'Dein Katzenhaus in 3D'); document.getElementById('bootmsg').textContent = 'Jemand Kleines ist auf dem Weg nach oben'; }

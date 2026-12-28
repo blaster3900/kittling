@@ -24,22 +24,32 @@
     saveT += dt; if (saveT > 12) { saveT = 0; G.save(); }
   };
   /* on 'auto' the picture is as sharp as the device can manage: about once a second the pace is looked at. Too slow: a little less sharp, in small steps nobody notices. Plenty of time left: sharper again.
-     When fewer dots do not help (an iPad that saves power shows 30 pictures a second, whatever we do) everything goes back to sharp */
-  const F9 = { l: [], s: 0, T: 0, good: 0, up: 0, stop: 0, back: 40, m0: 0, r0: 0, no: 0, keep: 0 }, step8 = v => Math.round(v * 8) / 8;
-  const pace = raw => {
-    if (G.S().set.q !== 'auto' || raw > .3 || W.filming) return; const f = F9; f.l.push(raw); f.s += raw; f.T += raw; if (f.s < 1.1 || f.l.length < 8) return;
-    f.l.sort((a, b) => a - b); const k = Math.round(f.l.length * .85); let m = 0; for (let i = 0; i < k; i++) m += f.l[i]; m /= k; f.l.length = 0; f.s = 0; W.lag = m > .021; W.ms9 = m;
-    const top = W.cap9(), rs = Math.min(W.rs || top, top), low = Math.min(top, m > .045 ? 1 : 1.25), set = v => { W.rs = v; W.resize(); };
-    if (m > .0275) {
+     When fewer dots do not help everything goes back to sharp. On 'high' it stays sharper: never below 1.5 */
+  const F9 = { l: [], s: 0, T: 0, good: 0, up: 0, stop: 0, back: 40, m0: 0, r0: 0, no: 0, keep: 0, tg: 0 }, step8 = v => Math.round(v * 8) / 8;
+  /* ---------- how often a picture is drawn ----------
+     Drawing is what empties the battery and warms the device. A finger on the screen, a moving view or a little game gets every picture the screen can show (60 a second). While somebody only watches, 30 a second look the same, because cats move calmly, and need half the power; behind an open window, or after three minutes without a touch, 20 are plenty.
+     A device that cannot keep up 60 shows an even 30 instead of an uneven 40. On a computer with a mouse and a plug nothing is held back. Player's choice in the settings: set.eco 'on', 'off', or missing = by itself */
+  const EC = G.eco9 = { half: 0, hT: 0, hN: 0, hB: 240, at: 0, any: 0, dn: 0, mv: 0, p: null, bat: null, tg: 10 }, MOUSE = matchMedia('(hover:hover) and (pointer:fine)').matches; try { if (navigator.getBattery) navigator.getBattery().then(b => { EC.bat = b; }, () => { }); } catch (e) { }
+  for (const k of ['pointerdown', 'pointermove', 'pointerup', 'pointercancel', 'wheel', 'keydown']) addEventListener(k, e => { const n = performance.now(); EC.any = n; if (k === 'pointerdown') EC.dn = e.target === $('view') || W.play.scene ? 1 : 0; if (EC.dn || MOUSE || k === 'wheel' || k === 'keydown') EC.at = n; if (k === 'pointerup' || k === 'pointercancel') EC.dn = 0; }, { capture: true, passive: true });
+  const rate = n => { /* the shortest time between two pictures in thousandths of a second, a little less than it should be because no clock is exact */
+    const s = G.S().set.eco, sc = W.play.scene, q = n - EC.at, half = EC.half || W.old9, T = G.rt.toy; if (W.filming) return 10; if (UI.busy && !sc) return s === 'off' ? 29 : 46; if (half) return !sc && s !== 'off' && n - EC.any > 18e4 ? 46 : 29; if (s === 'off') return 10;
+    if (s !== 'on' && (sc || EC.dn || q < 900 || n < EC.mv || W.petT > 0 || G.rt.held || T && T.on || MOUSE && q < (EC.bat ? EC.bat.charging ? 18e4 : 4000 : 15000))) return 10; return !sc && n - EC.any > (s === 'on' ? 2e4 : 18e4) ? 46 : 29; };
+  const moved = (n, dt) => { const a = W.C.position, p = EC.p || (EC.p = a.clone()); if (p.distanceTo(a) / Math.max(dt, .001) > .05 * Math.max(6, W.cam.d)) EC.mv = n + 350; p.copy(a); };
+  const pace = (raw, tg) => {
+    const f = F9, Q = G.S().set.q; if (raw > .3 || W.filming) return; if (f.tg !== tg) { f.tg = tg; f.l.length = 0; f.s = 0; f.good = 0; EC.hN = 0; return; } if (tg > 40) { W.lag = false; return; } f.l.push(raw); f.s += raw; f.T += raw; if (f.s < 1.1 || f.l.length < 8) return;
+    f.l.sort((a, b) => a - b); const k = Math.round(f.l.length * .85); let m = 0; for (let i = 0; i < k; i++) m += f.l[i]; m /= k; f.l.length = 0; f.s = 0; W.ms9 = m; const all = tg < 20; W.lag = m > (all ? .021 : .0375);
+    if (all) { if (m > .0215) { if (++EC.hN > 1) { EC.half = 1; EC.hN = 0; EC.hT = f.T + EC.hB; EC.hB = Math.min(EC.hB * 2, 1800); } return; } EC.hN = 0; } else if (EC.half && f.T > EC.hT) EC.half = 0;
+    if (Q !== 'auto' && Q !== 'high') return; const auto = Q === 'auto', top = W.cap9(), rs = Math.min(W.rs || top, top), low = Math.min(top, auto ? m > .06 ? 1 : 1.25 : 1.5), set = v => { W.rs = v; W.resize(); };
+    if (!all && m > .0375) {
       f.good = 0; if (f.up && f.T - f.up < 7) { f.stop = f.T + f.back; f.back = Math.min(f.back * 2, 600); } f.up = 0; if (f.T < f.keep) return;
-      if (f.m0) { if (m > f.m0 * .95) { if (++f.no > 1) { f.keep = f.T + 120; f.m0 = f.no = 0; W.q = 1; set(f.r0); return; } } else { f.no = 0; f.r0 = rs; } } else f.r0 = rs; f.m0 = m;
-      if (rs > low) set(Math.max(low, Math.min(rs - .125, step8(rs * Math.max(.72, Math.sqrt(.024 / m)))))); else if (m > .036 && W.q > .35) { W.q = Math.max(.35, W.q - .16); W.resize(); }
-    } else { f.m0 = f.no = 0; if (m > .0178) { f.good = 0; return; } if (++f.good < 4 || f.T < f.stop) return; f.good = 0; if (W.q < 1) { W.q = Math.min(1, W.q + .16); W.resize(); f.up = f.T; } else if (rs < top) { set(Math.min(top, rs + .125)); f.up = f.T; } }
+      if (f.m0) { if (m > f.m0 * .95) { if (++f.no > 1) { f.keep = f.T + 120; f.m0 = f.no = 0; if (auto) W.q = 1; set(f.r0); return; } } else { f.no = 0; f.r0 = rs; } } else f.r0 = rs; f.m0 = m;
+      if (rs > low) set(Math.max(low, Math.min(rs - .125, step8(rs * Math.max(.72, Math.sqrt(.031 / m)))))); else if (auto && m > .045 && W.q > .35) { W.q = Math.max(.35, W.q - .16); W.resize(); }
+    } else { f.m0 = f.no = 0; if (all && m > .0178) { f.good = 0; return; } if (++f.good < 4 || f.T < f.stop) return; f.good = 0; if (W.q < 1) { W.q = Math.min(1, W.q + .16); W.resize(); f.up = f.T; } else if (rs < top) { set(Math.min(top, rs + .125)); f.up = f.T; } }
   };
   /* a slow device shows fewer pictures, but the game never runs in slow motion: the missed time is caught up in small steps and only the last one is drawn */
   let cost = 0; const loop = t => {
-    requestAnimationFrame(loop); const raw = (t - last) / 1000; last = t; if (raw <= 0) return; if (G.manual || G.other) return; pace(raw);
-    const dt = raw > .5 ? .1 : Math.min(raw, cost > 25 ? .1 : .25), n = cost > 25 ? 1 : Math.ceil(dt / .051); for (let i = 1; i <= n; i++) { const a = performance.now(); try { G.frame(dt / n, i < n); } catch (e) { console.error(e); } if (i < n) cost += (performance.now() - a - cost) * .1; } if (n < 2) cost *= .995;
+    requestAnimationFrame(loop); const gap = t - last; if (gap <= 0) return; if (G.manual || G.other) { last = t; return; } const tg = rate(performance.now()); if (gap < tg) return; const raw = gap / 1000; last = t; W.gap9 = tg; pace(raw, tg);
+    const dt = raw > .5 ? .1 : Math.min(raw, cost > 25 ? .1 : .25), n = cost > 25 ? 1 : Math.ceil(dt / .056); for (let i = 1; i <= n; i++) { const a = performance.now(); try { G.frame(dt / n, i < n); } catch (e) { console.error(e); } if (i < n) cost += (performance.now() - a - cost) * .1; } if (n < 2) cost *= .995; moved(performance.now(), dt);
   };
   /* A tablet that runs out of memory takes the picture away from the page. Usually it comes back by itself; if not, the game is saved already and starts again with one tap */
   { const v = $('view'); let tm = 0, seen = 0, vl = null; /* the second or two until the picture is back */ const veil = on => { if (on && !vl) { vl = document.createElement('div'); vl.id = 'veil9'; vl.style.cssText = 'position:fixed;inset:0;z-index:98;display:grid;place-items:center;padding:20px;background:rgba(48,28,56,.45);opacity:0;transition:opacity .35s'; vl.innerHTML = '<div class="md n" style="text-align:center"><p style="margin:4px 0">One moment, the picture is coming right back.</p></div>'; document.body.append(vl); const q = vl; requestAnimationFrame(() => requestAnimationFrame(() => { q.style.opacity = 1; })); } else if (!on && vl) { const q = vl; vl = null; q.style.opacity = 0; q.style.pointerEvents = 'none'; setTimeout(() => q.remove(), 400); } }; document.addEventListener('visibilitychange', () => { if (!document.hidden) seen = performance.now(); });

@@ -34,7 +34,7 @@
   /* ---------- pictures from the 3D models ---------- */
   let MS, MC; const PIC = A.PIC = new Map();
   const booth = () => {
-    if (MS) return; MS = new T.Scene(); const h = new T.HemisphereLight('#ffffff', '#c9a88f', 1.9), d = new T.DirectionalLight('#fff4e2', 2.5), r = new T.DirectionalLight('#dcecff', .8); d.position.set(-2.5, 5, 4.5); r.position.set(4, 2.5, -4); MS.add(h, d, r);
+    if (MS) return; MS = new T.Scene(); const h = new T.HemisphereLight('#ffffff', '#c9a88f', 1.9), d = new T.DirectionalLight('#fff4e2', 2.5), r = new T.DirectionalLight('#dcecff', .8); d.position.set(-2.5, 5, 4.5); r.position.set(4, 2.5, -4); MS.add(h, d, r); W.like9(MS, d);
     MS.environment = W.env9(() => { const rs = new T.Scene(); rs.background = new T.Color('#b9b2bd'); for (const [x, y, z, s, c] of [[0, 6, 2, 5, '#ffffff'], [-6, 2, 3, 3.4, '#fff3e0'], [6, 1, 2, 2.6, '#d9e6ff'], [0, -5, 0, 7, '#a98a78']]) { const m = new T.Mesh(new T.BoxGeometry(s, s * .5, s), new T.MeshBasicMaterial({ color: c })); m.position.set(x, y, z); rs.add(m); } return rs; }); MS.environmentIntensity = .5; MC = new T.OrthographicCamera(-1, 1, 1, -1, .01, 60);
   };
   const V = new T.Vector3();
@@ -130,7 +130,7 @@
     const kd = e => { if (e.key === 'Escape') return stop(); if ($('acard').className) { if (e.key === 'Enter') { const b = el.querySelector('#acard .b.y'); b && b.click(); } return; } if (C.run && C.G.key) { if (C.G.key(e.key === ' ' ? 'space' : e.key.toLowerCase(), e.repeat)) e.preventDefault(); } }, ku = e => { if (C.run && C.G.keyup) C.G.keyup(e.key === ' ' ? 'space' : e.key.toLowerCase()); };
     addEventListener('resize', fit); addEventListener('keydown', kd); addEventListener('keyup', ku);
     fit(); welcome();
-    (async () => { await wait(60); try { for (const f of g.pics ? g.pics(C) : []) { f(); await wait(0); if (C.dead) return; } fresh(); } catch (e) { console.error(e); } C.ready = 1; const b = el.querySelector('[data-k="go"]'); if (b) { b.disabled = false; b.innerHTML = `${ic('pad', 's')} Play`; } })();
+    (async () => { await wait(60); try { for (const f of g.pics ? g.pics(C) : []) { f(); await wait(0); if (C.dead) return; } fresh(); for (const s of C.s3 || []) { await W.prep9(s.sc, s.cam); if (C.dead) return; } } catch (e) { console.error(e); } C.ready = 1; const b = el.querySelector('[data-k="go"]'); if (b) { b.disabled = false; b.innerHTML = `${ic('pad', 's')} Play`; } })();
 
     /* should a game ever stumble, it closes itself and the house is back */
     const step = dt => { if (C.err || C.gone) return; try { step1(dt); } catch (e) { C.err = 1; console.error(e); G.toast('That game needs a short nap. Please try again.', 'info'); leave(); } };

@@ -23,7 +23,7 @@
 
   /* ---------- the doctor. Sound can go away for many reasons that are not the player's fault: a call, the lock screen, another app, headphones, a clock of the browser that stops, one bad number that makes
      a filter fall silent for good. So somebody listens to what really comes out, wakes the sound up, and if that does not help everything is set up afresh, with the same recordings ---------- */
-  const IOS = /iP(hone|ad|od)/.test(navigator.userAgent) || navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1, DR = { ios: IOS, pt: 0, ct: 0, still: 0, off: 0, tried: 0, asked: 0, need: 0, back: 0, ag: -9e9, tap: 0, taps: 0, hid: 0, ask: 0, heard: 0, ear: 0, deaf: 0, mix: 0, duck: 0, hush: 0, made: 0, n: 0, dn: 0, sn: 0, log: [] }, quiet9 = p => { if (p && p.catch) p.catch(() => { }); }, want = () => !document.hidden && !G.other;
+  const IOS = /iP(hone|ad|od)/.test(navigator.userAgent) || navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1, DR = { ios: IOS, pt: 0, ct: 0, still: 0, off: 0, tried: 0, asked: 0, need: 0, back: 0, ag: -9e9, tap: 0, taps: 0, hid: 0, ask: 0, heard: 0, ear: 0, deaf: 0, mix: 0, duck: 0, hush: 0, made: 0, n: 0, dn: 0, sn: 0, log: [] }, quiet9 = p => { if (p && p.catch) p.catch(() => { }); }, want = () => !document.hidden && !G.other && !DR.mu9, /* everything is switched off by the player: after a few seconds the engine rests, too, because a silent one still uses power. The tap that switches the sound on wakes it */ mute9 = () => { if (vol('s') > 0 || vol('m') > 0) { if (DR.mu || DR.mu9) { DR.mu = DR.mu9 = 0; DR.pt = 0; wake(); } return; } const p = performance.now(); if (!DR.mu) DR.mu = p; else if (p - DR.mu > 4000 && !DR.mu9) { DR.mu9 = 1; if (A && A.state === 'running') quiet9(A.suspend()); } };
   const note9 = w => { DR.log.push(w); if (DR.log.length > 20) DR.log.shift(); }, wake = () => { if (A && want() && A.state !== 'running' && A.state !== 'closed') try { quiet9(A.resume()); } catch (e) { } };
   /* on an iPad: 'auto' is polite, it keeps the player's own music going and is silent when the device is set to silent. Who wants to hear the cats anyway says so in the settings */
   const session = () => { try { const n = navigator.audioSession, k = set().ses ? 'playback' : 'auto'; if (n && n.type !== k) n.type = k; } catch (e) { } };
@@ -46,7 +46,7 @@
   for (const e of ['touchend', 'pointerup', 'click', 'keydown']) addEventListener(e, () => { if (A) touch(); }, { capture: true, passive: true });
   const ears = new Float32Array(8192), DUCKS = () => { const s = W().play && W().play.scene; return !!(s && s.arc); };
   function doctor() {
-    if (!A) return; const p = performance.now(); if (!want()) { DR.pt = 0; DR.still = DR.off = DR.deaf = 0; DR.ear = p; return; } const on = A.state === 'running';
+    if (!A) return; mute9(); const p = performance.now(); if (!want()) { DR.pt = 0; DR.still = DR.off = DR.deaf = 0; DR.ear = p; return; } const on = A.state === 'running';
     if (on && ear) { ear.getFloatTimeDomainData(ears); let m = 0; for (let i = 0; i < 8192; i += 3) { const v = ears[i]; if (v !== v || v > 1e4 || v < -1e4) { fresh('broken number'); return; } if (v > m) m = v; else if (-v > m) m = -v; } if (m > 1e-5) { DR.heard = p; DR.dn = 0; } }
     if (!DR.pt) { DR.pt = p; DR.ct = A.currentTime; DR.ear = p; DR.ask = 0; return; } const d = (p - DR.pt) / 1000; if (d < .9) return; const went = A.currentTime - DR.ct; DR.pt = p; DR.ct = A.currentTime;
     if (!on) { if (p - DR.ag > 3000) DR.still = 0; if (!DR.off) DR.off = p; DR.ear = p; DR.ask = 0; if (p - DR.tried > 1400) { DR.tried = p; if (A.state === 'closed') { fresh('closed'); return; } wake(); } return; } DR.off = 0; DR.asked = 0; if (DR.need === 1) DR.need = 0;
@@ -204,7 +204,7 @@
   };
   /* the water organ: another little phrase with every tap */
   const W9 = [[72, 76, 79, 84, 88, 84, 79, 91], [79, 77, 76, 74, 72, 76, 79, 84], [69, 72, 76, 81, 84, 88, 84, 81], [74, 79, 83, 86, 83, 86, 91, 95]];
-  G.audio = { water9: n => W9[n % 4].forEach((m, i) => { ding('glo', m, i * .26, .7); if (i % 2 === 0) ding('ep', m - 12, i * .26, .4); }), rest: on => { if (A) { if (on) quiet9(A.suspend()); else wake(); } }, session, heal: () => { if (!A) { start(); return !!A; } return fresh('by hand'); },
+  G.audio = { wake9: () => mute9(), water9: n => W9[n % 4].forEach((m, i) => { ding('glo', m, i * .26, .7); if (i % 2 === 0) ding('ep', m - 12, i * .26, .4); }), rest: on => { if (A) { if (on) quiet9(A.suspend()); else wake(); } }, session, heal: () => { if (!A) { start(); return !!A; } return fresh('by hand'); },
     duck9: () => duck ? duck.gain.value : 1, /* how it is doing, for the sound test in the settings */
     health: () => ({ on: !!A, state: A ? A.state : 'none', moves: !!A && !DR.still, heard: DR.heard ? (performance.now() - DR.heard) / 1000 : 99, packs: !!(PACK.cats && PACK.cats.b), ses: !!navigator.audioSession, vol: vol('s'), dr: DR, voices: live.size, spots: spot9.size }), mop: mopS, start, play, pack, say, tone, tick, skip, player, record, build, SFX, PACK, hit, voice, pitch, growl, hiss, stat: () => ({ state: A && A.state, box: !isBand(), song: song && song.g.id, purr: pur && pur.id, last: said1, at: A && song ? A.currentTime - t0 : 0, len: song && song.len, next: nextAt }), get ctx() { return A; }, get nodes() { return { out, sfx, amb, mus, band, wet }; } };
 }
