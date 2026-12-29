@@ -31,6 +31,33 @@
     G.shade9 = R => { const s = R.shadowMap, f = s.render; if (s.nine) return; s.nine = 1; s.render = (ls, sc, cm) => { for (const l of ls) if (l.isDirectionalLight) { const h = l.shadow; if (!h.map) { h.map = make(h.mapSize); h.camera.updateProjectionMatrix(); s.needsUpdate = true; } else if (!R.properties.get(h.map.depthTexture).__webglTexture) s.needsUpdate = true; } pass = 1; try { const l = ls[0], k = s.needsUpdate && ls.length === 1 && l.isDirectionalLight && l.userData.keep9; if (k) k.draw(R, f, l, sc, cm); else f.call(s, ls, sc, cm); /* handed over in two smaller jobs: tablets take the picture away when a single one gets too long */ if (ls.length) R.getContext().flush(); } finally { pass = 0; } }; };
   } else G.shade9 = () => { };
 
+  /* ---------- less memory for the recipes of the graphics chip ----------
+     A finished recipe does not need the two texts it was made from. The library throws them away but leaves them tied to the recipe, and then the device keeps them all. Here they are untied first */
+  G.slim9 = R => { const gl = R.getContext(), of = new WeakMap(), at = gl.attachShader.bind(gl), del = gl.deleteShader.bind(gl); gl.attachShader = (p, s) => { of.set(s, p); at(p, s); }; gl.deleteShader = s => { const p = s && of.get(s); if (p && !gl.isContextLost()) try { gl.detachShader(p, s); } catch (e) { } del(s); }; };
+
+  /* ---------- should the picture ever go away ----------
+     Now and then, while the camera rests, a small copy of the scene is painted aside and kept in the normal memory. If the device takes the picture away, the copy stands in its place, softly, until everything is there again: no words, nothing to wait for, every button still works */
+  { let rt = null, px = null, w = 0, h = 0, at = -1e9, view = 0, was = 0, rest = 0, busy = 0, el = null, of = 0, seen = 0, since = 0; const T9 = THREE;
+    const key = C => { const p = C.position, q = C.quaternion; return p.x + p.y * 7.3 + p.z * 13.7 + q.x * 29.1 + q.y * 31.3; };
+    /* should the device throw the whole page out and load it again, this little picture of the house stands there instead of the loading page (index.html reads it) */
+    let kept = -1e9; const keep = () => { try { const c = document.createElement('canvas'), x = c.getContext('2d'), m = x.createImageData(w, h), r = w * 4; for (let y = 0; y < h; y++) m.data.set(px.subarray((h - 1 - y) * r, (h - y) * r), y * r); for (let i = 3; i < m.data.length; i += 4) m.data[i] = 255; c.width = w; c.height = h; x.putImageData(m, 0, 0); sessionStorage.setItem('kittling-still', c.toDataURL('image/jpeg', .72)); c.width = c.height = 0; } catch (e) { } };
+    G.still9 = {
+      got: () => px ? [w, h, px.length] : null,
+      see(R, S, C, now) {
+        const k = key(C) + S.id * 977; if (Math.abs(k - was) > 2e-3) { was = k; rest = now; /* in a little game the camera may never rest: the first copy is then taken on the way */ if (of !== S.id && seen !== S.id) { seen = S.id; since = now; } if (px && of === S.id || seen !== S.id || now - since < 3000) return; rest = now - 800; at = -1e9; } if (busy || now - rest < 700 || now - at < 6000 || Math.abs(k - view) < .02 && now - at < 4e4) return; view = k; at = now; busy = 1; const gl = R.getContext(), cv = R.domElement, f = 384 / Math.max(cv.width, cv.height), a = Math.max(8, Math.round(cv.width * f)), b = Math.max(8, Math.round(cv.height * f)), i = R.info.render, i0 = { calls: i.calls, triangles: i.triangles, points: i.points, lines: i.lines }, s0 = R.shadowMap.needsUpdate, col = [S.background, S.fog && S.fog.color].filter(c => c && c.isColor), c0 = col.map(c => c.clone());
+        if (rt && (rt.width !== a || rt.height !== b)) { rt.dispose(); rt = null; } if (!rt) { rt = new T9.WebGLRenderTarget(a, b, { colorSpace: T9.SRGBColorSpace }); rt.texture.internalFormat = 'RGBA8'; rt.texture.generateMipmaps = false; rt.isXRRenderTarget = true; } let B = null, F = null; const n = a * b * 4;
+        try { col.forEach(c => c.convertLinearToSRGB()); R.shadowMap.needsUpdate = false; R.setRenderTarget(rt); R.render(S, C); R.state.bindFramebuffer(gl.FRAMEBUFFER, R.properties.get(rt).__webglFramebuffer); B = gl.createBuffer(); gl.bindBuffer(gl.PIXEL_PACK_BUFFER, B); gl.bufferData(gl.PIXEL_PACK_BUFFER, n, gl.STREAM_READ); gl.readPixels(0, 0, a, b, gl.RGBA, gl.UNSIGNED_BYTE, 0); gl.bindBuffer(gl.PIXEL_PACK_BUFFER, null); F = gl.fenceSync(gl.SYNC_GPU_COMMANDS_COMPLETE, 0); } catch (e) { } finally { R.setRenderTarget(null); R.shadowMap.needsUpdate = s0; col.forEach((c, j) => c.copy(c0[j])); Object.assign(i, i0); }
+        let t = 0; const get = () => { if (gl.isContextLost() || !F) { busy = 0; return; } const s = gl.clientWaitSync(F, 0, 0); if (s === gl.TIMEOUT_EXPIRED && t++ < 40) { setTimeout(get, 60); return; } gl.deleteSync(F); if (s !== gl.TIMEOUT_EXPIRED && s !== gl.WAIT_FAILED) { const d = new Uint8Array(n); gl.bindBuffer(gl.PIXEL_PACK_BUFFER, B); gl.getBufferSubData(gl.PIXEL_PACK_BUFFER, 0, d); gl.bindBuffer(gl.PIXEL_PACK_BUFFER, null); px = d; w = a; h = b; of = S.id; if (S === G.world.S && performance.now() - kept > 15e3) { kept = performance.now(); keep(); } } gl.deleteBuffer(B); busy = 0; }; setTimeout(get, 120);
+      },
+      /* a plain picture file, written by hand: painting it needs nothing from the graphics chip */
+      show(v, now) {
+        if (el) return; if (now !== of) px = null; /* a picture of another place would be wrong */ busy = 0; rt = null; at = -1e9; el = document.createElement('div'); el.id = 'still9'; el.style.cssText = 'position:fixed;inset:0;overflow:hidden;pointer-events:none;background:linear-gradient(#cfe3ee,#e9dccb)'; if (px) { const n = px.length, f = new Uint8Array(54 + n), d = new DataView(f.buffer); f[0] = 66; f[1] = 77; d.setUint32(2, 54 + n, true); d.setUint32(10, 54, true); d.setUint32(14, 40, true); d.setInt32(18, w, true); d.setInt32(22, h, true); d.setUint16(26, 1, true); d.setUint16(28, 32, true); d.setUint32(34, n, true); for (let i = 0; i < n; i += 4) { f[54 + i] = px[i + 2]; f[55 + i] = px[i + 1]; f[56 + i] = px[i]; f[57 + i] = 255; }
+          const q = new Image(); q.alt = ''; q.src = URL.createObjectURL(new Blob([f], { type: 'image/bmp' })); q.style.cssText = 'position:absolute;left:-2%;top:-2%;width:104%;height:104%;max-width:none;filter:blur(5px)'; el.append(q); } v.after(el);
+      },
+      hide() { const q = el; if (!q) return; el = null; q.style.transition = 'opacity .6s'; requestAnimationFrame(() => requestAnimationFrame(() => { q.style.opacity = 0; setTimeout(() => { const i = q.querySelector('img'); if (i) URL.revokeObjectURL(i.src); q.remove(); }, 700); })); },
+    };
+  }
+
   /* ---------- shadows of things that stand still ----------
      Walls, furniture and trees throw the same shadow in every picture. It is drawn once, kept, and copied from then on; only cats and what really moves is drawn on top. It is drawn anew when the light has gone a little further or one of the things has moved, came or went.
      A thing counts as still when nothing about it changed for a while. One that starts moving again has to rest longer the next time */
@@ -64,6 +91,17 @@
       }
       drop(gl) { if (this.fb && gl.isFramebuffer(this.fb)) gl.deleteFramebuffer(this.fb); if (this.rb && gl.isRenderbuffer(this.rb)) gl.deleteRenderbuffer(this.rb); this.fb = this.rb = null; }
     }; }
+
+  /* ---------- where the bones are is said before anything is drawn ----------
+     Every animal and every person hands a small sheet with the places of its bones to the graphics chip. The library did that in the middle of the drawing, one after the other. The chips of tablets paint in small tiles: each time they had to put the whole half-finished sheet away and fetch it again, up to 15 times in one picture. That was the biggest part of all the work.
+     Now everybody who can be seen hands it over first, in one go */
+  { const P = T9.Skeleton.prototype, up = P.update, bind = T9.SkinnedMesh.prototype.bind, all = new Set(), can = typeof WeakRef !== 'undefined'; let now = 0, id = 0; P.update = function () { if (now && this.b9 === now) return; up.call(this); };
+    if (can) T9.SkinnedMesh.prototype.bind = function (sk, m) { bind.call(this, sk, m); if (sk && !sk.r9) { sk.r9 = 1; sk.w9 = []; all.add(new WeakRef(sk)); } if (sk && sk.w9) { sk.w9 = sk.w9.filter(r => r.deref()); sk.w9.push(new WeakRef(this)); } };
+    const seen = (o, s) => { while (o) { if (o === s) return true; if (!o.visible) return false; o = o.parent; } return false; };
+    /* The sheet of the last picture may still be in use when the next one is written. Safari then waits until the chip has finished, and nothing goes on meanwhile. So everybody has four sheets that take turns */
+    const turn = k => { let l = k.l9; if (!l || l[0].image.data !== k.boneMatrices) { const t = k.boneTexture, i = t.image; for (const x of l || []) if (x !== t) x.dispose(); l = k.l9 = [t]; for (let j = 0; j < 3; j++) { const n = new T9.DataTexture(i.data, i.width, i.height, t.format, t.type); n.image = i; l.push(n); } k.i9 = 0; } k.i9 = (k.i9 + 1) % 4; k.boneTexture = l[k.i9]; };
+    const gone = P.dispose; P.dispose = function () { if (this.l9) { for (const t of this.l9) t.dispose(); this.l9 = null; } gone.call(this); };
+    G.draw9 = (R, s, c, f) => { const auto = s.matrixWorldAutoUpdate; if (!can || now) return f(s, c); now = ++id; try { if (auto) s.updateMatrixWorld(); s.matrixWorldAutoUpdate = false; for (const r of all) { const k = r.deref(); if (!k) { all.delete(r); continue; } let on = false; for (const w of k.w9) { const o = w.deref(); if (o && seen(o, s)) { on = true; break; } } if (!on) continue; if (k.boneTexture === null) k.computeBoneTexture(); turn(k); up.call(k); R.initTexture(k.boneTexture); k.b9 = now; } f(s, c); } finally { now = 0; s.matrixWorldAutoUpdate = auto; } }; }
 
   /* ---------- a shape with a point that is no number ----------
      Such a point is nowhere, and nobody can say what a graphics chip makes of it. It is put onto the point before it, and the report says which shape it was */

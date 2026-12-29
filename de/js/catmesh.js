@@ -31,6 +31,7 @@
 
   /* ---- proportions ---- */
   G.props = (L, g, w, preg) => {
+    /* a hair above grown up or below newborn, or a weight that was never written down, would give measurements that are no numbers */ g = Number.isFinite(g) ? clamp(g) : 1; w = Number.isFinite(w) ? Math.min(3, Math.max(.4, w)) : 1; preg = Number.isFinite(preg) ? preg : 0;
     const kit = Math.pow(1 - g, .85), p = {}; p.kit = kit; p.fat = w - 1; p.g = g;
     p.leg = (.29 + .13 * L.leg) * (L.munch ? .5 : 1) * lerp(1, .66, kit); p.bl = lerp(1.08, .88, L.cob) * lerp(1, .8, kit) * (L.munch ? 1.06 : 1);
     p.gir = lerp(.84, 1.14, L.cob) * (1 + p.fat * (p.fat > 0 ? 1.02 : .62)) * lerp(1, 1.06, kit) * (L.bald ? .93 : 1); p.gy = 1 + p.fat * .12; p.hy = p.leg + .1 * p.gir;
