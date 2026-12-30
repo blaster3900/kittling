@@ -44,7 +44,7 @@
   const begin = () => {
     if (!UI.live || X) return; const s = S(), at = now(), gap = R.last ? Math.max(0, r0((at - R.last) / 36e4) / 10) : away > 0 ? r0(away / 36e4) / 10 : -1; R.n++; X = { s: rnd(8), n: R.n, i: 0, at, m: 0, e: [], c: {} }; act = 0; lastAct = at; trail = []; first = []; pan = null; errs = tm = 0; fr = []; seenErr = new Set();
     add('in', gap, { ...state(), v: cl(build()), g: cl(s.gid || ''), la: G.lang || 'en', dv: kind(), os, w: about(innerWidth), h: about(innerHeight), dp: r0((devicePixelRatio || 1) * 10) / 10, app: app(), ld: L.dayNo(), hr: new Date().getHours(), wd: new Date().getDay(), sp: cl(s.set.pace), gq: cl(s.set.q), ln: W.lean, mu: s.set.mute ? 1 : 0, op: Object.keys(s.lf && s.lf.open || {}).map(cl).join(' '), fr: /[?#]gift|[?#]p=/.test(location.href) ? 'parcel' : document.referrer ? 'link' : 'direct' });
-    if (!booted) { booted = 1; add('boot', r0(boot), r0(G.warmMs || 0)); } for (const e of pre) bug(...e); pre = []; if (G.napped) { add('gl', G.napped.hid ? 'woken' : 'nap', cl(G.napped.g || 'house')); G.napped = 0; } keep();
+    if (!booted) { booted = 1; add('boot', r0(boot), r0(G.warmMs || 0)); } for (const e of pre) bug(...e); pre = []; if (G.napped) { add('gl', G.napped.hid ? 'woken' : 'nap', cl(G.napped.g || 'house'), Math.min(999, G.napped.gap || 0), G.napped.s ? 1 : 0, G.napped.l || 0, cl(G.napped.m || '')); /* how long ago the last sign of life was, whether the game started itself again, how often the picture had been lost, which page was open */ G.napped = 0; } keep();
   };
   /* what is in hand becomes a small packet: it waits in line until it has been sent */
   const pack = () => {

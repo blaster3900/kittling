@@ -122,7 +122,7 @@
 
   /* ---------- when they do it ---------- */
   const hunt = (c, a, k, o) => { const q = FIND[k](c, a); if (!q) return false; start('prowl', [a], { tg: q, ...o }); a.pw9 = K9.now() + (K9.stage(c) < 5 ? rnd(30, 80) : rnd(70, 170)); return true; };
-  const may = (c, a) => K9.stage(c) >= 1 && !c.pen && !c.ill && !c.preg && !a.by && !a.load && a.y < .02 && !K9.busy(a) && !H.out(a.x, a.z) && c.n.food > 26 && c.n.energy > 18 && !(a.pw9 > K9.now());
+  const may = (c, a) => !(c.nw && c.nw.p < .72) && K9.stage(c) >= 1 && !c.pen && !c.ill && !c.preg && !a.by && !a.load && a.y < .02 && !K9.busy(a) && !H.out(a.x, a.z) && c.n.food > 26 && c.n.energy > 18 && !(a.pw9 > K9.now());
   if (G.R9 && G.R9.want) { const w0 = G.R9.want; G.R9.want = (c, a, add) => {
     w0(c, a, add); if (!may(c, a)) return; const st = K9.stage(c), old = G.stage(c) === 'senior', pep = G.pep ? G.pep(c, G.hour()) : .6, eye = near(a) ? 1.6 : 1, t = G.brain(c).taste.run, z = (c.traits.includes('playful') ? 1.6 : c.traits.includes('lazy') ? .45 : c.traits.includes('curious') ? 1.2 : 1) * (old ? .35 : 1) * eye;
     /* the same hunger for play that sends them to a toy, and this is one more way to still it */

@@ -65,7 +65,9 @@
   /* ---------- the robot takes the fur it drives over, until its box is full. Mud it only smears, unless it can wipe ---------- */
   D.VBOX = { vac: 12, vac2: 20, vac3: 32, vac4: 48, vac5: 80 }; D.vfull = i => (i.bx || 0) >= (D.VBOX[i.id] || 12);
   D.vacGoal = i => { if (D.vfull(i)) return null; const z0 = H.zone(i.x, i.z); let b = null, bd = 9; for (const f of D.of().f) { if (f[5] || H.zone(f[0], f[1]) !== z0 || H.hit(f[0], f[1], .12)) continue; const q = hyp(f[0] - i.x, f[1] - i.z) - f[2]; if (q < bd) { bd = q; b = f; } } return b; };
-  function robots(dt) { for (const i of S().items) { if (!G.I[i.id].roam) continue; const v = rt.vacs.get(i.uid); if (!v || v.rid) continue; const d = D.of(); if (!D.vfull(i)) for (let k = d.f.length - 1; k >= 0; k--) { const f = d.f[k]; if (f[5] || Math.abs(f[0] - i.x) > .32 || Math.abs(f[1] - i.z) > .32) continue; d.f.splice(k, 1); i.bx = r2((i.bx || 0) + f[2]); touch(); G.emit('sucked', { i, f }); if (D.vfull(i)) { G.emit('vacfull', i); break; } } if (G.I[i.id].mop) for (const p of d.p) if (Math.abs(p[0] - i.x) < .3 && Math.abs(p[1] - i.z) < .3) D.fade(p, dt * 1.1); } }
+  /* into the box with it. True when the box is full now */
+  D.suck = (i, f) => { const l = D.of().f, k = l.indexOf(f); if (k < 0) return false; l.splice(k, 1); i.bx = r2((i.bx || 0) + f[2]); touch(); G.emit('sucked', { i, f }); if (!D.vfull(i)) return false; G.emit('vacfull', i); return true; };
+  D.robots9 = dt => robots(dt); function robots(dt) { for (const i of S().items) { if (!G.I[i.id].roam) continue; const v = rt.vacs.get(i.uid); if (!v || v.rid) continue; const d = D.of(); if (!D.vfull(i)) for (let k = d.f.length - 1; k >= 0; k--) { const f = d.f[k]; if (f[5] || Math.abs(f[0] - i.x) > .32 || Math.abs(f[1] - i.z) > .32) continue; if (D.suck(i, f)) break; } if (G.I[i.id].mop) for (const p of d.p) if (Math.abs(p[0] - i.x) < .3 && Math.abs(p[1] - i.z) < .3) D.fade(p, dt * 1.1); } }
   D.emptyVac = i => { const n = i.bx || 0; if (n < 1) return 0; i.bx = 0; D.wool(n * .7); G.gain('scoop', 'Care', i); G.ev('clean'); return n; };
 
   /* ---------- cleaning ---------- */

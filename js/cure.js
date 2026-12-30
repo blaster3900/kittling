@@ -113,12 +113,12 @@
   });
   Object.assign(FX.RATE, { illoaf: 4, illsit: 4.5, illwalk: 6, limp: 9, sneeze: 13, earscr: 9, illsniff: 7, holdpaw: 6, gulp: 9 }); for (const k of ['illsit', 'sneeze', 'earscr', 'holdpaw']) FX.SEATED[k] = 1; FX.FLAT.illoaf = 1;
 
-  const SY = { sniffles: ['sneeze', 2.3, .3], ears: ['earscr', 4.6, .28], fleas: ['earscr', 7, .42], tummy: ['gulp', 2.2, .2], paw: ['holdpaw', 5, .3], joints: ['stiff', 2.2, .14], bite: ['groom', 4, .2] };
+  const SY = { sniffles: ['sneeze', 2.3, .3], ears: ['screar', 3.6, .1], fleas: ['screarR', 3.6, .12], tummy: ['gulp', 2.2, .2], paw: ['holdpaw', 5, .3], joints: ['stiff', 2.2, .14], bite: ['groom', 4, .2] };
   X.pose = (c, a) => { const v = c.ill && c.ill.v, k = a.y > .02 || a.id % 2 ? 1 : 0, u = (a.t + a.id * 3) % 26; return u < (v ? 9 : 15) ? 'illoaf' : u < 20 ? k ? 'sleeploaf' : 'sleepcurl' : 'doze'; };
   const flat = (it, i) => { const p = (H.SPOTS[it.id] || [])[i]; return !p || p[1] < .62; };
   /* what it does next; false: like every other day */
   X.next = (c, a) => {
-    const I = c.ill, y = I && SY[I.id]; if (!y || G.age(c) < G.WEAN || (c.bl || 0) > 82) return false; const v = I.v ? 1 : 0, gait = I.id === 'paw' ? 'limp' : 'ill', r = Math.random(), n = c.n; if (v && r < .22) return false;
+    const I = c.ill, y = I && SY[I.id]; /* a tick does not make ill, it only itches */ if (I && !y && G.itch && G.age(c) >= G.WEAN && G.itch.ill(c, a, I.v ? 1 : 0)) return true; if (!y || G.age(c) < G.WEAN || (c.bl || 0) > 82) return false; const v = I.v ? 1 : 0, gait = I.id === 'paw' ? 'limp' : 'ill', r = Math.random(), n = c.n; if (G.itch && G.itch.ill(c, a, v)) return true; if (v && r < .22) return false;
     /* food: a look, a sniff, and off again. When it is really hungry it eats a little */
     if (n.food < (v ? 62 : 48)) {
       const b = M9.near(a, M9.items('eat', a).filter(i => i.st >= .5)); const l = G.homes && G.homes.eat ? G.homes.eat(c, a, b) : b, no = n.food > 24 && Math.random() < (I.id === 'tummy' ? .62 : .4) * (v ? .5 : 1) && !(a.no9 > S().day); if (l && l.length) for (const i of l.slice(0, 2)) if (M9.toItem(a, i, no ? 'illsniff' : 'eat', no ? 3.1 : rnd(3, 4.4), { gait })) { if (no) { a.no9 = S().day + .12; if (!I.told) { I.told = 1; if (G.rt && !v) setTimeout(() => c.ill && G.toast(`${c.name} only sniffs at the food today.`, 'info', c.id), 5200); } } return true; } if (n.food < 24) return false;
@@ -126,7 +126,7 @@
     if (r < .22 + y[2] && !(a.y > .3)) { if (!(a.sy9 > S().day)) { a.sy9 = S().day + .035; M9.here(a, y[0], y[1]); return true; } }
     if (Math.random() < .1) { const w = M9.items('drink', a); if (w.length && M9.toItem(a, M9.near(a, w)[0], 'drink', rnd(4, 6), { gait })) { c.dk = S().day; return true; } }
     /* a quiet, soft and low place, and there it stays */
-    const long = rnd(26, 48) * (v ? .8 : 1.1), home = G.homes && G.homes.of(c), beds = M9.items('sleep', a).map(i => { let b = -1; const q = H.SPOTS[i.id] || [0]; for (let s = 0; s < q.length && b < 0; s++) if (flat(i, s)) { const f = M9.freeSpot(i, c); if (f >= 0 && flat(i, f)) b = f; } return [i, b, (G.I[i.id].hide ? 2.4 : 0) + (c.spot === i.uid ? 2.5 : 0) + (home && (H.roomAt(i.x, i.z) || {}).id === home ? 3 : 0) - hyp(i.x - a.x, i.z - a.z) * .35 + rnd(1.5)]; }).filter(q => q[1] >= 0).sort((p, q) => q[2] - p[2]);
+    const long = rnd(26, 48) * (v ? .8 : 1.1) * (I.id === 'fleas' || I.id === 'ears' ? .5 : 1), home = G.homes && G.homes.of(c), beds = M9.items('sleep', a).map(i => { let b = -1; const q = H.SPOTS[i.id] || [0]; for (let s = 0; s < q.length && b < 0; s++) if (flat(i, s)) { const f = M9.freeSpot(i, c); if (f >= 0 && flat(i, f)) b = f; } return [i, b, (G.I[i.id].hide ? 2.4 : 0) + (c.spot === i.uid ? 2.5 : 0) + (home && (H.roomAt(i.x, i.z) || {}).id === home ? 3 : 0) - hyp(i.x - a.x, i.z - a.z) * .35 + rnd(1.5)]; }).filter(q => q[1] >= 0).sort((p, q) => q[2] - p[2]);
     for (const [i, s] of beds.slice(0, 3)) if (M9.toItem(a, i, 'ill', long, { spot: s, onto: 1, gait })) return true;
     const R = H.roomAt(a.x, a.z), m = R ? H.center(R) : a; for (let k = 0; k < 8; k++) { const sx = Math.random() < .5 ? -1 : 1, sz = Math.random() < .5 ? -1 : 1, w = H.nook(a, m.x + sx * rnd(2.4, 3.2), m.z + sz * rnd(2.2, 3), .34 * G.bulk(c)); if (w && M9.go(a, w[0], w[1], 'ill', { dur: long, gait })) return true; } M9.here(a, 'ill', long); return true;
   };
