@@ -216,7 +216,7 @@ G.lang = 'en'; G.loc = 'en-US'; G.low = s => s.toLowerCase().replace(/\bbero\b/g
     { id: 'play', n: 'Spielzimmer', col: 2, row: 1, lvl: 5, price: 1600, k: 1.4, caps: [2, 3, 4, 5, 6], d: 'Platz zum Flitzen.', perk: 'Spaß hält {} % länger an, und Training wirkt besser.', v: [15, 22, 30, 38, 50] },
     { id: 'cafe', n: 'Katzencafé', col: 1, row: 0, lvl: 7, price: 3200, k: 1.8, caps: [2, 3, 4, 5, 6], d: 'Gäste zahlen für Kaffee und bleiben wegen der Katzen.', perk: 'Gäste geben Trinkgeld für deine {} charmantesten Katzen.', v: [3, 4, 6, 8, 10] },
     { id: 'spa', n: 'Spa mit Praxis', col: 0, row: 0, lvl: 9, price: 5500, k: 2.2, caps: [2, 3, 4, 5, 6], d: 'Schaum, Bürsten und eine ruhige Tierarztpraxis auf Abruf.', perk: 'Krankheiten sind {} % seltener, und der Tierarzt kostet entsprechend weniger.', v: [25, 32, 40, 50, 60] },
-    { id: 'garden', n: 'Mondgarten', col: 2, row: 0, lvl: 12, price: 9500, k: 2.8, caps: [2, 3, 4, 5, 6], d: 'Ein ummauerter Garten, in dem seltsame und wunderbare Dinge geschehen.', perk: 'Mythische Kätzchen sind {}-mal so wahrscheinlich.', v: [2, 2.5, 3, 4, 5] },
+    { id: 'garden', n: 'Mondgarten', col: 2, row: 0, lvl: 12, price: 9500, k: 2.8, caps: [2, 3, 4, 5, 6], d: 'Ein ummauerter Garten, in dem seltsame und wunderbare Dinge geschehen.', perk: 'Mythische Kätzchen sind {}-mal so wahrscheinlich.', v: [1.5, 1.8, 2.1, 2.5, 3] },
   ];
   G.R = Object.fromEntries(G.ROOMS.map(r => [r.id, r]));
   G.ROOM_UP = [0, 240, 900, 3200, 11000];
@@ -278,7 +278,7 @@ G.lang = 'en'; G.loc = 'en-US'; G.low = s => s.toLowerCase().replace(/\bbero\b/g
     f('day', 'Sonnenliege', 'rest', 880, 7, 6, 3, { use: 'sleep', pow: 2, spots: 6, com: 12, d: 'Lang genug für sechs Katzen und ihre Meinungen.' }),
     f('royal', 'Großes Palastbett', 'rest', 3200, 12, 5, 5, { use: 'sleep', pow: 2.6, spots: 9, com: 26, d: 'Neun Katzen. Ein Bett. Null Platz für dich.' }),
 
-    f('pen', 'Laufstall', 'kit', 160, 1, 5, 4, { use: 'pen', spots: 1, nest: 1, pen: 8, com: 3, d: 'Die Mutter trägt ihre Kätzchen hinein. Sie bleiben, bis du oder sie sie heraushebt oder bis sie groß genug zum Springen sind.' }),
+    f('pen', 'Laufstall', 'kit', 160, 1, 5, 4, { use: 'pen', spots: 1, nest: 1, pen: 8, com: 3, d: 'Mama trägt ihre Kitten hinein. Die Mutigen klettern über die Stäbe, sobald sie können, und manchmal holt sie sie zurück.' }),
     f('pen2', 'Spielplatz-Laufstall', 'kit', 950, 6, 7, 5, { use: 'pen', spots: 1, nest: 1, pen: 18, com: 9, d: 'Ein riesiger Laufstall mit Rutsche, Spielbogen und Platz für achtzehn Kätzchen.' }),
     f('rocker', 'Schaukelschaf', 'kit', 110, 2, 2, 1, { use: 'watch', pow: 1.1, com: 4, d: 'Wackelt, wenn ein Kätzchen vorbeigeht.' }),
     f('blocks', 'Bauklötze', 'kit', 45, 1, 2, 1, { use: 'watch', pow: .8, com: 3, d: 'Darauf steht CAT. Wird täglich umgeworfen.' }),

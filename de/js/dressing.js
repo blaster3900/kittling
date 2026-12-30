@@ -50,8 +50,8 @@
   { const d0 = A.dress; A.dress = (id, s) => { const c = G.cat(+id); if (!c) return; if (s) slot = s; D9.all = 0; rear = 0; if ($('panel').hidden) UI.openCat(c); d0(id); }; }
 
   /* ---------- one piece ---------- */
-  const DY = () => G.DYES.map(([n, h], k) => [n, k ? `hsl(${h * 360} 62% 56%)` : 'conic-gradient(#ef7d6e,#f3c655,#3b9f98,#8a63c9,#ef7d6e)', k]);
-  D9.dyes = (id, k, a, cid = '') => `<div class="dy">${DY().map(([n, h, i]) => `<button data-a="${a === 'fit' ? `dyepick:${id}:${i}${cid ? ':' + cid : ''}` : `dye:${cid}:${id}:${i}`}" class="${i === k ? 'on' : ''}" title="${n}" aria-label="${n}" style="--h:${h}">${G.hasDye(id, i) ? '' : `<small>${ic('paw', 's')}${G.DYECOST}</small>`}</button>`).join('')}</div>`;
+  const DY = () => G.DYES.map(([n, h, c], k) => [n, c ? c : 'conic-gradient(#ef7d6e,#f3c655,#3b9f98,#8a63c9,#ef7d6e)', k]);
+  D9.dyes = (id, k, a, cid = '') => `<div class="dy">${DY().map(([n, h, i]) => [n, !i && WA.mainHex(id) || h, i]).map(([n, h, i]) => `<button data-a="${a === 'fit' ? `dyepick:${id}:${i}${cid ? ':' + cid : ''}` : `dye:${cid}:${id}:${i}`}" class="${i === k ? 'on' : ''}" title="${n}" aria-label="${n}" style="--h:${h}">${G.hasDye(id, i) ? '' : `<small>${ic('paw', 's')}${G.DYECOST}</small>`}</button>`).join('')}</div>`;
   const wearers = id => { const n = G.fitN(id), on = G.fitOn(id), fr = G.fitFree(id); return on.length ? `${on.length > 3 ? `${on.length} Katzen tragen es` : `${on.map(c => esc(c.name)).join(', ')} ${on.length > 1 ? 'tragen' : 'trägt'} es`}${fr ? `, ${fr} frei` : ''}.` : n > 1 ? `Du hast ${n}. Alle sind frei.` : 'Bereit für eine deiner Katzen.'; };
   A.fit = (id, k, cid) => {
     const x = G.FIT[id], own = F().fits[id], e = G.atticErr(x), c = cid ? G.cat(+cid) : null, m = c || best(), sale = forSale(x), n = G.fitCost(id); k = +(k || 0); const st = x.set && WA.SETS[x.set] ? `<p class="sz mut" style="margin-top:6px">${ic('star', 's')} ${WA.SETS[x.set]}: ${setHas(x.set).join(' of ')}</p>` : '';

@@ -76,7 +76,7 @@
   /* ---------- how rare, and what that is worth ---------- */
   /* one cat in ... wears this mark: counted over 240,000 cats from the lane, the market and the nursery. STD: what is ordinary for a breed adds nothing to its price */
   /*odds*/
-  C.ODDS = { blac: 2, mack: 3, redd: 8, silv: 8, tuxe: 9, brok: 9, blue: 9, cali: 10, spot: 11, bico: 11, tipt: 12, mask: 13, whit: 14, odds: 17, mitt: 18, oeye: 19, torb: 20, tick: 21, harl: 21, caps: 21, smud: 23, choc: 26, bull: 27, lock: 29, bigs: 29, feve: 31, vanp: 32, ghos: 39, smok: 42, goat: 43, pira: 45, spir: 50, sepi: 53, poin: 56, half: 60, crea: 61, marb: 62, dbul: 62, mous: 63, spli: 67, lynx: 80, tort: 100, gold: 110, cara: 110, donu: 130, char: 160, lila: 180, paws: 180, roan: 190, clou: 270, cinn: 340, ambe: 370, shad: 460, tpoi: 460, mink: 700, salm: 1300, chim: 1600, fawn: 3900 };
+  C.ODDS = { blac: 2, mack: 3, redd: 8, silv: 8, tuxe: 9, brok: 9, cali: 10, blue: 11, bico: 11, tipt: 11, spot: 12, mask: 12, odds: 17, whit: 18, mitt: 19, torb: 19, harl: 19, caps: 21, choc: 21, oeye: 22, smud: 22, bull: 26, lock: 28, tick: 29, bigs: 29, feve: 31, vanp: 34, ghos: 40, pira: 41, smok: 43, goat: 43, marb: 44, spir: 50, poin: 57, half: 59, dbul: 60, mous: 60, crea: 61, lynx: 63, spli: 64, sepi: 83, tort: 91, gold: 110, cara: 110, lila: 160, char: 180, roan: 200, donu: 230, tpoi: 270, paws: 280, cinn: 330, ambe: 390, clou: 410, shad: 450, mink: 1100, salm: 1300, chim: 1600, fawn: 3000 };
   C.STD = {ash: 'spir marb bull dbul torb', bsh: 'ghos', sia: 'poin choc', bur: 'sepi', aby: 'tick cinn', jbt: 'caps vanp harl pira', rus: 'ghos', van: 'vanp smud oeye', bir: 'mitt poin oeye lynx', fol: 'crea', rag: 'mitt poin caps tpoi lynx smok', mau: 'bigs', mco: 'bull', ben: 'paws char clou donu', sav: 'bigs', kor: 'smok ghos', ang: 'oeye', chx: 'ghos', sga: 'tick sepi', pxb: 'bigs', cha: 'tick', kmn: 'oeye', him: 'poin tort tpoi smok lynx', oci: 'bigs', bml: 'shad tick', ton: 'smok mink', tgr: 'char', lyk: 'smok', chi: 'clou donu paws char', hav: 'choc ghos', yrk: 'ghos mitt choc lila caps lock', sno: 'lynx harl poin', ori: 'choc torb', bal: 'poin', som: 'tick cinn', neb: 'ghos', bom: 'ghos', mst: 'bigs sepi', srg: 'bigs', gen: 'bigs', tha: 'lynx tpoi poin', aeg: 'harl vanp pira', wir: 'bull spir smok', kur: 'torb', mek: 'lynx poin tpoi tort', sok: 'marb', raa: 'ghos lila choc', kan: 'bigs choc', sup: 'choc ghos', toy: 'torb lynx', olh: 'choc torb', nev: 'lynx poin torb tpoi', asn: 'tick smok torb sepi', tif: 'tick torb sepi shad smok', cps: 'lynx torb tpoi', jav: 'torb tpoi lynx', csp: 'bigs', msk: 'mink sepi lynx torb', rwh: 'oeye', fwh: 'oeye'};
   /*/odds*/
   C.cls = m => { const o = C.ODDS[m] || 1; return o < 15 ? 0 : o < 60 ? 1 : o < 250 ? 2 : o < 1000 ? 3 : 4; };
@@ -87,10 +87,13 @@
 
   /* ---------- a fair share of luck ---------- */
   /* how many kittens of a known recipe are the new breed: the finer the breed, the rarer. Every litter without one helps the next */
-  const MIX = { D: .5, C: .46, B: .38, A: .3, S: .2 }, luck = () => { const s = G.S && G.S(); return s ? s.luck || (s.luck = { m: 0, r: {} }) : { m: 0, r: {} }; };
+  const MIX = { D: .5, C: .42, B: .28, A: .17, S: .1 }, luck = () => { const s = G.S && G.S(); return s ? s.luck || (s.luck = { m: 0, r: {} }) : { m: 0, r: {} }; };
   C.mix = rec => clamp(MIX[G.B[rec].tier] * (1 + .5 * (luck().r[rec] || 0)), 0, .8);
-  /* mythic coats: after a hundred kittens without one the odds begin to climb */
-  C.myth = () => 1 + Math.max(0, luck().m - 100) / 50;
+  /* mythic coats: one kitten in three hundred, and after a hundred and fifty without one the odds begin to climb */
+  G.MYTHP = 1 / 300; C.myth = () => 1 + Math.max(0, luck().m - 150) / 75;
+  /* the glitter seldom jumps over to the kittens: one in thirty from one mythic parent, one in fifteen from two. It used to be every second one, and then half the house glittered. Cats that have it keep it. Its own dice: no other throw changes */
+  C.HEIR = [0, 1 / 30, 1 / 15];
+  C.spark = (c, mom, dad) => { const l = [mom, dad].map(p => p.g && p.g.X ? p.g.X.filter(x => G.MYTHIC[x]) : []).filter(x => x.length); if (!l.length) { if (c.g.X && c.g.X.some(x => G.MYTHIC[x])) c.g.X = ['x', 'x']; return; } const r = dice('y' + key(c)); c.g.X = r() < C.HEIR[l.length] ? [l[Math.floor(r() * l.length)][0], 'x'] : ['x', 'x']; };
   C.born = kits => { const l = luck(); for (const k of kits) l.m = G.look(k).fx ? 0 : l.m + 1; };
   C.tried = (rec, kits) => { const l = luck(); if (kits.some(k => k.breed === rec)) delete l.r[rec]; else l.r[rec] = (l.r[rec] || 0) + 1; };
 

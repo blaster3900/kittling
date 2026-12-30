@@ -20,7 +20,7 @@
 
   /* ---------- one paw comes down ---------- */
   D.tread = (c, a, x, z, yaw, side) => {
-    if (H.out(x, z)) { if (lawn(x, z)) { const w = D.wet(); if (w > a.mud) a.mud += (w * rnd(.75, 1.15) - a.mud) * .13; } else a.mud *= .985; if (a.mud > 1) a.mud = 1; a.outside = 1; return; }
+    if (H.out(x, z)) { if (lawn(x, z)) { const w = D.wet() * (G.R9 ? 1 - G.R9.v('wash') / 100 : 1); if (w > a.mud) a.mud += (w * rnd(.75, 1.15) - a.mud) * .13; } else a.mud *= .985; if (a.mud > 1) a.mud = 1; a.outside = 1; return; }
     if (!(a.mud > 0)) return; const m = D.matAt(x, z); if (m) { a.mud *= m; return; }
     if (a.mud > .08 && H.isOpen(x, z)) print(x, z, yaw, G.bulk(c) * (G.age(c) < 12 ? 1.12 : 1), a.mud * rnd(.86, 1.08), side); a.mud *= .85; if (a.mud < .06) a.mud = 0;
   };
@@ -63,7 +63,7 @@
   }
 
   /* ---------- the robot takes the fur it drives over, until its box is full. Mud it only smears, unless it can wipe ---------- */
-  D.VBOX = { vac: 12, vac2: 20, vac3: 32, vac4: 48, vac5: 80 }; D.vfull = i => (i.bx || 0) >= (D.VBOX[i.id] || 12);
+  D.VBOX = { vac: 12, vac2: 20, vac3: 32, vac4: 48, vac5: 80, vac6: 120 }; D.vfull = i => (i.bx || 0) >= (D.VBOX[i.id] || 12);
   D.vacGoal = i => { if (D.vfull(i)) return null; const z0 = H.zone(i.x, i.z); let b = null, bd = 9; for (const f of D.of().f) { if (f[5] || H.zone(f[0], f[1]) !== z0 || H.hit(f[0], f[1], .12)) continue; const q = hyp(f[0] - i.x, f[1] - i.z) - f[2]; if (q < bd) { bd = q; b = f; } } return b; };
   /* into the box with it. True when the box is full now */
   D.suck = (i, f) => { const l = D.of().f, k = l.indexOf(f); if (k < 0) return false; l.splice(k, 1); i.bx = r2((i.bx || 0) + f[2]); touch(); G.emit('sucked', { i, f }); if (!D.vfull(i)) return false; G.emit('vacfull', i); return true; };

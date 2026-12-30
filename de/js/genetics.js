@@ -81,10 +81,10 @@
       for (const l of LOCI) if (b.g[l] !== G.WILD[l]) c.g[l] = alleles(b, l, sex);
       for (const k in b.p) c.p[k] = clamp(b.p[k] * .7 + (c.p[k] ?? .5) * .3 + gauss() * .05); if (b.tu) c.p.tuft = clamp(b.tu * .7 + (c.p.tuft || 0) * .3);
     }
-    /* mythic mutation */
-    if (R() < .006 * (o.mythic || 1)) c.g.X = [pick(Object.keys(G.MYTHIC).filter(k => !G.MYTHIC[k].one)), 'x'];
+    /* mythic mutation: about one kitten in three hundred. Kinds nobody in the house has seen yet come first a little more often */
+    let myth = 0; if (R() < G.MYTHP * (o.mythic || 1)) { const seen = o.mythic && G.S && G.S() ? G.S().dex : {}; myth = 1; c.g.X = [wpick(Object.keys(G.MYTHIC).filter(k => !G.MYTHIC[k].one).map(k => [k, seen['fx_' + k] ? 1 : 2.5])), 'x']; }
     gauss(); /* the throw that used to decide the grade: kept, so that no other throw changes */
-    c.seed = [rnd(100), rnd(100), rnd(100)]; G.inherit5(c, mom, dad, o.q || 0);
+    c.seed = [rnd(100), rnd(100), rnd(100)]; if (!myth) G.coats.spark(c, mom, dad); G.inherit5(c, mom, dad, o.q || 0);
     c.odd = R() < (c.g.W.includes('W') ? .3 : c.g.S[0] === 'S' && c.g.S[1] === 'S' ? .12 : .004) || ((mom.odd || dad.odd) && R() < .18);
     const pool = Object.keys(G.TRAITS);
     while (c.traits.length < 2) { const t = R() < .62 ? pick(R() < .5 ? mom.traits : dad.traits) : pick(pool); if (!c.traits.includes(t)) c.traits.push(t); }

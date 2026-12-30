@@ -94,13 +94,19 @@
     {float gz=uFw.w*(head>.5?.72-.5*smoothstep(-.1,.5,r.y):tail>0.?.9:.62+.38*max(limb,smoothstep(.5,-.6,h)));float ga=smoothstep(1.02-gz,1.16-gz,n*.62+n2*.38);col=mix(col,vec3(.135,.072,.036)*(.62+.75*n2),ga*.93);} /* rolled in the mud */
     return col;
   }
-  vec3 fxGlow(float sh){vec3 s=vA.z>.5?vR*.14+vec3(0.,.3,.5):vA.y>0.?vec3(vR.xy,vR.z*.5-.8):vR;vec3 e=vec3(0.);
-    if(cFx<.5)return e; vec3 c=floor(s*85.);float st=h13(c+cSeed);float tw=.5+.5*sin(uTime*(1.5+st*3.)+st*90.);
+  vec3 fxGlow(float sh,vec3 nn,vec3 vv,vec3 dc){vec3 s=vA.z>.5?vR*.14+vec3(0.,.3,.5):vA.y>0.?vec3(vR.xy,vR.z*.5-.8):vR;vec3 e=vec3(0.);
+    if(cFx<.5)return e; vec3 g9=s*92.,c=floor(g9);float px=min(1.4,length(fwidth(g9))*.6),st=h13(c+cSeed),tw=.5+.5*sin(uTime*(1.2+fract(st*57.)*2.6)+st*190.);tw=.12+.88*tw*tw*tw;
     /* stars: colour and how many; fog: how fine it is and where it drifts. One lookup for all six */
-    float id=floor(cFx+.5); vec4 k=id<1.5?vec4(1.425,1.35,1.95,.972):id<2.5?vec4(.70,.385,.49,.985):id<3.5?vec4(.4675,.7225,.85,.955):id<4.5?vec4(1.6,.5,.1,.985):id<5.5?vec4(.55,.396,.1375,.93):vec4(.675,.792,1.08,.965);
+    float id=floor(cFx+.5); vec4 k=id<1.5?vec4(1.425,1.35,1.95,.90):id<2.5?vec4(1.0,.62,.80,.92):id<3.5?vec4(.70,.98,1.15,.84):id<4.5?vec4(1.7,.62,.12,.94):id<5.5?vec4(1.15,.86,.34,.84):vec4(.85,.98,1.25,.86);
     float nb=fb(s*(id<1.5?5.:id<4.5?8.:3.)+cSeed+uTime*(id<1.5?vec3(.03):id<4.5?vec3(0.,-.10,0.):vec3(.05,0.,0.)));
     if(id<1.5)e=mix(vec3(.10,.02,.30),vec3(.02,.16,.36),nb)*smoothstep(.35,.8,nb)*1.1; else if(id>3.5&&id<4.5)e=vec3(1.5,.36,.04)*smoothstep(.56,.80,nb)*(1.35-sh)*1.5; else if(id>5.5)e=vec3(.30,.40,.62)*smoothstep(.42,.85,nb)*(.55+.2*sin(uTime*.8));
-    e+=step(k.w,st)*tw*k.rgb;
+    /* fine round sparks, one here and one there, each on its own beat; next to nothing on white fur */
+    float wh=smoothstep(.55,.8,min(dc.r,min(dc.g,dc.b))),tp=.45+.55*smoothstep(.0,.7,sh);
+    if(st>k.w){vec3 o=g9-c-.5-(vec3(fract(st*91.7),fract(st*173.3),fract(st*311.9))-.5)*.4;float d=length(o),w=.36+.34*px;e+=(smoothstep(w,.0,d)*2.2+smoothstep(w*.5,.0,d)*2.6)/(1.+.8*px)*tw*k.rgb*(1.-.6*wh)*tp;}
+    /* and now and then a bigger one that flashes */
+    {vec3 g8=s*36.,b=floor(g8);float t2=h13(b+cSeed+4.);if(t2>.86){float q=.5+.5*sin(uTime*(.7+fract(t2*83.)*1.3)+t2*400.);q*=q;q*=q;q*=q;vec3 o=g8-b-.5-(vec3(fract(t2*71.),fract(t2*137.),fract(t2*219.))-.5)*.4;float d=length(o);e+=(smoothstep(.34,.0,d)*.8+smoothstep(.14,.0,d)*3.)*q*(k.rgb*.6+.4)*(1.-.45*wh)*tp;}}
+    /* a soft shine round the edge */
+    {float rm=1.-abs(dot(nn,vv));rm*=rm;e+=rm*(.55+.45*rm)*(id<1.5?vec3(.16,.13,.52):id<2.5?vec3(.34,.10,.20):id<3.5?vec3(.05,.25,.42):id<4.5?vec3(.50,.11,.01):id<5.5?vec3(.34,.19,.02):vec3(.17,.23,.46));}
     return e;}
   `;
   const lin = h => new T.Color(h); // Color converts sRGB hex to linear for us
@@ -114,7 +120,7 @@
   /* z: the first of two passes over the same hair, sharing every value with the second (m) */
   function coatMaterial(L, fur, z) {
     if (fur && L.bald) L = { ...L, bald: false }; /* a few hairs on bare skin are still hairs */
-    const m = new T.MeshStandardMaterial({ roughness: L.bald ? .55 : .92, metalness: L.fx === 'au' ? .25 : 0, envMapIntensity: L.bald ? .6 : .35 }), u = z ? { ...z.userData.u, uPass: { value: 1 } } : coatUniforms(L); m.userData.u = u; if (fur) { m.defines.FUR9 = ''; m.alphaToCoverage = false; m.side = T.FrontSide; } if (z) m.colorWrite = false;
+    const m = new T.MeshStandardMaterial({ roughness: L.bald ? .55 : L.fx === 'au' || L.fx === 'mo' ? .66 : .92, metalness: L.fx === 'au' ? .35 : L.fx === 'mo' ? .12 : 0, envMapIntensity: L.bald ? .6 : .35 }), u = z ? { ...z.userData.u, uPass: { value: 1 } } : coatUniforms(L); m.userData.u = u; if (fur) { m.defines.FUR9 = ''; m.alphaToCoverage = false; m.side = T.FrontSide; } if (z) m.colorWrite = false;
     m.onBeforeCompile = s => {
       Object.assign(s.uniforms, u);
       s.vertexShader = s.vertexShader.replace('#include <common>', `#include <common>\nattribute vec3 aRest,aComb; attribute vec4 aA,aB; ${fur ? 'invariant gl_Position; attribute float aSh,aH; varying float vSh,vKl; varying vec4 vN0; uniform float uLen,uCurl,uPuff; uniform vec3 uWind; uniform vec4 uFz;' : ''} varying vec3 vR; varying vec4 vA,vB; varying vec3 vP0; uniform vec4 uGp,uFw;`)
@@ -129,7 +135,7 @@
           vec2 id=floor(q),ff=fract(q)-.5; float hr=h12(id+17.),hq=h12(id+71.); ff+=(vec2(hr,hq)-.5)*.6; float tip=.45+.55*hr; if(vA.w*uLen<.0022||vSh>tip||length(ff)>.62*sqrt(max(0.,1.-vSh/tip))+.06)discard; if(uPass>.5){gl_FragColor=vec4(0.);return;} /* uPass 1: only find out which hair is in front. Never return early for the hairs left out: the shine next to them is worked out from their values too */
           diffuseColor.rgb=coat(mix(vSh,.6,uFar*.9))*mix(mix(.66,.93,uFar),mix(1.1,1.03,uFar),smoothstep(0.,.8,vSh))*(1.+(.18*hq-.09)*(1.-uFar*.85)); {float ky=dot(diffuseColor.rgb,vec3(.3,.55,.15)); diffuseColor.rgb=mix(diffuseColor.rgb,vec3(ky*1.02,ky*.95,ky*.86),vN0.w*.36)*(1.-.12*vN0.w)*vKl*mix(1.,.50+.12*vSh,uFw.x)*(1.+.10*uFw.z*vSh);}` : `diffuseColor.rgb=coat(uFar*.55)*${L.bald ? '1.' : 'mix(.72,.94,uFar)'}*mix(1.,.55,uFw.x);`)
         .replace('#include <roughnessmap_fragment>', '#include <roughnessmap_fragment>\n roughnessFactor*=1.-.66*uFw.x-.40*uFw.z;')
-        .replace('#include <emissivemap_fragment>', `#include <emissivemap_fragment>\n totalEmissiveRadiance+=fxGlow(${fur ? 'vSh' : '.2'});`)
+        .replace('#include <emissivemap_fragment>', `#include <emissivemap_fragment>\n totalEmissiveRadiance+=fxGlow(${fur ? 'vSh' : '.2'},normal,normalize(vViewPosition),diffuseColor.rgb);\n if(cFx>.5){float wh=smoothstep(.5,.8,min(diffuseColor.r,min(diffuseColor.g,diffuseColor.b)))*(.35+.65*${fur ? 'vSh' : '.4'});diffuseColor.rgb*=mix(vec3(1.),cFx<1.5?vec3(.80,.78,1.):cFx<2.5?vec3(1.,.84,.89):cFx<3.5?vec3(.80,.94,1.):cFx<4.5?vec3(1.,.90,.80):cFx<5.5?vec3(1.,.84,.48):vec3(.86,.91,1.),wh);} /* also the white fur of a fairy-tale cat has a breath of its colour at the tips */`)
         .replace('#include <opaque_fragment>', `if(uStar.x>.5){vec3 hv=normalize(normalize(vViewPosition)+normalize((viewMatrix*vec4(-.30,1.,.42,0.)).xyz));float sp=pow(max(dot(normalize(normal),hv),0.),7.);outgoingLight+=sp*(diffuseColor.rgb*1.7+vec3(.12,.135,.165))*${L.bald ? '.8' : fur ? '(.35+.75*vSh)' : '.45'}*(1.-.8*uFw.x)*uLight;}{float rim=pow(1.-clamp(dot(normalize(vViewPosition),normal),0.,1.),2.6); outgoingLight+=rim*(diffuseColor.rgb*.55+.03)*${L.bald ? '.45' : fur ? '(.25+.6*vSh)' : '.3'}*uLight;}\n#include <opaque_fragment>`)
         .replace('varying vec3 vP0;', 'varying vec3 vP0; uniform float uLight,uFar;'); s.uniforms.uLight = SH.light;
     };

@@ -216,7 +216,7 @@ G.lang = 'en'; G.loc = 'en-US'; G.low = s => s.toLowerCase().replace(/\bbero\b/g
     { id: 'play', n: 'Playroom', col: 2, row: 1, lvl: 5, price: 1600, k: 1.4, caps: [2, 3, 4, 5, 6], d: 'Room to zoom.', perk: 'Fun lasts {}% longer and training works better.', v: [15, 22, 30, 38, 50] },
     { id: 'cafe', n: 'Cat cafe', col: 1, row: 0, lvl: 7, price: 3200, k: 1.8, caps: [2, 3, 4, 5, 6], d: 'Guests pay for coffee and stay for the cats.', perk: 'Guests leave tips for your {} most charming cats.', v: [3, 4, 6, 8, 10] },
     { id: 'spa', n: 'Spa and clinic', col: 0, row: 0, lvl: 9, price: 5500, k: 2.2, caps: [2, 3, 4, 5, 6], d: 'Bubbles, brushes and a calm vet on call.', perk: 'Illness {}% less likely, vet bills reduced to match.', v: [25, 32, 40, 50, 60] },
-    { id: 'garden', n: 'Moon garden', col: 2, row: 0, lvl: 12, price: 9500, k: 2.8, caps: [2, 3, 4, 5, 6], d: 'A walled garden where odd and wonderful things happen.', perk: 'Mythic kittens are {}x more likely.', v: [2, 2.5, 3, 4, 5] },
+    { id: 'garden', n: 'Moon garden', col: 2, row: 0, lvl: 12, price: 9500, k: 2.8, caps: [2, 3, 4, 5, 6], d: 'A walled garden where odd and wonderful things happen.', perk: 'Mythic kittens are {}x more likely.', v: [1.5, 1.8, 2.1, 2.5, 3] },
   ];
   G.R = Object.fromEntries(G.ROOMS.map(r => [r.id, r]));
   G.ROOM_UP = [0, 240, 900, 3200, 11000];
@@ -278,7 +278,7 @@ G.lang = 'en'; G.loc = 'en-US'; G.low = s => s.toLowerCase().replace(/\bbero\b/g
     f('day', 'Sunny daybed', 'rest', 880, 7, 6, 3, { use: 'sleep', pow: 2, spots: 6, com: 12, d: 'Long enough for six cats and their opinions.' }),
     f('royal', 'Grand palace bed', 'rest', 3200, 12, 5, 5, { use: 'sleep', pow: 2.6, spots: 9, com: 26, d: 'Nine cats. One bed. Zero space for you.' }),
 
-    f('pen', 'Kitten pen', 'kit', 160, 1, 5, 4, { use: 'pen', spots: 1, nest: 1, pen: 8, com: 3, d: 'Mother carries her kittens in. They stay until you or she lifts them out, or until they are big enough to jump.' }),
+    f('pen', 'Kitten pen', 'kit', 160, 1, 5, 4, { use: 'pen', spots: 1, nest: 1, pen: 8, com: 3, d: 'Mother carries her kittens in. The bold ones climb over the bars as soon as they can, and sometimes she brings them back.' }),
     f('pen2', 'Playground pen', 'kit', 950, 6, 7, 5, { use: 'pen', spots: 1, nest: 1, pen: 18, com: 9, d: 'A huge pen with a slide, a play arch and room for eighteen kittens.' }),
     f('rocker', 'Rocking sheep', 'kit', 110, 2, 2, 1, { use: 'watch', pow: 1.1, com: 4, d: 'Wobbles when a kitten walks past.' }),
     f('blocks', 'Alphabet blocks', 'kit', 45, 1, 2, 1, { use: 'watch', pow: .8, com: 3, d: 'Spells CAT. Gets knocked over daily.' }),
