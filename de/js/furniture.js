@@ -2,7 +2,7 @@
 {
   const T = THREE, K = G.kit = {}, cache = {}, plain9 = new WeakMap();
   const PAL = K.PAL = { wood: '#b98352', dark: '#7b4f33', cream: '#f7ecdc', coral: '#ef7d6e', teal: '#3b9f98', butter: '#f3c655', plum: '#6b4672', blush: '#f6c1bd', sage: '#9dbb8c', sky: '#93c4e6', steel: '#c9ced4', char: '#3b3640', gold: '#e0ac3f', white: '#fbf8f3', rope: '#d8b98a', leaf: '#4d8f5b' };
-  K.mat = (c, o = {}) => { const k = c + JSON.stringify(o); if (!cache[k]) { cache[k] = new T.MeshStandardMaterial({ color: PAL[c] || c, roughness: .72, ...o }); plain9.set(cache[k], 0); } return cache[k]; };
+  K.mat = (c, o = {}) => { if (K.tint) c = K.tint[c] || c; /* another colour for an older piece (js/recolour.js) */ const k = c + JSON.stringify(o); if (!cache[k]) { cache[k] = new T.MeshStandardMaterial({ color: PAL[c] || c, roughness: .72, ...o }); plain9.set(cache[k], 0); } return cache[k]; };
   const M = K.mat, metal = c => M(c, { metalness: .85, roughness: .28 }), cloth = c => M(c, { roughness: .96 });
   /* a painted picture is needed only until the graphics chip has its own copy of it. Tablets have very little room for both, so it is painted when the chip asks for it, and a few seconds later the sheet is given back. Whoever asks again gets it painted anew.
      Sheets that are painted on later (an empty first drawing) and small ones stay */

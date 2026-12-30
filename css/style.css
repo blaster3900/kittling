@@ -573,3 +573,9 @@ body.polling :is(#coach,#toasts,#tools,#hint){visibility:hidden}
 .sk9 .nw{animation:stw9 1.1s cubic-bezier(.2,1.6,.4,1)}
 @keyframes stw9{0%{transform:scale(0) rotate(-120deg)}60%{transform:scale(2.2) rotate(20deg)}}
 @media (prefers-reduced-motion:reduce){.flc9.p,.sk9 .nw{animation:none}}
+
+/* little things on shelves, and the book of gravity */
+.dec9 .tabs{margin-top:-4px}.dec9 .tabs button{font-size:13.5px}
+.gb9{display:flex;gap:8px;margin-top:12px}.gb9 span{flex:1;padding:9px 6px;border-radius:15px;background:var(--well);font-size:12.5px;font-weight:700;color:var(--mut);text-align:center;line-height:1.2}.gb9 b{display:block;font-size:23px;color:var(--ink);line-height:1.15}
+.gg9{display:grid;grid-template-columns:repeat(auto-fill,minmax(62px,1fr));gap:7px}.gg9 span{position:relative;border-radius:13px;background:var(--well);overflow:hidden;aspect-ratio:1}.gg9 img{width:100%;height:100%;object-fit:cover;display:block;filter:grayscale(1);opacity:.28}.gg9 .on{background:#fff;box-shadow:inset 0 0 0 2px var(--line)}.gg9 .on img{filter:none;opacity:1}.gg9 small{position:absolute;right:4px;bottom:3px;font-size:11.5px;font-weight:800;color:var(--ink);background:rgba(255,255,255,.85);border-radius:8px;padding:0 5px;line-height:1.5}.gg9 small:empty{display:none}
+@media (max-width:560px){#coach.tn9{flex-wrap:wrap}#coach.tn9 p{flex:1 1 calc(100% - 118px)}#coach.tn9 .xb{order:1}#coach.tn9 .b{order:2;flex:1 1 40%}}
