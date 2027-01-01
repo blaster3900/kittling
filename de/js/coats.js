@@ -21,12 +21,13 @@
   const xRoll = (breed, r) => XL.map(l => { const f = odds(breed, l); return (r() < f ? '1' : '0') + (r() < f ? '1' : '0'); }).join('');
   /* cats from before the coat book: what they carry without showing it follows from their own numbers */
   C.genes = c => { if (typeof c.xg === 'string' && c.xg.length === XL.length * 2) return c.xg; const r = dice('x' + key(c)), comp = c.comp && Object.keys(c.comp).length ? c.comp : { [c.breed]: 1 }; return XL.map(l => { let f = 0; for (const k in comp) f += comp[k] * odds(k, l); const on = r() < 2 * f; return REC[l] && on ? '01' : '00'; }).join(''); };
+  C.dice = (c, s) => dice(s + key(c));
   const has = (s, l) => { const i = XL.indexOf(l) * 2; return +s[i] + +s[i + 1]; };
 
   /* ---------- the marks ---------- */
   /* pick: mostly one parent's, blend: between the two, luck: nobody's */
   const M = C.M = [['ws', 'pick'], ['wa', 'blend'], ['as', 'luck'], ['fx', 'half'], ['so', 'luck'], ['tt', 'half'], ['sw', 'pick'], ['rw', 'blend'], ['br', 'pick'], ['sz', 'blend'], ['ro', 'pick'], ['dp', 'blend'], ['rf', 'blend'], ['ts', 'half'], ['tb', 'luck'], ['sp', 'luck'], ['ch', 'luck'], ['fv', 'luck'], ['gh', 'blend'], ['zz', 'luck']], IX = Object.fromEntries(M.map(([n], i) => [n, i]));
-  const read = c => typeof c.mk === 'string' && /^\d{40}$/.test(c.mk) ? M.map((_, i) => +c.mk.slice(i * 2, i * 2 + 2) / 99) : null, write = a => a.map(v => String(Math.round(clamp(v) * 99)).padStart(2, '0')).join('');
+  const read = c => typeof c.mk === 'string' && /^\d{40}(\d{6})?$/.test(c.mk) ? M.map((_, i) => +c.mk.slice(i * 2, i * 2 + 2) / 99) : null, write = a => a.map(v => String(Math.round(clamp(v) * 99)).padStart(2, '0')).join('');
   /* marks that belong to a breed: bark swirls, broken stripes, copper hair */
   const BM = { sok: { sw: [.84, 1] }, dli: { br: [.62, 1], dp: [.1, .5] }, sup: { rf: [.86, 1], dp: [.3, .8] }, csp: { sz: [.6, 1] }, kan: { sz: [.45, 1] }, kja: { rf: [0, .3], dp: [.5, 1], gh: [0, .5] } };
   C.founder = c => { const r = dice('f' + key(c)), a = M.map(() => r()), bm = BM[c.breed]; if (bm) for (const k in bm) a[IX[k]] = bm[k][0] + (bm[k][1] - bm[k][0]) * a[IX[k]]; c.mk = write(a); c.xg = xRoll(c.breed, r); return c; };
@@ -35,13 +36,13 @@
     c.mk = write(M.map(([, how], i) => { const x = a && a[i], y = b && b[i], one = r() < .5 ? x ?? y : y ?? x, k = r(), n = (r() + r() + r() - 1.5) * .16, z = r(); if (one == null || how === 'luck') return z; if (how === 'blend') return x == null || y == null || k < .12 ? z : clamp(x + (y - x) * (.5 + g) + n); return k < (how === 'pick' ? .6 : .35) ? clamp(one + n * .3) : z; }));
     const p = C.genes(mom), q = C.genes(dad); c.xg = XL.map((l, i) => p[i * 2 + (r() < .5 ? 0 : 1)] + q[i * 2 + (r() < .5 ? 0 : 1)]).join('');
     if (rec) { const n = xRoll(c.breed, r); c.xg = XL.map((l, i) => odds(c.breed, l) ? c.xg.slice(i * 2, i * 2 + 2) === '00' ? n.slice(i * 2, i * 2 + 2) : c.xg.slice(i * 2, i * 2 + 2) : '00').join(''); }
-    return c;
+    return C.patKit ? C.patKit(c, mom, dad, dice('q' + key(c))) : c;
   };
   /* the plain old look: for known faces and for the riddle of the day */
   C.plain = c => { delete c.mk; delete c.xg; delete c._look; return c; };
   C.copy = (to, c) => { delete to.mk; delete to.xg; if (c.mk) to.mk = c.mk; if (c.xg) to.xg = c.xg; delete to.sq; if (c.sq) to.sq = [...c.sq]; return to; };
   /* for links: both strips are plain digits */
-  C.ok = (mk, xg) => (mk === undefined || mk === 0 || typeof mk === 'string' && /^\d{40}$/.test(mk)) && (xg === undefined || xg === 0 || typeof xg === 'string' && /^[01]{12}$/.test(xg));
+  C.ok = (mk, xg) => (mk === undefined || mk === 0 || typeof mk === 'string' && /^\d{40}(\d{6})?$/.test(mk)) && (xg === undefined || xg === 0 || typeof xg === 'string' && /^[01]{12}$/.test(xg));
 
   /* what the rare genes do to the colours; null without marks */
   C.of = c => { const v = read(c); if (!v) return null; const x = C.genes(c), o = { v, r: dice('m' + c.mk + key(c)) }; for (const [n, i] of Object.entries(IX)) o[n] = v[i]; o.golden = has(x, 'wb') === 2; o.amber = has(x, 'e') === 2; o.caramel = has(x, 'dm') > 0; o.salmiak = has(x, 'ws') === 2; o.roan = has(x, 'rn') > 0; o.char = has(x, 'ch') > 0; o.chimera = o.ch >= .985 && o.sp > .955; return o; };
@@ -81,7 +82,7 @@
   /*/odds*/
   C.cls = m => { const o = C.ODDS[m] || 1; return o < 15 ? 0 : o < 60 ? 1 : o < 250 ? 2 : o < 1000 ? 3 : 4; };
   const OLD = new Set('blac blue choc lila cinn fawn redd crea silv smok whit oeye cali torb tort poin lynx tpoi mink sepi feve'.split(' '));
-  C.worth = (c, L, rare) => { if (L.fx || !c.mk) return rare; const std = C.STD[c.breed] || ''; let x = 1; for (const m of L.marks) if (!OLD.has(m) && !std.includes(m)) { const o = C.ODDS[m] || 1; if (o > 15) x += .045 * Math.log2(o / 15) ** 1.35; } return rare * Math.min(2.6, x); };
+  C.worth = (c, L, rare) => { if (L.fx || L.pt || !c.mk) return rare; const std = C.STD[c.breed] || ''; let x = 1; for (const m of L.marks) if (!OLD.has(m) && !std.includes(m)) { const o = C.ODDS[m] || 1; if (o > 15) x += .045 * Math.log2(o / 15) ** 1.35; } return rare * Math.min(2.6, x); };
   /* rarest first */
   C.best = c => [...new Set(G.look(c).marks)].sort((a, b) => (C.ODDS[b] || 0) - (C.ODDS[a] || 0));
 
@@ -100,7 +101,7 @@
   /* ---------- all markings of a cat, as short names ---------- */
   C.marks = (c, L, o, q) => {
     const m = [], add = x => m.push(x), w = q.w, much = L.white > .85, pat = L.pattern && (q.agouti || L.red_ || L.tort) && !q.solid;
-    if (L.fx) return m;
+    if (L.fx) return m; if (L.pt) return ['p_' + L.pt.id].concat(c.odd ? ['oeye'] : []);
     if (L.white < 2) {
       if (pat && !much && !q.shad && L.point !== 2) { const t = L.pattern; if (t === 1) add(o && o.br > .74 ? 'brok' : 'mack'); if (t === 2) add(!o || o.sw < .42 ? 'bull' : o.sw < .6 ? 'dbul' : o.sw < .82 ? 'spir' : 'marb'); if (t === 3) add(o && o.sz > .68 ? 'bigs' : 'spot'); if (t === 4) add(!o || o.ro < .42 ? 'donu' : o.ro < .76 ? 'paws' : 'clou'); if (t === 5) add('tick'); }
       if (!pat && o && !L.point && !L.smoke && !o.salmiak && !L.scruff && o.gh > .74) add('ghos');

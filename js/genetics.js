@@ -134,7 +134,7 @@
 
   G.look = c => {
     const s5 = G.stars(c); if (c._look && c._look.s5 === s5) return c._look;
-    const g = c.g, p = c.p, X = G.coats.of(c), q = {}, has = (l, a) => g[l][0] === a || g[l][1] === a, hom = (l, a) => g[l][0] === a && g[l][1] === a;
+    const X = G.coats.of(c), P9 = G.coats.patGenes && G.coats.patGenes(c, X), g = P9 || c.g, p = c.p, q = {}, has = (l, a) => g[l][0] === a || g[l][1] === a, hom = (l, a) => g[l][0] === a && g[l][1] === a;
     const L = {}, dil = hom('D', 'd') ? 0 : 1, eb = dom('B', g.B), ry = g.O[1] === 'Y' ? g.O[0] === 'O' : g.O[0] === 'O' && g.O[1] === 'O'; let eu = EU[eb + dil], rd = RD[dil];
     if (X) { if (X.amber && eb === 'B' && !ry) { eu = AM[dil]; q.amb = 1; } if (X.caramel && !dil) { if (!q.amb) eu = CA[eb]; rd = CR; q.car = 1; } eu = tone(eu, X, 0); rd = tone(rd, X, 1); }
     const reds = (g.O[0] === 'O') + (g.O[1] === 'O'), red = g.O[1] === 'Y' ? g.O[0] === 'O' : reds === 2, tort = g.O[1] !== 'Y' && reds === 1;
@@ -158,8 +158,8 @@
     L.point = point; L.pointBase = point === 2 ? mix('#f3e9da', ground, dil ? .05 : .09) : point ? mix(ground, '#c79a6c', point > 1.2 ? .55 : .3) : ground;
     const s2 = hom('S', 'S'), s1 = has('S', 'S');
     L.white = allWhite ? 2 : s2 ? .62 + p.wh * .34 : s1 ? .2 + p.wh * .42 : 0;
-    if (c.breed === 'bir') L.white = .17;
-    L.gloves = c.breed === 'bir' ? 1 : 0; const w = X && !allWhite && !L.gloves && (s1 || s2) ? G.coats.white(X, s2, c.breed) : null; if (w) L.white = w.cov;
+    if (c.breed === 'bir' && !P9) L.white = .17;
+    L.gloves = c.breed === 'bir' && !P9 ? 1 : 0; const w = X && !allWhite && !L.gloves && (s1 || s2) ? G.coats.white(X, s2, c.breed) : null; if (w) L.white = w.cov;
     L.fx = Object.keys(G.MYTHIC).find(k => has('X', k)) || null;
     const FX = { gx: ['#221a4d', '#0f0c2c', '#4c3a92'], sk: ['#f7b7cb', '#e27da0', '#fde4ea'], fr: ['#a9d9ef', '#5fa7d6', '#e8f8ff'], em: ['#2b2124', '#150f11', '#5a2f26'], au: ['#e9bd52', '#a87418', '#fbe9a9'], mo: ['#cfd6e6', '#8b95b4', '#f6f8ff'] };
     if (L.fx) { const f = FX[L.fx]; L.base = f[0]; L.dark = f[1]; L.belly = f[2]; L.pointBase = f[2]; L.con = Math.max(L.con, .45); if (!L.pattern) L.pattern = [1, 2, 3][Math.floor(c.seed[0]) % 3]; L.tort = 0; if (L.white > 1) L.white = 0; }
@@ -189,6 +189,7 @@
       const F = w ? w.F : q.sal ? [-1.6, 3, 3, 0] : [-9, 2, 2, 0], P = w ? w.P : q.sal ? [0, 0, 0, .5] : [0, 0, 0, 0], B = w ? w.B : q.sal ? [.7, -.75, 0, 9] : [0, -3, 0, 9], S = w ? w.S : q.sal ? [.26, .24, .3, .32] : [0, 0, 0, 0], T = w ? w.T : [q.sal ? .5 : 0, 0], big = w && L.white > .1;
       L.m = [w || L.white < .001 || q.sal && !L.gloves ? 1 : 2, X.sw < .42 ? 0 : X.sw < .6 ? 1 : X.sw < .82 ? 2 : 3, X.rw, X.br > .74 ? 1 : X.br * .25, X.sz, X.ro < .42 ? 0 : X.ro < .76 ? 1 : 2, X.sw * 7 % 1, !pattern && free && !silver && !q.sal ? Math.max(0, X.gh - .45) * 1.8 : 0, ...F, ...P, ...B, ...S, ...T, q.chim ? 1 : big ? .55 + X.ts * .45 : X.ts * .5, X.tb, q.split ? 1 : 0, q.chim ? 1 : 0, q.tip || 0, q.sal ? 1 : 0, q.roan ? .5 + X.dp * .5 : 0, q.char ? .6 + X.dp * .4 : q.amb && !agouti && !red && free && !point ? .3 + X.dp * .2 : 0, q.fev ? 1 : 0, 0];
     }
+    const pt = P9 ? G.coats.patLook(c, L) : null; /* a painted coat covers the one below it */
     /* colour name and rarity */
     /* i18n:off */ let col = red ? rd[3] : eu[3]; q.col = q.amb || q.car ? (red ? rd[3] : EU[eb + dil][3]) : col; let rare = { Black: 1, Blue: 1.1, Chocolate: 1.22, Lilac: 1.38, Cinnamon: 1.45, Fawn: 1.6, Red: 1.08, Cream: 1.25, Amber: 1, 'Light amber': 1.1, Caramel: 1.1, Apricot: 1.25 }[col], nm;
     if (allWhite) { nm = 'Solid white'; rare = 1.18; }
@@ -204,6 +205,7 @@
     }
     if (c.odd) rare *= 1.35; L.marks = G.coats.marks(c, L, X, q);
     if (L.fx) { nm = MYN[L.fx] + (s1 ? ' and white' : ''); rare = G.MYTHIC[L.fx].m; }
+    if (pt) { nm = G.coats.patName(pt, L.pt.j); rare = pt.m * (L.pt.j ? 1.12 : 1) * (c.odd ? 1.2 : 1); }
     nm = nm.trim().replace(/\s+/g, ' '); L.key = nm[0].toUpperCase() + nm.slice(1); L.rare = rare = G.coats.worth ? G.coats.worth(c, L, rare) : rare; /* i18n:on */ L.name = G.coatText(L.key);
     Object.defineProperty(c, '_look', { value: L, enumerable: false, configurable: true });
     return L;
@@ -249,7 +251,7 @@
     const save = nextId, br = {}, co = {}, tr = {}, mk = {}, f5 = [0, 0, 0, 0, 0], s5 = [0, 0, 0, 0, 0, 0]; let val = 0;
     for (let i = 0; i < n; i++) {
       const k = G.kitten(mom, dad, 0), l = G.look(k), b = G.breedName(k);
-      br[b] = (br[b] || 0) + 1 / n; co[l.name] = (co[l.name] || 0) + 1 / n; for (const m of new Set(l.marks)) mk[m] = (mk[m] || 0) + 1 / n;
+      br[b] = (br[b] || 0) + 1 / n; if (!l.pt) co[l.name] = (co[l.name] || 0) + 1 / n; for (const m of new Set(l.marks)) mk[m] = (mk[m] || 0) + 1 / n;
       for (const [t, on] of [['Long coat', l.long], ['Blue eyes', l.eye === 'Blue'], ['Colour points', l.point === 2], ['Folded ears', l.fold], ['Short legs', l.munch], ['Hairless', l.bald], ['Curled ears', l.curl], ['Wavy coat', l.curly], ['Wire coat', !!l.wire], ['Toy size', l.tiny > 1], ['Lynx tips', l.tuft > .28], ['Bobtail', l.bob], ['No tail', l.notail], ['White markings', l.white > 0 && l.white < 2], ['Odd eyes', k.odd], ['Mythic coat', !!l.fx]]) if (on) tr[t] = (tr[t] || 0) + 1 / n;
       l.five.forEach((x, j) => { f5[j] += x / n; }); s5[l.s5] += 1 / n;
       val += G.basePrice(k) * l.rare * G.qualityMul(k.q) / n;

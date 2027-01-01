@@ -90,7 +90,7 @@
   UI.marks = (c, n = 3, lo = 1, fresh) => { const l = C.best(c).filter(m => M[m] && (C.cls(m) >= lo && !(C.STD[c.breed] || '').includes(m) || fresh && fresh.includes(m))); if (fresh) l.sort((x, y) => fresh.includes(y) - fresh.includes(x)); return l.length ? `<span class="mks">${l.slice(0, n).map(m => lab(m, fresh && fresh.includes(m) ? 'nw' : '')).join('')}${l.length > n ? `<span class="mkc">+${l.length - n}</span>` : ''}</span>` : ''; };
   UI.marksBox = c => { const l = C.best(c).filter(m => M[m]); return `<h3 class="sec">Fell</h3><div class="box mkl">${l.map(m => `<button data-a="mark:${m}">${lab(m)}<span class="sz mut">${G.CLS[C.cls(m)].n}, ${oneIn(m)}</span></button>`).join('')}</div>`; };
   const oneIn = m => `etwa 1 von ${G.money(C.ODDS[m] || 2)}`;
-  UI.markOdds = l => l.filter(([m, v]) => M[m] && M[m].k !== 'c' && m !== 'mack' && v >= .02).slice(0, 6).map(([m, v]) => [M[m].n, v]);
+  UI.markOdds = l => l.filter(([m, v]) => M[m] && M[m].k !== 'c' && M[m].k !== 'pt' && m !== 'mack' && v >= .02).slice(0, 6).map(([m, v]) => [M[m].n, v]);
   const GN = { wb: 'Goldband', e: 'Bernstein', dm: 'Karamell', ws: 'Salzlakritz', rn: 'Stichelhaar', ch: 'Charcoal' }, HID = { wb: 1, e: 1, ws: 1 };
   UI.geneRows = c => { const x = C.genes(c); return REC.map((l, i) => { const n = +x[i * 2] + +x[i * 2 + 1]; return n ? `<span>${GN[l]}</span><span class="mut">${n === 2 ? 'ja' : HID[l] ? 'verdeckt' : 'ja'}</span><i>${n === 2 ? '2 von 2' : '1 von 2'}</i>` : ''; }).join(''); };
 

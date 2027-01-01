@@ -402,7 +402,9 @@ G.lang = 'en'; G.loc = 'en-US'; G.low = s => s.toLowerCase().replace(/\bbero\b/g
   const COL = { Black: 'Schwarz', Blue: 'Blau', Chocolate: 'Chocolate', Lilac: 'Lilac', Cinnamon: 'Zimt', Fawn: 'Rehbraun', Red: 'Rot', Cream: 'Creme', 'Blue-cream': 'Blau-Creme', Sable: 'Zobel', Silver: 'Silber', Amber: 'Bernstein', 'Light amber': 'Heller Bernstein', Caramel: 'Karamell', Apricot: 'Apricot' };
   const PATS = { 'mackerel tabby': 'getigert', 'classic tabby': 'gestromt', 'spotted tabby': 'getupft', rosetted: 'mit Rosetten', 'ticked tabby': 'mit Ticking' }, MY = { Stardust: 'Sternenstaub', Sakura: 'Sakura', Frostfire: 'Frostfeuer', Ember: 'Glut', Gilded: 'Vergoldet', Moonlit: 'Mondschein' }, memo = {};
   G.coatText = k => memo[k] || (memo[k] = coat(k));
+  const TINT = { snow: 'Schnee', gold: 'Gold', mist: 'Nebel', night: 'Nacht', cocoa: 'Kakao', rose: 'Rose' };
   const coat = k => {
+    { const q = typeof k === 'string' && k.match(/^(.+), (snow|gold|mist|night|cocoa|rose)$/); if (q) return q[1] + ', ' + TINT[q[2]]; }
     if (typeof k !== 'string') return k; if (k === 'Solid white') return 'Reinweiß'; let t = k, end = '';
     if (/ and white$/.test(t)) { t = t.slice(0, -10); end = 'mit Weiß'; } else if (/, white gloves$/.test(t)) { t = t.slice(0, -14); end = ', weiße Handschuhe'; } else if (/ van$/.test(t)) { t = t.slice(0, -4); end = 'Van'; }
     let rn = ''; if (/ roan$/.test(t)) { rn = ', stichelhaarig'; t = t.slice(0, -5); }
