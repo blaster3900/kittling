@@ -49,6 +49,12 @@
     clearTimeout(gT); gT = setTimeout(() => { const f = wait[0].map(x => x.name), h = wait[2].filter(x => !x.fav).map(x => x.name); for (const w of wait) w.length = 0; if (f.length) G.toast(f.length === 1 ? `${f[0]} macht die allerersten Schritte.` : `${names(f)} machen ihre allerersten Schritte.`, 'love'); if (h.length) G.toast(h.length === 1 ? `${h[0]} ist alt genug für ein neues Zuhause.` : `${names(h)} sind alt genug für ein neues Zuhause.`, 'info', 'ready'); }, 2600);
   });
 
+  /* a young lion and its mane: a word when something new can be seen */
+  G.on('maned', ({ c, n }) => {
+    if (!UI.live || c.away) return; G.log(c, ['Der erste Flaum einer Mähne', 'Ein Kamm und ein Bart', 'Die Mähne ist ein Kranz geworden', 'Die Mähne ist vollständig'][n - 1]); const a = G.agents.get(c.id); if (a && !a.hide) W.burst('heart', a.x, (a.y || 0) + .5, a.z, 5, { g: .1, s: .14 }); rise(c, ['Erster Flaum!', 'Ein Kamm und ein Bart!', 'Ein ganzer Kranz!', 'Eine volle Mähne!'][n - 1]);
+    if (n > 3) UI.banner({ c, k: 'gold', t: `${c.name} hat eine volle Mähne`, s: `${G.mane.cm(c)} cm lang. Sie wird noch eine Weile dunkler.`, snd: 'friend', d: 6 }); else G.toast([`${c.name} bekommt eine Mähne: der erste Flaum zwischen den Ohren.`, `${c.name} hat jetzt einen Kamm und einen Bart.`, `${c.name}: Die Mähne ist zu einem Kranz zusammengewachsen.`][n - 1], 'love', c.id);
+  });
+
   /* ---------- a present for every level from 18 on: one of three ---------- */
   const FROM = 18, swatch = (t, w) => `<span class="lvs" style="background:repeating-linear-gradient(${t === 'wall' ? 90 : 0}deg,${w.c[0]} 0 13px,${w.c[1]} 13px 19px)"></span>`;
   const options = () => {

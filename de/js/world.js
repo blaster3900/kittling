@@ -248,7 +248,7 @@
 
   /* ---------- portraits: photographs of any cat for cards and lists ---------- */
   const pc = new Map(), due = new Set(), pq = []; let studio, scam, pbusy = false, pnow = '';
-  const pkey = (c, st) => c.id + '|' + (st || (c.pg ?? Math.round(G.grow(c) * 6))) + '|' + Math.round(c.w * 5) + '|' + (G.fitKey ? G.fitKey(c) : '') + (c.view || '') + '|s' + G.lit(c).join('') + '|' + c.seed[0].toFixed(2) + (c.mk && c.mk.length > 40 && G.look(c).lio ? '|m' + G.look(c).ln.mn.toFixed(2) + G.look(c).ln.md.toFixed(2) : '');
+  const pkey = (c, st) => c.id + '|' + (st || (c.pg ?? Math.round(G.grow(c) * 6))) + '|' + Math.round(c.w * 5) + '|' + (G.fitKey ? G.fitKey(c) : '') + (c.view || '') + '|s' + G.lit(c).join('') + '|' + c.seed[0].toFixed(2) + (c.mk && c.mk.length > 40 && G.look(c).lio ? '|m' + Math.round(G.look(c).ln.a) : '');
   G.portrait = (c, first) => { const k = pkey(c), v = pc.get(k); if (v) return { k, url: v }; const at = pq.findIndex(p => p.k === k); if (first && at > 0) pq.unshift(pq.splice(at, 1)[0]); if (k !== pnow && at < 0 && !due.has(k)) pq[first ? 'unshift' : 'push']({ k, c, L: G.look(c), g: Math.max(.14, G.grow(c)), w: c.w, t: c.vt || G.tier(c) }); let alt = ''; for (const [q, u] of pc) if (q.startsWith(c.id + '|') && q.endsWith(c.seed[0].toFixed(2))) alt = u; return { k, url: alt }; };
   const iq = []; G.itemPic = id => { const k = 'item:' + id, v = pc.get(k); if (!v && !iq.includes(id)) iq.push(id); return { k, url: v || '' }; };
   const done = (k, u) => document.querySelectorAll('img[data-p]').forEach(i => { if (i.dataset.p === k) { i.src = u; i.classList.remove('wait'); } });

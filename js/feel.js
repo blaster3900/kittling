@@ -49,6 +49,12 @@
     clearTimeout(gT); gT = setTimeout(() => { const f = wait[0].map(x => x.name), h = wait[2].filter(x => !x.fav).map(x => x.name); for (const w of wait) w.length = 0; if (f.length) G.toast(f.length === 1 ? `${f[0]} takes the very first steps.` : `${names(f)} take their very first steps.`, 'love'); if (h.length) G.toast(h.length === 1 ? `${h[0]} is old enough for a new home.` : `${names(h)} are old enough for a new home.`, 'info', 'ready'); }, 2600);
   });
 
+  /* a young lion and its mane: a word when something new can be seen */
+  G.on('maned', ({ c, n }) => {
+    if (!UI.live || c.away) return; G.log(c, ['The first fluff of a mane', 'A crest and a beard', 'The mane has become a ring', 'The mane is complete'][n - 1]); const a = G.agents.get(c.id); if (a && !a.hide) W.burst('heart', a.x, (a.y || 0) + .5, a.z, 5, { g: .1, s: .14 }); rise(c, ['First fluff!', 'A crest and a beard!', 'A whole ring!', 'A full mane!'][n - 1]);
+    if (n > 3) UI.banner({ c, k: 'gold', t: `${c.name} has a full mane`, s: `${G.mane.cm(c)} cm long. It will get darker for a while yet.`, snd: 'friend', d: 6 }); else G.toast([`${c.name} is getting a mane: the first fluff between the ears.`, `${c.name} has a crest and a beard now.`, `${c.name}: the mane has grown together into a ring.`][n - 1], 'love', c.id);
+  });
+
   /* ---------- a present for every level from 18 on: one of three ---------- */
   const FROM = 18, swatch = (t, w) => `<span class="lvs" style="background:repeating-linear-gradient(${t === 'wall' ? 90 : 0}deg,${w.c[0]} 0 13px,${w.c[1]} 13px 19px)"></span>`;
   const options = () => {

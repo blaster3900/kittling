@@ -520,6 +520,7 @@ body.polling :is(#coach,#toasts,#tools,#hint){visibility:hidden}
 @media(min-width:700px) and (min-height:600px) and (max-aspect-ratio:5/4){.s9p{width:min(600px,calc(100vw - 40px));bottom:calc(20px + var(--sab))}}
 /* the page of a breed */
 .fam9{display:flex;justify-content:center;align-items:flex-end;gap:10px;margin:12px 0}.fam9 figure{margin:0;display:grid;gap:5px;justify-items:center;font-weight:700;font-size:14px;color:var(--mut)}.fam9 .av{width:80px;height:80px}.fam9 figure:nth-child(2) .av{width:94px;height:94px}.fam9 figure:nth-child(3) .av{width:118px;height:118px}.bq9{display:grid;place-items:center;width:110px;height:110px;margin:0 auto 12px;border-radius:26px;background:var(--well);color:#c3b4cb}
+.fam9.mn9{gap:6px;align-items:flex-start}.fam9.mn9 figure{font-size:12.5px;line-height:1.2;flex:1 1 0;max-width:96px}.fam9.mn9 figure .av{width:100%;height:auto;aspect-ratio:1}
 .col9+.mut{margin-top:8px}.kv9{display:grid;grid-template-columns:auto 1fr;gap:7px 16px;text-align:left;background:var(--well);border-radius:16px;padding:12px 15px;margin-top:14px}.kv9>span:nth-child(odd){color:var(--mut)}.kv9>span:nth-child(even){font-weight:700;text-align:right}
 .col9{display:grid;gap:6px;text-align:left}.col9 div{display:grid;grid-template-columns:minmax(0,1fr) 78px 40px;gap:10px;align-items:center;line-height:1.2}.col9 i{height:9px;border-radius:5px;background:linear-gradient(90deg,var(--teal) var(--w),var(--well) var(--w))}.col9 b{text-align:right;font-size:15px}
 .flag.w{background:#d9efec;color:#17655d}
