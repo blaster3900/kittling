@@ -28,7 +28,7 @@
   const H = G.house, S = () => G.S(), M9 = G.move9, UI = G.ui, W = G.world, X = G.newcat = {}, day = () => S().day, home = c => c.mom && S().cats.some(m => m.id === c.mom);
   X.of = c => c.nw && c.nw.p < 1 ? c.nw.p : 1; /* 1: at home */ X.stage = c => { const p = X.of(c); return p >= 1 ? 3 : p < .34 ? 0 : p < .72 ? 1 : 2; };
   /* how many game days it takes: a bold cat half a day, a shy one a day and a half; little ones are faster; with a cave or a tunnel in the house it goes better */
-  X.days = c => { const b = G.brain(c); return (1.65 - 1.15 * b.bold) * (G.age(c) < 6 ? .6 : 1) * (S().items.some(i => G.I[i.id].hide) ? .85 : 1) * (S().cats.length < 2 ? .7 : 1); };
+  X.days = c => { const b = G.brain(c); return (1.65 - 1.15 * b.bold) * (G.age(c) < 6 ? .6 : 1) * (S().items.some(i => G.I[i.id].hide) ? .85 : 1) * (S().cats.length < 2 ? .7 : 1) * (1 - (G.R9 ? G.R9.v('moss') : 0) / 100); };
   G.on('catadd', c => { if (home(c) || G.age(c) < 1.5) return; /* the very first days with the guide stay easy */ if ((S().tut || 0) < 6) return; c.nw = { p: 0, l: +day().toFixed(3), h: 0 }; });
   const more = (c, v) => { const n = c.nw; if (!n) return; const k = Math.min(v, .42 - (n.h || 0)); if (k <= 0) return; n.h = +((n.h || 0) + k).toFixed(3); n.p = Math.min(1, n.p + k); };
   const done = c => { delete c.nw; const a = G.agents.get(c.id); if (!UI.live || !a || c.away) return; const s = G.bulk(c); W.burst('heart', a.x, a.y + .5 * s, a.z, 7, { g: .07, s: .17 }); G.toast(`${c.name} fühlt sich jetzt zu Hause.`, 'love', c.id); G.emit('sound', 'chime9'); c.happy = Math.min(100, c.happy + 5); if (G.few('home9', 2)) G.gain(8, 'Care', c); };

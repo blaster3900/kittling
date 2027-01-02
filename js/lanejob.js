@@ -50,7 +50,7 @@
     if (J.d.every(v => v >= k)) { if (J.s < JOB[J.id].s.length - 1) { J.s++; J.d = stage().p.map(() => 0); draw(); el.classList.add('wait'); setTimeout(() => { if (J) { cam(); el.classList.remove('wait'); } }, 650); } else { draw(); setTimeout(() => J && finish(), 500); } } else draw();
   };
   el.addEventListener('click', e => { const b = e.target.closest('button'); if (!b || !J) return; if (b.dataset.i) tap(+b.dataset.i); else if (b.dataset.f) { J.kind = +b.dataset.f; snd('tap'); draw(); } else if (b.dataset.x) { if (J.re) { F().beds = J.old; Z.jobId = ''; leave(1); Z.sync(); } else finish(); } });
-  Z.jobTap = tap; Z.jobState = () => J && { id: J.id, s: J.s, n: J.n, d: [...J.d], left: total() - J.n };
+  Z.JOB = JOB; Z.jobTap = tap; Z.jobState = () => J && { id: J.id, s: J.s, n: J.n, d: [...J.d], left: total() - J.n };
   Z.jobStep = dt => { if (!J) return; if (J.end) { J.t += dt; if (J.id === 'beds' && J.t > 1.9 && !J.pan) { J.pan = 1; const tall = innerWidth < innerHeight; Object.assign(W.to, tall ? { x: 6.55 } : { x: 3.2, d: 9 }); } if (J.t > (J.id === 'beds' ? 4.4 : 3.4)) leave(); return; } spots(); };
 
   /* ---------- the way there: every step says where it happens and takes you there ---------- */

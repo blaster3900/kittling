@@ -59,7 +59,7 @@
   const luck = () => { const s = G.S && G.S(); if (!s) return { p: 0, pr: {} }; const l = s.luck || (s.luck = { m: 0, r: {} }); if (!l.pr) l.pr = {}; if (!(l.p >= 0)) l.p = 0; return l; }, seen = id => { const s = G.S && G.S(); return !!(s && s.coat && s.coat['p_' + id]); };
   /* chances. wild: one kitten in sixty, and after thirty without one it climbs. one: one parent wears it. two: both. hid: a parent only carries it. mix: a new coat from two others, by how fine it is, and more with every litter that missed */
   const PC = C.PC = { wild: 1 / 60, aff: 4, calm: 30, one: .25, two: .5, hid: .08, luck1: .13, mix: { 2: .2, 3: .1 }, shop: 1 / 45, shopA: 1 / 9, tint: .1 };
-  C.patWild = () => PC.wild * (1 + max(0, luck().p - PC.calm) / 12); C.patMix = id => clamp(PC.mix[P[IX[id]].t] * (1 + .5 * (luck().pr[id] || 0)), 0, .7);
+  const moon9 = () => 1 + (G.R9 && G.S && G.S() ? G.R9.v('moon') : 0) / 100; C.patWild = () => PC.wild * moon9() * (1 + max(0, luck().p - PC.calm) / 12); C.patMix = id => clamp(PC.mix[P[IX[id]].t] * moon9() * (1 + .5 * (luck().pr[id] || 0)), 0, .7);
   const roll = (l, r) => { let s = 0; for (const x of l) s += x[1]; let v = r * s; for (const x of l) if ((v -= x[1]) < 0) return x[0]; return l.length ? l[l.length - 1][0] : null; };
   const aff = c => { const l = []; for (const b in c.comp || {}) for (const id of AFF[b] || []) if (c.comp[b] > .4) l.push(id); return l; };
   /* the ones chance can bring: found coats, and now and then a lucky mark. What the house has not seen yet comes sooner */

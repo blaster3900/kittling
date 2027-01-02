@@ -5,7 +5,7 @@
   const M = new T.Matrix4(), N = new T.Matrix4(), L = new T.Matrix4(), P = new T.Vector3(), Q = new T.Quaternion(), S = new T.Vector3(), V = new T.Vector3(), V2 = new T.Vector3(), Q2 = new T.Quaternion(), ray = new T.Raycaster();
   { const b0 = G.buildItem; G.buildItem = (id, v) => { const g = b0(id, v); g.traverse(o => { if (o !== g && o.name) o.userData.r9 = new T.Matrix4().compose(o.position, o.quaternion, o.scale); }); return g; }; }
   /* only these: water, drawers and the like have ways of their own */
-  const SWAY = { hammock: 1, moonbed: 1, m_swing: 1, y_star: 1, o_net: 1, so_coc: 1, sunny_swing: 1, glow_shrooms: 1, gw_scale: 1 };
+  const SWAY = { moss_swing: 1, hammock: 1, moonbed: 1, m_swing: 1, y_star: 1, o_net: 1, so_coc: 1, sunny_swing: 1, glow_shrooms: 1, gw_scale: 1 };
   /* the named parts between the piece and what lies under this place, outermost first; empty when nothing under it can move */
   const under = (g, i, k) => {
     const p = (H.SPOTS[i.id] || [])[k], u = g.userData, c = u.car9 || (u.car9 = {}); if (!p) return 0; if (c[k] !== undefined) return c[k]; if (!K.anim[i.id] || !SWAY[i.id]) return c[k] = 0;

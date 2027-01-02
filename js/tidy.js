@@ -24,7 +24,7 @@
    A closed door does not stop them: every inside door has a small flap at the bottom, just wide enough for a robot. So nobody is ever shut in ---------- */
 {
   const T = THREE, K = G.kit, H = G.house, W = G.world, D = G.dirt, UI = G.ui, A = UI.A, rt = G.rt, S = () => G.S(), { rnd, clamp, pick } = G.util, hyp = Math.hypot, wrap = a => Math.atan2(Math.sin(a), Math.cos(a)), r2 = v => Math.round(v * 100) / 100, ic = G.ic;
-  const RB = G.robots = {}, BODY = .25, C = .25, NX = 204, NZ = 164, X0 = -31, Z0 = -37, FLAP = .375; /* the map covers the same floor as the one of the cats in behavior.js: rows -2 to 1 */
+  const RB = G.robots = {}, BODY = .25, C = .25, NX = 240, NZ = 208, X0 = -31, Z0 = -48, FLAP = .375; /* the map covers the same floor as the one of the cats in behavior.js: rows -3 to 1 */
   /* rooms with water under the glass, with tiny houses or with planets, and things on the floor that no wheel belongs on */
   const NEVER = { brook: 'There is water under this floor, and the robot knows it. It stays where it is.', small: 'The little lane is closed to traffic of this size. The robot stays where it is.', loft: 'Planets have the right of way up here. The robot stays where it is.' }, SOFT = { marble_ring: 1, paint_paper: 1, paint_bowls: 1, sunny_quilt: 1, hours_row: 1 }; RB.NEVER = NEVER;
   /* as soon as the water, the lane or the planets are put away, the floor is a floor like any other */
@@ -44,7 +44,7 @@
 
   /* a map of the floor in hand-sized squares, worked out room by room when somebody needs it */
   const grid = new Uint8Array(NX * NZ), made = new Map(), from = new Int32Array(NX * NZ), dist = new Int16Array(NX * NZ), line = new Int32Array(NX * NZ), DI = [1, -1, 0, 0, 1, 1, -1, -1], DJ = [0, 0, 1, -1, 1, -1, 1, -1], ci = x => clamp(Math.floor((x - X0) / C), 0, NX - 1), cj = z => clamp(Math.floor((z - Z0) / C), 0, NZ - 1), cx = i => X0 + (i + .5) * C, cz = j => Z0 + (j + .5) * C, idx = (x, z) => cj(z) * NX + ci(x);
-  /* the squares of a room: [first column, first row, columns, rows]. The hallway has up to four such pieces, and grows */
+  /* the squares of a room: [first column, first row, columns, rows]. The hallway has up to eight such pieces, and grows */
   let SG = [], own9 = 0; const own = new Int8Array(NX * NZ).fill(-1), boxes = R => R.hall ? SG : [((c => [ci(c.x - 3.99), cj(c.z - 3.99), 32, 32])(H.center(R)))];
   const lay9 = () => { const k = JSON.stringify(H.halls()); if (lay9.k === k) return; lay9.k = k; own9++; SG = H.halls().map(q => [ci(q.x0 + .01), cj(q.z0 + .01), Math.round((q.x1 - q.x0) / C), Math.round((q.z1 - q.z0) / C)]); own.fill(-1); [...G.ROOMS, G.HALL].forEach(R => { if (R.out) return; const n = R.hall ? 100 : G.ROOMS.indexOf(R); for (const [a, b, w, h] of boxes(R)) for (let j = b; j < b + h; j++) for (let i = a; i < a + w; i++) own[j * NX + i] = n; }); };
   /* only rooms where something has moved are measured again, and never more than a small piece at a time */

@@ -3,7 +3,7 @@
   const T = THREE, K = G.kit, { mesh, box, cyl, sph, tor, lathe, grp, cloth, metal, mat: M, tube, extrude, glowM, dbl, picM, def, name, puff, daisy } = K, PI = Math.PI, sin = Math.sin, cos = Math.cos, ALL = [0, .785, 1.571, 2.356, 3.142, 3.927, 4.712, 5.498];
   const wht = (o = {}) => M('white', { roughness: .35, ...o }), gold = () => metal('gold'), led = (c, k = 1.5) => glowM(c, c, k), wd = () => M('wood'), dk = () => M('dark'), near = (i, r) => i.uid && G.agents ? [...G.agents.values()].find(a => a.st !== 'held' && Math.hypot(a.x - i.x, a.z - i.z) < r) : null;
   G.KEEPS = {};
-  const add = (id, who, n, cat, w, d, o, m) => { const it = { id, n, cat, cost: 0, lvl: 99, com: 1, w, d, hid: 1, from: who, ...o, desc: o.t }; if (G.I[id]) throw new Error('Two pieces called ' + id); G.I[id] = it; G.ITEMS.push(it); G.KEEPS[who] = id; def(id, m); };
+  const add = (id, who, n, cat, w, d, o, m) => { const it = { id, n, cat, cost: 0, lvl: 999, com: 1, w, d, hid: 1, from: who, ...o, desc: o.t }; if (G.I[id]) throw new Error('Two pieces called ' + id); G.I[id] = it; G.ITEMS.push(it); G.KEEPS[who] = id; def(id, m); };
   const star = (r, d, m, x, y, z) => extrude(p => { for (let i = 0; i < 10; i++) { const a = i * PI / 5 + PI / 2, s = i % 2 ? r * .5 : r; i ? p.lineTo(cos(a) * s, sin(a) * s) : p.moveTo(cos(a) * s, sin(a) * s); } }, d, m, x, y, z, Math.min(.012, r * .12));
 
   add('yarnbed', 'joan', 'Joan’s yarn bed', 'rest', 3, 3, { use: 'sleep', pow: 2.8, spots: 1, com: 26, t: 'Wound by Granny Joan herself. It took her one winter and four pots of tea.' }, { e: [.66, .66], s: [[0, .31, 0, 0, 9, .42]], b: () => {

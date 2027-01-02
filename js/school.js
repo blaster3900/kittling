@@ -148,7 +148,7 @@
   /* every cat is born with a gift for two tricks: one that suits its character, and one that nobody expected */
   const gifts = c => { const a = hash(c.id * 31 + 7), b = hash(c.id * 57 + 11), l = L.filter(t => c.traits.some(x => t.w.includes(x))), p = l.length ? l[a % l.length].id : L[a % L.length].id, r = L.filter(t => t.id !== p); return [p, r[b % r.length].id]; };
   const likes = (c, t) => c.traits.some(x => t.w.split(' ').includes(x)) || t.w.includes('bold') && G.brain && G.brain(c).bold > .65 ? 1 : 0, today = () => G.R9 ? G.R9.rday() : 0, lessonsToday = c => c.sd && c.sd[0] === today() ? c.sd[1] : 0, tired = c => lessonsToday(c) >= 3;
-  const ease = (c, t) => { const a = G.age(c); return (gifts(c).includes(t.id) ? 1.5 : 1) * (likes(c, t) ? 1.2 : 1) * (a < 26 ? 1.12 : 1) * (S().rooms.play ? 1.08 : 1) * (t.id === 'hoop' && own('hoop2') ? 1.2 : 1) * (tired(c) ? .5 : 1); };
+  const ease = (c, t) => { const a = G.age(c); return (gifts(c).includes(t.id) ? 1.5 : 1) * (likes(c, t) ? 1.2 : 1) * (a < 26 ? 1.12 : 1) * (S().rooms.play ? 1.08 : 1) * (t.id === 'hoop' && own('hoop2') ? 1.2 : 1) * (1 + (G.R9 ? G.R9.v('turn') : 0) / 100) * (tired(c) ? .5 : 1); };
   /* how much attention a cat brings along. It comes back with time, with a nap and with a good mood */
   const focus = c => { const f = c.sf ? c.sf[0] + clamp((S().day - c.sf[1]) / .45) * (1 - c.sf[0]) : 1; return clamp(f * (.72 + .28 * clamp((c.n.energy - 10) / 60)) * (c.n.fun < 25 ? .85 : 1), .12, 1); };
   const fcost = c => { const a = G.age(c); return .108 * (a < 26 ? 1.35 : G.stage(c) === 'senior' ? .85 : 1) * (c.traits.includes('calm') ? .88 : 1) * (own('pouch') ? .85 : 1) * (1 - .02 * tl()); };
