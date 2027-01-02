@@ -133,7 +133,7 @@
   const PAT = { Mc: [1, 'mackerel tabby'], mc: [2, 'classic tabby'], Sp: [3, 'spotted tabby'], Ro: [4, 'rosetted'], Ta: [5, 'ticked tabby'] }, MYN = { gx: 'Stardust', sk: 'Sakura', fr: 'Frostfire', em: 'Ember', au: 'Gilded', mo: 'Moonlit' }; /* i18n:on */
 
   G.look = c => {
-    const s5 = G.stars(c); if (c._look && c._look.s5 === s5) return c._look;
+    const s5 = G.stars(c); if (c._look && c._look.s5 === s5) { if (c._look.lio && G.mane) c._look.pt.f = G.mane.of(c, c._look).f; /* the mane of a lion grows with it */ return c._look; }
     const X = G.coats.of(c), P9 = G.coats.patGenes && G.coats.patGenes(c, X), g = P9 || c.g, p = c.p, q = {}, has = (l, a) => g[l][0] === a || g[l][1] === a, hom = (l, a) => g[l][0] === a && g[l][1] === a;
     const L = {}, dil = hom('D', 'd') ? 0 : 1, eb = dom('B', g.B), ry = g.O[1] === 'Y' ? g.O[0] === 'O' : g.O[0] === 'O' && g.O[1] === 'O'; let eu = EU[eb + dil], rd = RD[dil];
     if (X) { if (X.amber && eb === 'B' && !ry) { eu = AM[dil]; q.amb = 1; } if (X.caramel && !dil) { if (!q.amb) eu = CA[eb]; rd = CR; q.car = 1; } eu = tone(eu, X, 0); rd = tone(rd, X, 1); }

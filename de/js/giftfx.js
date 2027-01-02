@@ -16,7 +16,7 @@
     const r = a.g9; if (!r) return; const live = a.kp9 && LIVE.has(a.kp9.k) || r.t > now;
     { const gap = now - (r.p9 ?? now); r.p9 = now; if (!live && gap > .5) { fade(m, 0, 0); a.g9 = null; return; } } /* it ended while nobody was looking: no straightening up in front of the player's eyes */
     if (!live) { const e = 1 - Math.exp(-dt * 7); r.s += (1 - r.s) * e; r.k += (1 - r.k) * e; r.w += (1 - r.w) * e; r.h -= r.h * e; if (r.rd) r.rd = Math.abs(r.rd) < .02 ? 0 : r.rd * (1 - e); r.b -= r.b * Math.min(1, e * 1.4); r.go -= r.go * e; r.smi -= r.smi * e; r.tu = Math.atan2(sin(r.tu), cos(r.tu)) * (1 - e); r.ro = Math.atan2(sin(r.ro), cos(r.ro)) * (1 - e); if (Math.abs(r.s - 1) + Math.abs(r.k - 1) + Math.abs(r.w - 1) + Math.abs(r.h) + Math.abs(r.b) + r.go + Math.abs(r.tu) + Math.abs(r.ro) < .02) { fade(m, 0, 0); a.g9 = null; return; } }
-    { const e = (1 + .3 * clamp((.6 - r.k) * 2)) * (1 + (r.rd || 0)); /* a puddle is rounder than a cat */ o.scale.set(o.scale.x * r.s * r.w * e, o.scale.y * r.s * r.k, o.scale.z * r.s * r.w / e); } o.position.y += r.h; if (r.b > .001) { o.quaternion.slerp(r.Q, clamp(r.b)); o.position.lerp(r.P, clamp(r.b)); }
+    { const e = (1 + .3 * clamp((.6 - r.k) * 2)) * (1 + (r.rd || 0)); /* a puddle is rounder than a cat */ o.scale.set(o.scale.x * r.s * r.w * e, o.scale.y * r.s * r.k, o.scale.z * r.s * r.w / e); } o.position.y += r.h; m.lift9 = Math.abs(r.h) + (r.b > .001 ? 9 : 0); /* so high above its floor: long hair hangs freely (js/mane.js) */ if (r.b > .001) { o.quaternion.slerp(r.Q, clamp(r.b)); o.position.lerp(r.P, clamp(r.b)); }
     if (r.tu || r.ro) { const c = .34 * o.scale.y; v1.set(0, c, 0).applyQuaternion(o.quaternion); if (r.tu) o.quaternion.multiply(q1.setFromAxisAngle(AX, r.tu)); if (r.ro) o.quaternion.multiply(q1.setFromAxisAngle(AZ, r.ro)); v2.set(0, c, 0).applyQuaternion(o.quaternion); o.position.add(v1).sub(v2); }
     if (r.go > 0 || m.van9) fade(m, r.go, r.smi, r);
   };
@@ -40,7 +40,7 @@
     if ((mixT -= dt) > 0 || W.off9 || W.hold9) return; mixT = .35; const room = R9.lvl && R9.lvl('smile');
     for (const c of S().cats) {
       if (!room && !(c.gf && c.gf.fade >= 1)) continue; const e = W.models.get(c.id), m = e && e.m; if (!m || e.busy || !m.p || m.van9 || !m.o.visible) continue; m.uGo9 = m.uGo9 || { value: 0 };
-      for (const x of [m.matB, m.matF, m.matZ]) { if (!x || mixed.has(x) || x.userData.v9 || !W.R.properties.get(x).programs) continue; mixed.add(x); const l = [], n = W.R.info.programs.length; m.o.traverse(o => { if (o.material === x) l.push(o); }); if (!l.length) continue;
+      for (const x of [m.matB, m.matF, m.matZ, m.matM]) { if (!x || mixed.has(x) || x.userData.v9 || !W.R.properties.get(x).programs) continue; mixed.add(x); const l = [], n = W.R.info.programs.length; m.o.traverse(o => { if (o.material === x) l.push(o); }); if (!l.length) continue;
         van(x, m.uGo9); try { W.R.compile({ traverse: f => l.forEach(f), traverseVisible() { } }, W.C, W.S); } catch (e) { } back(x); if (W.R.info.programs.length > n) { mixT = .6; wait9.push([x, l, m.uGo9]); still = 0; } return; }
     } };
   F.van = van; F.look3 = look3; F.stamp = stamp; F.wait9 = wait9;
@@ -52,8 +52,8 @@
     const g = new T.PlaneGeometry(1, .5, 12, 1), p = g.attributes.position; for (let i = 0; i < p.count; i++) p.setZ(i, -.55 * p.getX(i) ** 2); const s = new T.Mesh(g, smM.clone()); s.name = 'smile9'; s.castShadow = false; s.renderOrder = 7; return s;
   };
   const fade = (m, go, smi, r) => {
-    if (go < .004 && smi < .004) { if (m.van9) { m.van9 = 0; for (const x of [m.matB, m.matF, m.matZ]) if (x) back(x); for (const k of ['face', 'eyes']) if (m[k]) m[k].scale.setScalar(k === 'eyes' ? 1 : 1); if (m.sm9) { m.sm9.parent && m.sm9.parent.remove(m.sm9); m.sm9.geometry.dispose(); m.sm9.material.dispose(); m.sm9 = null; } if (m.body) m.body.castShadow = true; if (m.out9) m.out9.visible = true; } return; }
-    if (!m.van9) { m.van9 = 1; m.uGo9 = m.uGo9 || { value: 0 }; /* always the same one: a recipe that was mixed once keeps hold of it */ for (const x of [m.matB, m.matF, m.matZ]) if (x) van(x, m.uGo9); } m.uGo9.value = go; if (m.body) m.body.castShadow = go < .55;
+    if (go < .004 && smi < .004) { if (m.van9) { m.van9 = 0; for (const x of [m.matB, m.matF, m.matZ, m.matM]) if (x) back(x); for (const k of ['face', 'eyes']) if (m[k]) m[k].scale.setScalar(k === 'eyes' ? 1 : 1); if (m.sm9) { m.sm9.parent && m.sm9.parent.remove(m.sm9); m.sm9.geometry.dispose(); m.sm9.material.dispose(); m.sm9 = null; } if (m.body) m.body.castShadow = true; if (m.out9) m.out9.visible = true; } return; }
+    if (!m.van9) { m.van9 = 1; m.uGo9 = m.uGo9 || { value: 0 }; /* always the same one: a recipe that was mixed once keeps hold of it */ for (const x of [m.matB, m.matF, m.matZ, m.matM]) if (x) van(x, m.uGo9); } m.uGo9.value = go; if (m.body) m.body.castShadow = go < .55; if (m.mane) m.mane.castShadow = go < .55;
     if (!m.sm9) m.sm9 = smile(m); const s = m.sm9, h = m.p.hr; if (m.hd && s.parent !== m.hd) m.hd.add(s); const k = smi * (1 + .04 * sin(now * 3)); s.visible = k > .01; s.scale.set(2.15 * h * k, 2.1 * h * k, 1.2 * h); s.position.set(0, -.52 * h, ((m.p.mz ?? m.p.zm) + .1) * h); s.material.opacity = clamp(k * 1.4);
     /* eyes and whiskers go last; the clothes go with the body */
     if (m.face) m.face.visible = go < .9; if (m.eyes && r) { const e = r.eye ?? 1; m.eyes.visible = e > .05 && (m.lidv < .97); } for (const c of m.sk.children) if (c.isGroup && c.name !== 'keep') c.visible = go < .5; F.wear && F.wear(m, go);
